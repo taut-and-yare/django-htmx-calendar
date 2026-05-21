@@ -50,5 +50,6 @@ USE_TZ = True
 TIME_ZONE = "UTC"
 LOGIN_URL = "/accounts/login/"
 CRISPY_TEMPLATE_PACK = "bootstrap5"
+CRISPY_ALLOWED_TEMPLATE_PACKS = ("uni_form", "bootstrap3", "bootstrap4", "bootstrap5")
 STATIC_URL = "/static/"
 CALENDRIER_BASE_TEMPLATE = "calendrier/tests/test_base.html"
