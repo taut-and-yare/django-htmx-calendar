@@ -1,0 +1,82 @@
+import pytest
+from django.contrib.auth import get_user_model
+from django.contrib.sites.models import Site
+from django.utils import timezone
+
+User = get_user_model()
+
+
+@pytest.fixture
+def site(db):
+    site, _ = Site.objects.get_or_create(
+        id=1, defaults={"domain": "testsite.com", "name": "Test Site"}
+    )
+    return site
+
+
+@pytest.fixture
+def other_site(db):
+    return Site.objects.create(domain="other.com", name="Other Site")
+
+
+@pytest.fixture
+def calendar(db, site):
+    from calendrier.models import Calendar
+
+    return Calendar.objects.create(site=site, name="Test Calendar", slug="test-calendar")
+
+
+@pytest.fixture
+def staff_user(db):
+    return User.objects.create_user(
+        username="staff",
+        password="pass",
+        is_staff=True,
+        is_active=True,
+    )
+
+
+@pytest.fixture
+def regular_user(db):
+    return User.objects.create_user(
+        username="regular",
+        password="pass",
+        is_staff=False,
+        is_active=True,
+    )
+
+
+@pytest.fixture
+def event_factory(db):
+    def _make(
+        *,
+        site,
+        title="Test event",
+        dtstart=None,
+        duration=60,
+        recurrences=None,
+        location="",
+        description="",
+        **kwargs,
+    ):
+        from recurrence import Recurrence
+
+        from calendrier.models import Event
+
+        tz = timezone.get_current_timezone()
+        if dtstart is None:
+            dtstart = timezone.now().astimezone(tz)
+        if recurrences is None:
+            recurrences = Recurrence(rdates=[dtstart])
+        return Event.objects.create(
+            site=site,
+            title=title,
+            dtstart=dtstart,
+            duration=duration,
+            recurrences=recurrences,
+            location=location,
+            description=description,
+            **kwargs,
+        )
+
+    return _make

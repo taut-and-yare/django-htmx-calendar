@@ -1,0 +1,2 @@
+def calendrier(request):
+    return {}

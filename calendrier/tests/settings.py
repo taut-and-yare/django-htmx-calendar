@@ -1,0 +1,48 @@
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": ":memory:",
+    }
+}
+
+INSTALLED_APPS = [
+    "django.contrib.contenttypes",
+    "django.contrib.auth",
+    "django.contrib.sites",
+    "django_htmx",
+    "crispy_forms",
+    "crispy_bootstrap5",
+    "recurrence",
+    "calendrier",
+]
+
+SITE_ID = 1
+ROOT_URLCONF = "calendrier.tests.urls"
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "calendrier.context_processors.calendrier",
+            ],
+        },
+    }
+]
+
+MIDDLEWARE = [
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.sites.middleware.CurrentSiteMiddleware",
+    "django_htmx.middleware.HtmxMiddleware",
+]
+
+USE_TZ = True
+TIME_ZONE = "UTC"
+LOGIN_URL = "/accounts/login/"
+CRISPY_TEMPLATE_PACK = "bootstrap5"
