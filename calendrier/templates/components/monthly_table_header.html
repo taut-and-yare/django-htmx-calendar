@@ -1,0 +1,8 @@
+<div class="grid grid-cols-7 gap-px border-b border-gray-300 bg-gray-200 text-center text-xs/6 font-semibold text-gray-700 lg:flex-none">
+  {% for weekday in WEEKDAYS_ABBR %}
+    <div class="flex justify-center bg-white py-2">
+      <span>{{ weekday|slice:":1" }}</span>
+      <span class="sr-only sm:not-sr-only">{{ weekday|slice:"1:" }}</span>
+    </div>
+  {% endfor %}
+</div>
