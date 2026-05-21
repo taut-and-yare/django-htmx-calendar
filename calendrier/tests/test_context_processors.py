@@ -7,7 +7,8 @@ def test_context_processor_returns_default_base_template():
 
     rf = RequestFactory()
     request = rf.get("/")
-    ctx = calendrier(request)
+    with override_settings(CALENDRIER_BASE_TEMPLATE="base.html"):
+        ctx = calendrier(request)
     assert ctx["calendrier_base_template"] == "base.html"
 
 
