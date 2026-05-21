@@ -1,3 +1,5 @@
+SECRET_KEY = "django-insecure-test-secret-key-for-calendrier-tests"
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
@@ -8,6 +10,7 @@ DATABASES = {
 INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.auth",
+    "django.contrib.sessions",
     "django.contrib.sites",
     "django.contrib.staticfiles",
     "django_htmx",

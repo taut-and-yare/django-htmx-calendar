@@ -12,6 +12,26 @@ def django_site1(db):
 
 
 @pytest.fixture
+def django_site2(db):
+    return Site.objects.create(domain="site2.com", name="Site 2")
+
+
+@pytest.fixture
+def site_editor(db):
+    """Return a factory that creates a staff user scoped to the given site."""
+
+    def _make(site):  # noqa: ARG001
+        return User.objects.create_user(
+            username=f"editor_{site.id}",
+            password="pass",
+            is_staff=True,
+            is_active=True,
+        )
+
+    return _make
+
+
+@pytest.fixture
 def site(db):
     site, _ = Site.objects.get_or_create(
         id=1, defaults={"domain": "testsite.com", "name": "Test Site"}
