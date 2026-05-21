@@ -7,6 +7,11 @@ User = get_user_model()
 
 
 @pytest.fixture
+def django_site1(db):
+    return Site.objects.create(domain="site1.com", name="Site 1")
+
+
+@pytest.fixture
 def site(db):
     site, _ = Site.objects.get_or_create(
         id=1, defaults={"domain": "testsite.com", "name": "Test Site"}

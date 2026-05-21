@@ -9,6 +9,7 @@ INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.auth",
     "django.contrib.sites",
+    "django.contrib.staticfiles",
     "django_htmx",
     "crispy_forms",
     "crispy_bootstrap5",
@@ -46,3 +47,4 @@ USE_TZ = True
 TIME_ZONE = "UTC"
 LOGIN_URL = "/accounts/login/"
 CRISPY_TEMPLATE_PACK = "bootstrap5"
+STATIC_URL = "/static/"
