@@ -1,0 +1,7 @@
+.calendrier-root {
+  --cal-primary: #3b82f6;
+  --cal-border-radius: 0.5rem;
+  --cal-header-bg: #f9fafb;
+  --cal-text: #111827;
+  --cal-border: #e5e7eb;
+}
