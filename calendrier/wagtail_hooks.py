@@ -1,0 +1,27 @@
+"""Optional Wagtail integration for calendrier.
+
+This module registers Calendar as a Wagtail snippet with a custom viewset
+that filters calendars by the current request site.
+
+Only loaded if Wagtail is installed.
+"""
+
+try:
+    from wagtail.snippets.models import register_snippet
+    from wagtail.snippets.views.snippets import SnippetViewSet
+
+    from .models import Calendar
+
+    class CalendarSnippetViewSet(SnippetViewSet):
+        """Snippet viewset for Calendar, filtered by request site."""
+
+        model = Calendar
+
+        def get_queryset(self, request):
+            """Return only calendars for the current request site."""
+            return Calendar.objects.filter(site=request.site)
+
+    register_snippet(CalendarSnippetViewSet)
+
+except (ImportError, RuntimeError):
+    pass
