@@ -9,6 +9,7 @@ description = "A reusable Django calendar app with HTMX-powered navigation and r
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
+authors = [{ name = "Taut and Yare", email = "dev@yare.fr" }]
 dependencies = [
     "Django>=4.2",
     "django-recurrence>=1.11",
@@ -26,6 +27,9 @@ dev = [
     "django-cms>=4.1",
     "wagtail>=5.0",
 ]
+
+[project.urls]
+Repository = "https://github.com/taut-and-yare/django-htmx-calendar"
 
 [tool.hatch.build.targets.wheel]
 packages = ["calendrier"]
