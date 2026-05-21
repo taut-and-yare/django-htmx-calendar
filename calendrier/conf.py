@@ -1,0 +1,3 @@
+# Setting name constants — import these to avoid hardcoding strings.
+SETTING_PERMISSION_CHECK = "CALENDRIER_PERMISSION_CHECK"
+SETTING_BASE_TEMPLATE = "CALENDRIER_BASE_TEMPLATE"

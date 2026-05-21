@@ -4,3 +4,4 @@ from django.apps import AppConfig
 class CalendrierConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "calendrier"
+    verbose_name = "Calendrier"
