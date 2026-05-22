@@ -93,6 +93,7 @@ class Event(models.Model):
     dtstart = models.DateTimeField(verbose_name=_("Date and time of first occurrence"))
     location = models.CharField(max_length=255, verbose_name=_("Location"), blank=True)
     description = models.TextField(verbose_name=_("Description"), blank=True)
+    photo = models.ImageField(upload_to="events/", blank=True)
 
     def __str__(self):
         return self.title
