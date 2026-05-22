@@ -25,16 +25,24 @@ def test_event_category_slug_set_from_name_on_save(calendar):
 
 
 @pytest.mark.django_db
-def test_event_has_photo_field():
-    from calendrier.models import Event
+def test_event_photo_field_is_optional():
+    """photo field is optional — Event without photo passes validation."""
+    from calendrier.models import Calendar, Event
 
     site = Site.objects.get_current()
-    event = Event.objects.create(
+    Calendar.objects.create(site=site, name="Test")
+    event = Event(
         site=site,
-        title="Photo test",
+        title="No photo event",
         dtstart="2024-06-15T17:00:00+00:00",
         duration=60,
         recurrences="RDATE:20240615T170000Z",
     )
-    # Field exists and defaults to empty string (blank ImageField)
-    assert event.photo.name == ""
+    event.full_clean()  # Must not raise ValidationError
+
+
+def test_event_photo_upload_to():
+    """photo field uses the correct upload directory."""
+    from calendrier.models import Event
+
+    assert Event._meta.get_field("photo").upload_to == "events/"
