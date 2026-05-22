@@ -18,7 +18,7 @@ All datetimes are assumed timezone-aware.
 
 Typical usage (e.g. in a view):
 
-    ctx = get_monthly_context(month=2, year=2026)
+    ctx = build_monthly_grid(month=2, year=2026)
     start, end = bounds_from_context(ctx)
 
     occurrences = occurrences_for_calendar_between(
@@ -37,6 +37,7 @@ cleanly separated and reusable across views, APIs, or other integrations.
 from collections.abc import Iterable
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import date
 from datetime import datetime
 from datetime import time
 from datetime import timedelta
@@ -44,6 +45,13 @@ from datetime import timedelta
 from django.db.models import Q
 from django.utils import timezone
 
+from .calendar_utils import WEEKDAYS_ABBR
+from .calendar_utils import build_daily_grid
+from .calendar_utils import build_monthly_grid
+from .calendar_utils import build_weekly_grid
+from .calendar_utils import build_yearly_grid
+from .calendar_utils import enrich_context_with_events
+from .forms import AddEventForm
 from .models import Calendar
 from .models import Event
 from .models import EventInCalendar
@@ -308,3 +316,177 @@ def occurrences_for_calendar_between(
 
     out.sort(key=lambda o: o.start)
     return out
+
+
+def get_monthly_context(
+    calendar: Calendar,
+    year: int | None = None,
+    month: int | None = None,
+) -> dict:
+    """Build the full render context for a monthly calendar display.
+
+    Reusable across Django views, CMS plugins, Wagtail blocks, and APIs.
+    Defaults to the current month when year and month are both None.
+    """
+    if year is None and month is None:
+        now = timezone.now()
+        year, month = now.year, now.month
+
+    ctx = build_monthly_grid(year=year, month=month)
+    start, end = bounds_from_context(ctx)
+
+    occurrences = occurrences_for_calendar_between(
+        calendar,
+        start,
+        end,
+        include_statuses={EventInCalendar.Status.PUBLISHED},
+    )
+    enrich_context_with_events(ctx, occurrences, mode="monthly")
+
+    prev_year, prev_month = (year - 1, 12) if month == 1 else (year, month - 1)
+    next_year, next_month = (year + 1, 1) if month == 12 else (year, month + 1)  # noqa: PLR2004
+
+    ctx.update({
+        "calendar": calendar,
+        "view_mode": "monthly",
+        "all_modes": ["daily", "weekly", "monthly", "yearly"],
+        "WEEKDAYS_ABBR": WEEKDAYS_ABBR,
+        "now": timezone.now(),
+        "prev_year": prev_year,
+        "prev_month": prev_month,
+        "next_year": next_year,
+        "next_month": next_month,
+        "add_event_form": AddEventForm(calendar=calendar),
+    })
+
+    return ctx
+
+
+def get_yearly_context(
+    calendar: Calendar,
+    year: int | None = None,
+) -> dict:
+    """Build the full render context for a yearly calendar display.
+
+    Reusable across Django views, CMS plugins, Wagtail blocks, and APIs.
+    Defaults to the current year when year is None.
+    """
+    if year is None:
+        year = timezone.localdate().year
+
+    ctx = build_yearly_grid(year=year)
+    start, end = bounds_from_context(ctx)
+
+    occurrences = occurrences_for_calendar_between(
+        calendar,
+        start,
+        end,
+        include_statuses={EventInCalendar.Status.PUBLISHED},
+    )
+    enrich_context_with_events(ctx, occurrences, mode="yearly")
+
+    ctx.update({
+        "calendar": calendar,
+        "view_mode": "yearly",
+        "all_modes": ["daily", "weekly", "monthly", "yearly"],
+        "WEEKDAYS_ABBR": WEEKDAYS_ABBR,
+        "now": timezone.now(),
+        "prev_year": year - 1,
+        "next_year": year + 1,
+        "add_event_form": AddEventForm(calendar=calendar),
+    })
+
+    return ctx
+
+
+def get_daily_context(
+    calendar: Calendar,
+    year: int | None = None,
+    month: int | None = None,
+    day: int | None = None,
+) -> dict:
+    """Build the full render context for a daily calendar display.
+
+    Reusable across Django views, CMS plugins, Wagtail blocks, and APIs.
+    Defaults to today when year, month, and day are all None.
+    """
+    if year is None and month is None and day is None:
+        today = timezone.localdate()
+        year, month, day = today.year, today.month, today.day
+
+    ctx = build_daily_grid(year=year, month=month, day=day)
+    start, end = bounds_from_context(ctx)
+
+    occurrences = occurrences_for_calendar_between(
+        calendar,
+        start,
+        end,
+        include_statuses={EventInCalendar.Status.PUBLISHED},
+    )
+    enrich_context_with_events(ctx, occurrences, mode="daily")
+
+    d = ctx["days"][0]["date"]
+    prev_date = d - timedelta(days=1)
+    next_date = d + timedelta(days=1)
+
+    ctx.update({
+        "calendar": calendar,
+        "view_mode": "daily",
+        "all_modes": ["daily", "weekly", "monthly", "yearly"],
+        "WEEKDAYS_ABBR": WEEKDAYS_ABBR,
+        "now": timezone.now(),
+        "prev_year": prev_date.year,
+        "prev_month": prev_date.month,
+        "prev_day": prev_date.day,
+        "next_year": next_date.year,
+        "next_month": next_date.month,
+        "next_day": next_date.day,
+        "add_event_form": AddEventForm(calendar=calendar),
+    })
+
+    return ctx
+
+
+def get_weekly_context(
+    calendar: Calendar,
+    year: int | None = None,
+    week: int | None = None,
+) -> dict:
+    """Build the full render context for a weekly calendar display.
+
+    Reusable across Django views, CMS plugins, Wagtail blocks, and APIs.
+    Defaults to the current ISO week when year and week are both None.
+    """
+    if year is None and week is None:
+        iso = timezone.localdate().isocalendar()
+        year, week = iso.year, iso.week
+
+    ctx = build_weekly_grid(year=year, week=week)
+    start, end = bounds_from_context(ctx)
+
+    occurrences = occurrences_for_calendar_between(
+        calendar,
+        start,
+        end,
+        include_statuses={EventInCalendar.Status.PUBLISHED},
+    )
+    enrich_context_with_events(ctx, occurrences, mode="weekly")
+
+    week_start = date.fromisocalendar(year, week, 1)
+    prev_iso = (week_start - timedelta(days=7)).isocalendar()
+    next_iso = (week_start + timedelta(days=7)).isocalendar()
+
+    ctx.update({
+        "calendar": calendar,
+        "view_mode": "weekly",
+        "all_modes": ["daily", "weekly", "monthly", "yearly"],
+        "WEEKDAYS_ABBR": WEEKDAYS_ABBR,
+        "now": timezone.now(),
+        "prev_year": prev_iso.year,
+        "prev_week": prev_iso.week,
+        "next_year": next_iso.year,
+        "next_week": next_iso.week,
+        "add_event_form": AddEventForm(calendar=calendar),
+    })
+
+    return ctx

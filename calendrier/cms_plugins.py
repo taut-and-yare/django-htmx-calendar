@@ -13,6 +13,7 @@ if HAS_CMS:
     from django.db import models
 
     from .models import Calendar
+    from .services import get_monthly_context
 
     class CalendarPluginModel(CMSPlugin):
         calendar = models.ForeignKey(
@@ -47,7 +48,7 @@ if HAS_CMS:
     class CalendarPlugin(CMSPluginBase):
         model = CalendarPluginModel
         name = "Calendar"
-        render_template = "components/calendar_page.html"
+        render_template = "components/monthly_grid.html"
 
         def get_form(self, request, obj=None, change=False, **kwargs):
             form = super().get_form(request, obj=obj, change=change, **kwargs)
@@ -57,11 +58,10 @@ if HAS_CMS:
             return form
 
         def render(self, context, instance, placeholder):
-            context.update({
-                "calendar": instance.calendar,
-                "view_mode": instance.default_view,
-                "css_class": instance.css_class,
-            })
+            ctx = get_monthly_context(instance.calendar)
+            if instance.css_class:
+                ctx["css_class"] = instance.css_class
+            context.update(ctx)
             return context
 else:
     # Stubs when cms is not available

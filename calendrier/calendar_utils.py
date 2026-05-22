@@ -40,7 +40,7 @@ MONTHS_ABBR = _get_months(abbreviated=True)
 MONTHS = _get_months(abbreviated=False)
 
 
-def get_daily_context(year=None, month=None, day=None):
+def build_daily_grid(year=None, month=None, day=None):
     """
     Return a context dictionary for a given day.
     If year, month and day are not provided, defaults to today.
@@ -85,7 +85,7 @@ def get_daily_context(year=None, month=None, day=None):
     }
 
 
-def get_monthly_context(month=None, year=None):
+def build_monthly_grid(month=None, year=None):
     """
     Return a context dictionary for a given month and year.
     If month and year are not provided,
@@ -132,7 +132,7 @@ def get_monthly_context(month=None, year=None):
     }
 
 
-def get_weekly_context(week=None, year=None):
+def build_weekly_grid(week=None, year=None):
     """
     Return a context dictionary for a given ISO week and year.
     If week and year are not provided, defaults to the current week.
@@ -188,7 +188,7 @@ def get_weekly_context(week=None, year=None):
 
 
 # Yearly context function
-def get_yearly_context(year=None):
+def build_yearly_grid(year=None):
     """
     Return a context dictionary for a given year.
     If year is not provided, defaults to the current year.
@@ -210,7 +210,7 @@ def get_yearly_context(year=None):
 
     months = []
     for month in range(1, 13):
-        ctx = get_monthly_context(month=month, year=year)
+        ctx = build_monthly_grid(month=month, year=year)
         months.append(ctx)
 
     label = str(year)

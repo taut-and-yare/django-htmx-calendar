@@ -10,12 +10,27 @@ DATABASES = {
 INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.auth",
+    "django.contrib.admin",
     "django.contrib.sessions",
     "django.contrib.sites",
     "django.contrib.staticfiles",
     "crispy_forms",
     "crispy_bootstrap5",
     "recurrence",
+    "treebeard",
+    "menus",
+    "cms",
+    "modelcluster",
+    "taggit",
+    "wagtail",
+    "wagtail.snippets",
+    "wagtail.documents",
+    "wagtail.images",
+    "wagtail.search",
+    "wagtail.admin",
+    "wagtail.sites",
+    "wagtail.users",
+    "wagtail.embeds",
     "calendrier",
 ]
 
@@ -51,3 +66,5 @@ CRISPY_TEMPLATE_PACK = "bootstrap5"
 CRISPY_ALLOWED_TEMPLATE_PACKS = ("uni_form", "bootstrap3", "bootstrap4", "bootstrap5")
 STATIC_URL = "/static/"
 CALENDRIER_BASE_TEMPLATE = "calendrier/tests/test_base.html"
+CMS_CONFIRM_VERSION4 = True
+CMS_TEMPLATES = [("base.html", "Default")]

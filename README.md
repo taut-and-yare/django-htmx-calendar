@@ -161,8 +161,21 @@ create `templates/calendrier/base.html` in your project:
 pip install "django-htmx-calendar[cms]"
 ```
 
-Add `cms` to `INSTALLED_APPS`. The `CalendarPlugin` appears in the plugin
-picker automatically. It enforces site isolation at three layers:
+Add `cms` to `INSTALLED_APPS` and add `CurrentSiteMiddleware` to your
+middleware stack (required — `get_form` reads `request.site` to scope the
+calendar queryset):
+
+```python
+MIDDLEWARE = [
+    ...
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.contrib.sites.middleware.CurrentSiteMiddleware",  # required
+    ...
+]
+```
+
+The `CalendarPlugin` appears in the plugin picker automatically. It enforces
+site isolation at three layers:
 
 - **Admin UI**: `get_form()` filters the calendar queryset to `request.site`
 - **Model level**: `CalendarPluginModel.clean()` rejects cross-site assignments
