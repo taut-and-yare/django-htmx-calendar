@@ -13,7 +13,6 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.sites",
     "django.contrib.staticfiles",
-    "django_htmx",
     "crispy_forms",
     "crispy_bootstrap5",
     "recurrence",
@@ -43,7 +42,6 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.sites.middleware.CurrentSiteMiddleware",
-    "django_htmx.middleware.HtmxMiddleware",
 ]
 
 USE_TZ = True
