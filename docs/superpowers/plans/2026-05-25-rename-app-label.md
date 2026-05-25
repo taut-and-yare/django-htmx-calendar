@@ -520,17 +520,41 @@ class Migration(migrations.Migration):
     ]
 ```
 
-> **Important note:** The `django_migrations` table also has rows for `calendrier.0001–0009`. These cannot be updated inside the migration runner (chicken-and-egg: Django needs them read before running any migration). In existing databases, run this SQL **once before** `manage.py migrate`:
+> **Important note — existing databases require 3 steps before `manage.py migrate`:**
+>
+> **Step A: Back up the database first.**
+>
+> saint_laurent_s3 (PostgreSQL in Docker):
+> ```bash
+> docker compose run --rm django python manage.py dumpdata --natural-foreign --natural-primary -o /tmp/backup-pre-rename.json
+> # or pg_dump:
+> docker compose exec db pg_dump -U $POSTGRES_USER $POSTGRES_DB > backup-pre-rename.sql
+> ```
+>
+> multi_site (same pattern, adjust service name if different):
+> ```bash
+> docker compose exec db pg_dump -U $POSTGRES_USER $POSTGRES_DB > backup-pre-rename.sql
+> ```
+>
+> **Step B: Update `django_migrations` rows (once, before `migrate`).**
 >
 > ```sql
 > UPDATE django_migrations SET app = 'htmx_calendar' WHERE app = 'calendrier';
 > ```
 >
-> In saint_laurent_s3: `docker compose run --rm django python manage.py shell -c "from django.db import connection; connection.cursor().execute(\"UPDATE django_migrations SET app='htmx_calendar' WHERE app='calendrier'\")"`
+> In saint_laurent_s3:
+> ```bash
+> docker compose run --rm django python manage.py shell -c "from django.db import connection; connection.cursor().execute(\"UPDATE django_migrations SET app='htmx_calendar' WHERE app='calendrier'\")"
+> ```
 >
 > In multi_site: same pattern.
 >
-> Fresh databases (including test DBs) have no `calendrier` rows so no action needed.
+> **Step C: Run migrations.**
+> ```bash
+> python manage.py migrate
+> ```
+>
+> Fresh databases (including test DBs) have no `calendrier` rows — skip Steps A and B.
 
 - [ ] **Step 2: Check the CalendarPluginModel table (CMS-conditional)**
 
