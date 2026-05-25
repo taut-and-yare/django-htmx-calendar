@@ -13,7 +13,7 @@ except ImportError:
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("calendrier", "0008_event_photo"),
+        ("htmx_calendar", "0008_event_photo"),
         *_CMS_DEPS,
     ]
 
@@ -62,7 +62,7 @@ class Migration(migrations.Migration):
                     "calendar",
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
-                        to="calendrier.calendar",
+                        to="htmx_calendar.calendar",
                     ),
                 ),
             ],

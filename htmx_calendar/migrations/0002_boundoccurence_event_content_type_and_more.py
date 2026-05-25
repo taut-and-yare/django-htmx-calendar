@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('calendrier', '0001_initial'),
+        ('htmx_calendar', '0001_initial'),
         ('contenttypes', '0002_remove_content_type_name'),
     ]
 

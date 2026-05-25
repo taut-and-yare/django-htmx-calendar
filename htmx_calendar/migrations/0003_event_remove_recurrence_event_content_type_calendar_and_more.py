@@ -8,7 +8,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('calendrier', '0002_boundoccurence_event_content_type_and_more'),
+        ('htmx_calendar', '0002_boundoccurence_event_content_type_and_more'),
         ('sites', '0002_alter_domain_unique'),
     ]
 
@@ -44,7 +44,7 @@ class Migration(migrations.Migration):
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('name', models.CharField(max_length=255)),
                 ('slug', models.CharField(blank=True, max_length=50)),
-                ('calendar', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='categories', to='calendrier.calendar')),
+                ('calendar', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='categories', to='htmx_calendar.calendar')),
             ],
         ),
         migrations.CreateModel(
@@ -52,27 +52,27 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('status', models.CharField(choices=[('draft', 'Draft'), ('pending', 'Pending validation'), ('published', 'Published'), ('rejected', 'Rejected')], db_index=True, default='draft', max_length=16)),
-                ('calendar', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='event_memberships', to='calendrier.calendar')),
-                ('event', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='calendar_memberships', to='calendrier.event')),
+                ('calendar', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='event_memberships', to='htmx_calendar.calendar')),
+                ('event', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='calendar_memberships', to='htmx_calendar.event')),
             ],
         ),
         migrations.AddField(
             model_name='event',
             name='calendars',
-            field=models.ManyToManyField(blank=True, related_name='events', through='calendrier.EventInCalendar', to='calendrier.calendar'),
+            field=models.ManyToManyField(blank=True, related_name='events', through='htmx_calendar.EventInCalendar', to='htmx_calendar.calendar'),
         ),
         migrations.CreateModel(
             name='EventInCalendarCategory',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('category', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='membership_links', to='calendrier.eventcategory')),
-                ('membership', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='category_links', to='calendrier.eventincalendar')),
+                ('category', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='membership_links', to='htmx_calendar.eventcategory')),
+                ('membership', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='category_links', to='htmx_calendar.eventincalendar')),
             ],
         ),
         migrations.AddField(
             model_name='eventincalendar',
             name='categories',
-            field=models.ManyToManyField(blank=True, related_name='memberships', through='calendrier.EventInCalendarCategory', to='calendrier.eventcategory'),
+            field=models.ManyToManyField(blank=True, related_name='memberships', through='htmx_calendar.EventInCalendarCategory', to='htmx_calendar.eventcategory'),
         ),
         migrations.CreateModel(
             name='EventOccurrenceOverride',
@@ -84,7 +84,7 @@ class Migration(migrations.Migration):
                 ('title_override', models.CharField(blank=True, max_length=255)),
                 ('location_override', models.CharField(blank=True, max_length=255)),
                 ('is_cancelled', models.BooleanField(default=False)),
-                ('event', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='overrides', to='calendrier.event')),
+                ('event', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='overrides', to='htmx_calendar.event')),
             ],
         ),
         migrations.DeleteModel(

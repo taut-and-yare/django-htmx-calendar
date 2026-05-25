@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('calendrier', '0007_add_show_time_to_event'),
+        ('htmx_calendar', '0007_add_show_time_to_event'),
     ]
 
     operations = [

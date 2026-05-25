@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('calendrier', '0005_event_site'),
+        ('htmx_calendar', '0005_event_site'),
     ]
 
     operations = [

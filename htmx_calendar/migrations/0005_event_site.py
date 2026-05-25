@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('calendrier', '0004_alter_event_recurrences'),
+        ('htmx_calendar', '0004_alter_event_recurrences'),
         ('sites', '0002_alter_domain_unique'),
     ]
 
