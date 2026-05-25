@@ -80,31 +80,31 @@ class AddEventForm(forms.ModelForm):
                 "",
                 "unavailability",
                 "event_type",
-                HTML('<div x-show="!unavailability">'),
+                HTML('<div data-cal-hide-if-unavail>'),
                 "title",
                 HTML("</div>"),
                 "dtstart",
-                HTML('<div x-show="recurrent">'),
+                HTML('<div data-cal-show-if-recurrent style="display:none">'),
                 "recurrences",
                 HTML("</div>"),
                 HTML(f"""
-                <div x-data="{{ val: {initial_duration}, unit: 1 }}" class="mb-3">
+                <div data-cal-duration class="mb-3">
                   <label class="block text-gray-700 text-sm font-bold mb-2">
                     {duration_label}<span class="asteriskField">*</span></label>
                   <div class="flex gap-2">
-                    <input type="number" min="1" x-model.number="val"
+                    <input type="number" min="1" data-cal-duration-val value="{initial_duration}"
                       class="w-24 border border-gray-300 rounded px-2 py-1 text-sm">
-                    <select x-model.number="unit"
+                    <select data-cal-duration-unit
                             class="border border-gray-300 rounded px-2 py-1 text-sm">
                       <option value="1">{minutes_label}</option>
                       <option value="60">{hours_label}</option>
                       <option value="1440">{days_label}</option>
                     </select>
-                    <input type="hidden" name="duration" :value="val * unit">
+                    <input type="hidden" name="duration" value="{initial_duration}">
                   </div>
                 </div>
                 """),
-                HTML('<div x-show="!unavailability">'),
+                HTML('<div data-cal-hide-if-unavail>'),
                 "location",
                 "description",
                 HTML("</div>"),

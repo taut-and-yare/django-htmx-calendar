@@ -3,9 +3,7 @@
 <form hx-post="{% if form_action_url %}{{ form_action_url }}{% else %}{% url 'calendrier:add_event' calendar_slug=calendar.slug %}{% endif %}"
       hx-target="#dialog"
       hx-swap="innerHTML"
-      x-data="{ recurrent: {{ initial_recurrent|default:'false' }}, unavailability: {{ initial_unavailability|default:'false' }} }"
-      x-init="$watch('unavailability', val => { let t = $el.querySelector('[name=title]'); if (t && val) t.value = 'Non-disponible'; else if (t && !val) t.value = '' })"
-      @change=" $event.target.name === 'event_type' && (recurrent = $event.target.value === 'recurrent'); $event.target.name === 'unavailability' && (unavailability = $event.target.checked) ">
+      data-cal-event-form>
   <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
     <h2 class="text-base font-semibold text-gray-900">
       {% if modal_title %}

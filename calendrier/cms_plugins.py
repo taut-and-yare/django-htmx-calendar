@@ -48,7 +48,7 @@ if HAS_CMS:
     class CalendarPlugin(CMSPluginBase):
         model = CalendarPluginModel
         name = "Calendar"
-        render_template = "components/monthly_grid.html"
+        render_template = "calendrier/cms_monthly_calendar.html"
 
         def get_form(self, request, obj=None, change=False, **kwargs):
             form = super().get_form(request, obj=obj, change=change, **kwargs)

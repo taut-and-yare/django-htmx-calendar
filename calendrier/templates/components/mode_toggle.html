@@ -1,10 +1,8 @@
-<div class="relative"
-     x-data="{ open: false }"
-     @keydown.escape.window="open = false">
+<div class="relative" data-cal-dropdown-container>
   <button type="button"
           class="flex items-center gap-x-1.5 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50"
-          @click="open = !open"
-          :aria-expanded="open.toString()"
+          data-cal-dropdown
+          aria-expanded="false"
           aria-haspopup="menu">
     {% if mode == "daily" %}
       Day view
@@ -22,15 +20,7 @@
       <path d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" fill-rule="evenodd" />
     </svg>
   </button>
-  <div x-cloak
-       x-show="open"
-       @click.outside="open = false"
-       x-transition:enter="transition ease-out duration-100"
-       x-transition:enter-start="opacity-0 scale-95"
-       x-transition:enter-end="opacity-100 scale-100"
-       x-transition:leave="transition ease-in duration-75"
-       x-transition:leave-start="opacity-100 scale-100"
-       x-transition:leave-end="opacity-0 scale-95"
+  <div data-cal-dropdown-menu
        class="absolute right-0 z-50 mt-3 w-36 origin-top-right overflow-hidden rounded-md bg-white shadow-lg outline-1 outline-black/5"
        role="menu"
        aria-orientation="vertical">
@@ -43,8 +33,7 @@
              hx-target="#{{ calendar.slug }}-{{ view_mode }}-grid"
              hx-swap="outerHTML"
              class="block px-4 py-2 text-sm focus:outline-hidden {% if mode == view_mode %}bg-gray-100 text-gray-900 font-semibold{% else %}text-gray-700 hover:bg-gray-100 hover:text-gray-900 focus:bg-gray-100 focus:text-gray-900{% endif %}"
-             {% if mode == view_mode %}aria-current="page"{% endif %}
-             @click="open=false">{{ mode|capfirst }} view</a>
+             {% if mode == view_mode %}aria-current="page"{% endif %}>{{ mode|capfirst }} view</a>
         {% endwith %}
       {% endfor %}
     </div>
