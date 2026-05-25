@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 import pytest
 
-from calendrier.cms_plugins import HAS_CMS
+from htmx_calendar.cms_plugins import HAS_CMS
 
 if not HAS_CMS:
     pytest.skip("django-cms not available", allow_module_level=True)
@@ -12,9 +12,9 @@ from django.contrib.admin import site as admin_site
 from django.contrib.sites.models import Site
 from django.core.exceptions import ValidationError
 
-from calendrier.cms_plugins import CalendarPlugin
-from calendrier.cms_plugins import CalendarPluginModel
-from calendrier.models import Calendar
+from htmx_calendar.cms_plugins import CalendarPlugin
+from htmx_calendar.cms_plugins import CalendarPluginModel
+from htmx_calendar.models import Calendar
 
 
 @pytest.mark.django_db

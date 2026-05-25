@@ -8,13 +8,13 @@ from django.utils import timezone
 from recurrence import Recurrence
 from recurrence import Rule
 
-from calendrier.models import Calendar
-from calendrier.models import EventCategory
-from calendrier.models import EventInCalendar
-from calendrier.models import EventOccurrenceOverride
-from calendrier.services import bounds_from_context
-from calendrier.services import bounds_from_day_range
-from calendrier.services import occurrences_for_calendar_between
+from htmx_calendar.models import Calendar
+from htmx_calendar.models import EventCategory
+from htmx_calendar.models import EventInCalendar
+from htmx_calendar.models import EventOccurrenceOverride
+from htmx_calendar.services import bounds_from_context
+from htmx_calendar.services import bounds_from_day_range
+from htmx_calendar.services import occurrences_for_calendar_between
 
 
 @pytest.mark.django_db

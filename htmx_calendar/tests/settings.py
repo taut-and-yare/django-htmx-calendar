@@ -31,11 +31,11 @@ INSTALLED_APPS = [
     "wagtail.sites",
     "wagtail.users",
     "wagtail.embeds",
-    "calendrier",
+    "htmx_calendar",
 ]
 
 SITE_ID = 1
-ROOT_URLCONF = "calendrier.tests.urls"
+ROOT_URLCONF = "htmx_calendar.tests.urls"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 TEMPLATES = [
@@ -47,7 +47,7 @@ TEMPLATES = [
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
-                "calendrier.context_processors.calendrier",
+                "htmx_calendar.context_processors.calendrier",
             ],
         },
     }
@@ -65,6 +65,6 @@ LOGIN_URL = "/accounts/login/"
 CRISPY_TEMPLATE_PACK = "bootstrap5"
 CRISPY_ALLOWED_TEMPLATE_PACKS = ("uni_form", "bootstrap3", "bootstrap4", "bootstrap5")
 STATIC_URL = "/static/"
-CALENDRIER_BASE_TEMPLATE = "calendrier/tests/test_base.html"
+CALENDRIER_BASE_TEMPLATE = "htmx_calendar/tests/test_base.html"
 CMS_CONFIRM_VERSION4 = True
 CMS_TEMPLATES = [("base.html", "Default")]

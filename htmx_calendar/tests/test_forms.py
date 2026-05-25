@@ -1,10 +1,10 @@
 import pytest
 from django.utils import timezone
 
-from calendrier.forms import EVENT_TYPE_ONE_OFF
-from calendrier.forms import EVENT_TYPE_RECURRENT
-from calendrier.forms import AddEventForm
-from calendrier.models import Calendar
+from htmx_calendar.forms import EVENT_TYPE_ONE_OFF
+from htmx_calendar.forms import EVENT_TYPE_RECURRENT
+from htmx_calendar.forms import AddEventForm
+from htmx_calendar.models import Calendar
 
 
 @pytest.mark.django_db

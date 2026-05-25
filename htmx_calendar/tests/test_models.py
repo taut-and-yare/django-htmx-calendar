@@ -1,7 +1,7 @@
 import pytest
 from django.contrib.sites.models import Site
 
-from calendrier.models import Calendar, EventCategory
+from htmx_calendar.models import Calendar, EventCategory
 
 
 @pytest.mark.django_db
@@ -27,7 +27,7 @@ def test_event_category_slug_set_from_name_on_save(calendar):
 @pytest.mark.django_db
 def test_event_photo_field_is_optional():
     """photo field is optional — Event without photo passes validation."""
-    from calendrier.models import Calendar, Event
+    from htmx_calendar.models import Calendar, Event
 
     site = Site.objects.get_current()
     Calendar.objects.create(site=site, name="Test")
@@ -43,6 +43,6 @@ def test_event_photo_field_is_optional():
 
 def test_event_photo_upload_to():
     """photo field uses the correct upload directory."""
-    from calendrier.models import Event
+    from htmx_calendar.models import Event
 
     assert Event._meta.get_field("photo").upload_to == "events/"

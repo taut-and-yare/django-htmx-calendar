@@ -10,14 +10,14 @@ except RuntimeError:
     pytest.skip("wagtail not properly configured", allow_module_level=True)
 
 from django.contrib.sites.models import Site
-from calendrier.models import Calendar
+from htmx_calendar.models import Calendar
 
 
 @pytest.mark.django_db
 def test_snippet_viewset_get_queryset_filters_by_site(site, calendar, rf):
     """CalendarSnippetViewSet.get_queryset() returns only calendars for request.site."""
     try:
-        from calendrier.wagtail_hooks import CalendarSnippetViewSet
+        from htmx_calendar.wagtail_hooks import CalendarSnippetViewSet
     except (RuntimeError, ImportError):
         pytest.skip("wagtail not properly configured or CalendarSnippetViewSet not available")
 
@@ -36,7 +36,7 @@ def test_snippet_viewset_get_queryset_filters_by_site(site, calendar, rf):
 def test_calendar_chooser_block_init():
     """CalendarChooserBlock can be instantiated."""
     try:
-        from calendrier.wagtail_blocks import CalendarChooserBlock
+        from htmx_calendar.wagtail_blocks import CalendarChooserBlock
     except RuntimeError:
         pytest.skip("wagtail not properly configured")
 

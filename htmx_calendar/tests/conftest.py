@@ -46,7 +46,7 @@ def other_site(db):
 
 @pytest.fixture
 def calendar(db, site):
-    from calendrier.models import Calendar
+    from htmx_calendar.models import Calendar
 
     return Calendar.objects.create(site=site, name="Test Calendar", slug="test-calendar")
 
@@ -86,7 +86,7 @@ def event_factory(db):
     ):
         from recurrence import Recurrence
 
-        from calendrier.models import Event
+        from htmx_calendar.models import Event
 
         tz = timezone.get_current_timezone()
         if dtstart is None:

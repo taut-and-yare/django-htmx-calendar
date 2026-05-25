@@ -3,7 +3,7 @@ from django.contrib.auth.models import AnonymousUser
 from django.core.exceptions import PermissionDenied
 from django.test import RequestFactory, override_settings
 
-from calendrier.permissions import (
+from htmx_calendar.permissions import (
     ACTION_ADD_EVENT,
     ACTION_APPROVE_EVENT,
     ACTION_DELETE_EVENT,
@@ -59,7 +59,7 @@ def test_check_permission_uses_default_when_no_setting(calendar, staff_user):
 @pytest.mark.django_db
 def test_check_permission_uses_configured_callable(calendar, regular_user):
     with override_settings(
-        CALENDRIER_PERMISSION_CHECK="calendrier.tests.test_permissions._allow_all"
+        CALENDRIER_PERMISSION_CHECK="htmx_calendar.tests.test_permissions._allow_all"
     ):
         assert check_permission(regular_user, calendar, ACTION_ADD_EVENT) is True
 

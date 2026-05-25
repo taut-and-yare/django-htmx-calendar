@@ -8,11 +8,11 @@ from django.urls import reverse
 from django.utils import timezone
 from recurrence import Recurrence
 
-from calendrier.forms import EVENT_TYPE_ONE_OFF
-from calendrier.models import Calendar
-from calendrier.models import Event
-from calendrier.models import EventCategory
-from calendrier.models import EventInCalendar
+from htmx_calendar.forms import EVENT_TYPE_ONE_OFF
+from htmx_calendar.models import Calendar
+from htmx_calendar.models import Event
+from htmx_calendar.models import EventCategory
+from htmx_calendar.models import EventInCalendar
 
 FEBRUARY = 2
 
@@ -24,13 +24,13 @@ def test_daily_view_renders_page_template_for_non_htmx(client, django_site1):
         cal = Calendar.objects.create(site=django_site1, name="Culture", slug="culture")
 
         url = reverse(
-            "calendrier:daily",
+            "htmx_calendar:daily",
             kwargs={"calendar_slug": cal.slug, "year": 2026, "month": 2, "day": 10},
         )
         resp = client.get(url)
 
     assert resp.status_code == HTTPStatus.OK
-    assert any(t.name == "calendrier/daily_calendar.html" for t in resp.templates)
+    assert any(t.name == "htmx_calendar/daily_calendar.html" for t in resp.templates)
 
 
 @pytest.mark.django_db
@@ -40,7 +40,7 @@ def test_daily_view_renders_grid_template_for_htmx(client, django_site1):
         cal = Calendar.objects.create(site=django_site1, name="Culture", slug="culture")
 
         url = reverse(
-            "calendrier:daily",
+            "htmx_calendar:daily",
             kwargs={"calendar_slug": cal.slug, "year": 2026, "month": 2, "day": 10},
         )
         resp = client.get(url, HTTP_HX_REQUEST="true")
@@ -73,7 +73,7 @@ def test_daily_view_enriches_day_with_occurrences(client, django_site1, event_fa
         )
 
         url = reverse(
-            "calendrier:daily",
+            "htmx_calendar:daily",
             kwargs={"calendar_slug": cal.slug, "year": 2026, "month": 2, "day": 10},
         )
         resp = client.get(url)
@@ -104,14 +104,14 @@ def test_monthly_view_renders_page_template_for_non_htmx(client, django_site1):
         cal = Calendar.objects.create(site=django_site1, name="Culture", slug="culture")
 
         url = reverse(
-            "calendrier:monthly",
+            "htmx_calendar:monthly",
             kwargs={"calendar_slug": cal.slug, "year": 2026, "month": 2},
         )
         resp = client.get(url)
 
     assert resp.status_code == HTTPStatus.OK
     # Non-HTMX should render the full page template
-    assert any(t.name == "calendrier/monthly_calendar.html" for t in resp.templates)
+    assert any(t.name == "htmx_calendar/monthly_calendar.html" for t in resp.templates)
 
 
 @pytest.mark.django_db
@@ -121,7 +121,7 @@ def test_monthly_view_renders_grid_template_for_htmx(client, django_site1):
         cal = Calendar.objects.create(site=django_site1, name="Culture", slug="culture")
 
         url = reverse(
-            "calendrier:monthly",
+            "htmx_calendar:monthly",
             kwargs={"calendar_slug": cal.slug, "year": 2026, "month": 2},
         )
         resp = client.get(url, HTTP_HX_REQUEST="true")
@@ -164,7 +164,7 @@ def test_monthly_view_enriches_days_with_occurrences(
         membership.categories.add(cat)
 
         url = reverse(
-            "calendrier:monthly",
+            "htmx_calendar:monthly",
             kwargs={"calendar_slug": cal.slug, "year": 2026, "month": 2},
         )
         resp = client.get(url)
@@ -200,13 +200,13 @@ def test_weekly_view_renders_page_template_for_non_htmx(client, django_site1):
         week = date(2026, 2, 10).isocalendar().week
 
         url = reverse(
-            "calendrier:weekly",
+            "htmx_calendar:weekly",
             kwargs={"calendar_slug": cal.slug, "year": 2026, "week": week},
         )
         resp = client.get(url)
 
     assert resp.status_code == HTTPStatus.OK
-    assert any(t.name == "calendrier/weekly_calendar.html" for t in resp.templates)
+    assert any(t.name == "htmx_calendar/weekly_calendar.html" for t in resp.templates)
 
 
 @pytest.mark.django_db
@@ -218,7 +218,7 @@ def test_weekly_view_renders_grid_template_for_htmx(client, django_site1):
         week = date(2026, 2, 10).isocalendar().week
 
         url = reverse(
-            "calendrier:weekly",
+            "htmx_calendar:weekly",
             kwargs={"calendar_slug": cal.slug, "year": 2026, "week": week},
         )
         resp = client.get(url, HTTP_HX_REQUEST="true")
@@ -256,7 +256,7 @@ def test_weekly_view_enriches_days_with_occurrences(
 
         iso = start_dt.date().isocalendar()
         url = reverse(
-            "calendrier:weekly",
+            "htmx_calendar:weekly",
             kwargs={"calendar_slug": cal.slug, "year": iso.year, "week": iso.week},
         )
         resp = client.get(url)
@@ -286,13 +286,13 @@ def test_yearly_view_renders_page_template_for_non_htmx(client, django_site1):
         cal = Calendar.objects.create(site=django_site1, name="Culture", slug="culture")
 
         url = reverse(
-            "calendrier:yearly",
+            "htmx_calendar:yearly",
             kwargs={"calendar_slug": cal.slug, "year": 2026},
         )
         resp = client.get(url)
 
     assert resp.status_code == HTTPStatus.OK
-    assert any(t.name == "calendrier/yearly_calendar.html" for t in resp.templates)
+    assert any(t.name == "htmx_calendar/yearly_calendar.html" for t in resp.templates)
 
 
 @pytest.mark.django_db
@@ -302,7 +302,7 @@ def test_yearly_view_renders_grid_template_for_htmx(client, django_site1):
         cal = Calendar.objects.create(site=django_site1, name="Culture", slug="culture")
 
         url = reverse(
-            "calendrier:yearly",
+            "htmx_calendar:yearly",
             kwargs={"calendar_slug": cal.slug, "year": 2026},
         )
         resp = client.get(url, HTTP_HX_REQUEST="true")
@@ -339,7 +339,7 @@ def test_yearly_view_enriches_month_grids_with_occurrences(
         )
 
         url = reverse(
-            "calendrier:yearly",
+            "htmx_calendar:yearly",
             kwargs={"calendar_slug": cal.slug, "year": 2026},
         )
         resp = client.get(url)
@@ -376,11 +376,11 @@ def test_add_event_view_get_returns_modal_form(client, site_editor, django_site1
     client.force_login(site_editor(django_site1))
     with override_settings(SITE_ID=django_site1.id):
         cal = Calendar.objects.create(site=django_site1, name="Culture", slug="culture")
-        url = reverse("calendrier:add_event", kwargs={"calendar_slug": cal.slug})
+        url = reverse("htmx_calendar:add_event", kwargs={"calendar_slug": cal.slug})
         resp = client.get(url)
 
     assert resp.status_code == HTTPStatus.OK
-    assert any(t.name == "calendrier/modal_form.html" for t in resp.templates)
+    assert any(t.name == "htmx_calendar/modal_form.html" for t in resp.templates)
 
 
 @pytest.mark.django_db
@@ -389,7 +389,7 @@ def test_add_event_view_post_creates_event(client, site_editor, django_site1):
     client.force_login(site_editor(django_site1))
     with override_settings(SITE_ID=django_site1.id):
         cal = Calendar.objects.create(site=django_site1, name="Culture", slug="culture")
-        url = reverse("calendrier:add_event", kwargs={"calendar_slug": cal.slug})
+        url = reverse("htmx_calendar:add_event", kwargs={"calendar_slug": cal.slug})
         resp = client.post(
             url,
             data={
@@ -410,11 +410,11 @@ def test_add_event_view_post_invalid_rerenders_form(client, site_editor, django_
     client.force_login(site_editor(django_site1))
     with override_settings(SITE_ID=django_site1.id):
         cal = Calendar.objects.create(site=django_site1, name="Culture", slug="culture")
-        url = reverse("calendrier:add_event", kwargs={"calendar_slug": cal.slug})
+        url = reverse("htmx_calendar:add_event", kwargs={"calendar_slug": cal.slug})
         resp = client.post(url, data={"event_type": EVENT_TYPE_ONE_OFF})
 
     assert resp.status_code == HTTPStatus.OK
-    assert any(t.name == "calendrier/modal_form.html" for t in resp.templates)
+    assert any(t.name == "htmx_calendar/modal_form.html" for t in resp.templates)
     assert not Event.objects.filter(site=django_site1).exists()
 
 
@@ -428,7 +428,7 @@ def test_add_event_view_post_unavailability_creates_event(
     client.force_login(site_editor(django_site1))
     with override_settings(SITE_ID=django_site1.id):
         cal = Calendar.objects.create(site=django_site1, name="Culture", slug="culture")
-        url = reverse("calendrier:add_event", kwargs={"calendar_slug": cal.slug})
+        url = reverse("htmx_calendar:add_event", kwargs={"calendar_slug": cal.slug})
         resp = client.post(
             url,
             data={
@@ -451,7 +451,7 @@ def test_add_event_view_get_wrong_slug_returns_404(client, site_editor, django_s
     client.force_login(site_editor(django_site1))
     with override_settings(SITE_ID=django_site1.id):
         url = reverse(
-            "calendrier:add_event",
+            "htmx_calendar:add_event",
             kwargs={"calendar_slug": "no-such-calendar"},
         )
         resp = client.get(url)
@@ -470,7 +470,7 @@ def test_monthly_view_default_args_returns_200(client, django_site1):
     """Monthly view without year/month args defaults to the current month."""
     with override_settings(SITE_ID=django_site1.id):
         cal = Calendar.objects.create(site=django_site1, name="Culture", slug="culture")
-        url = reverse("calendrier:monthly", kwargs={"calendar_slug": cal.slug})
+        url = reverse("htmx_calendar:monthly", kwargs={"calendar_slug": cal.slug})
         resp = client.get(url)
 
     assert resp.status_code == HTTPStatus.OK
@@ -482,7 +482,7 @@ def test_monthly_view_partial_url_returns_404(client, django_site1):
     """A URL with year but no month does not match any pattern → 404."""
     with override_settings(SITE_ID=django_site1.id):
         cal = Calendar.objects.create(site=django_site1, name="Culture", slug="culture")
-        resp = client.get(f"/calendrier/{cal.slug}/monthly/2026/")
+        resp = client.get(f"/cal/{cal.slug}/monthly/2026/")
 
     assert resp.status_code == HTTPStatus.NOT_FOUND
 
@@ -499,7 +499,7 @@ def test_monthly_view_site_isolation_returns_404(client, django_site1, django_si
         cal = Calendar.objects.create(site=django_site1, name="Culture", slug="culture")
 
     url = reverse(
-        "calendrier:monthly",
+        "htmx_calendar:monthly",
         kwargs={"calendar_slug": cal.slug, "year": 2026, "month": FEBRUARY},
     )
     with override_settings(SITE_ID=django_site2.id):
@@ -518,7 +518,7 @@ def test_add_event_view_redirects_anonymous(client, site):
     """Anonymous users are redirected to the login page."""
     with override_settings(SITE_ID=site.id):
         cal = Calendar.objects.create(site=site, name="Test Cal", slug="test-cal")
-        url = reverse("calendrier:add_event", kwargs={"calendar_slug": cal.slug})
+        url = reverse("htmx_calendar:add_event", kwargs={"calendar_slug": cal.slug})
         resp = client.get(url)
     assert resp.status_code == HTTPStatus.FOUND
     assert "/accounts/login/" in resp["Location"]
@@ -530,7 +530,7 @@ def test_add_event_view_returns_403_for_non_staff(client, site, regular_user):
     client.force_login(regular_user)
     with override_settings(SITE_ID=site.id):
         cal = Calendar.objects.create(site=site, name="Test Cal", slug="test-cal2")
-        url = reverse("calendrier:add_event", kwargs={"calendar_slug": cal.slug})
+        url = reverse("htmx_calendar:add_event", kwargs={"calendar_slug": cal.slug})
         resp = client.get(url)
     assert resp.status_code == HTTPStatus.FORBIDDEN
 
@@ -541,6 +541,6 @@ def test_add_event_view_allows_staff(client, site, staff_user):
     client.force_login(staff_user)
     with override_settings(SITE_ID=site.id):
         cal = Calendar.objects.create(site=site, name="Test Cal", slug="test-cal3")
-        url = reverse("calendrier:add_event", kwargs={"calendar_slug": cal.slug})
+        url = reverse("htmx_calendar:add_event", kwargs={"calendar_slug": cal.slug})
         resp = client.get(url)
     assert resp.status_code == HTTPStatus.OK

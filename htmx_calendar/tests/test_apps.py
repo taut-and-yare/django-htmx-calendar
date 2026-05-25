@@ -5,37 +5,37 @@ from django.test import override_settings
 
 def test_ready_accepts_no_setting():
     """No CALENDRIER_PERMISSION_CHECK set — ready() should not raise."""
-    from calendrier.apps import CalendrierConfig
-    config = CalendrierConfig("calendrier", __import__("calendrier"))
+    from htmx_calendar.apps import HtmxCalendarConfig
+    config = HtmxCalendarConfig("htmx_calendar", __import__("htmx_calendar"))
     with override_settings(CALENDRIER_PERMISSION_CHECK=None):
         config.ready()  # should not raise
 
 
 def test_ready_accepts_valid_callable():
-    from calendrier.apps import CalendrierConfig
-    config = CalendrierConfig("calendrier", __import__("calendrier"))
+    from htmx_calendar.apps import HtmxCalendarConfig
+    config = HtmxCalendarConfig("htmx_calendar", __import__("htmx_calendar"))
     with override_settings(
-        CALENDRIER_PERMISSION_CHECK="calendrier.tests.test_apps._good_check"
+        CALENDRIER_PERMISSION_CHECK="htmx_calendar.tests.test_apps._good_check"
     ):
         config.ready()  # should not raise
 
 
 def test_ready_raises_for_bad_module_path():
-    from calendrier.apps import CalendrierConfig
-    config = CalendrierConfig("calendrier", __import__("calendrier"))
+    from htmx_calendar.apps import HtmxCalendarConfig
+    config = HtmxCalendarConfig("htmx_calendar", __import__("htmx_calendar"))
     with pytest.raises(ImproperlyConfigured):
         with override_settings(
-            CALENDRIER_PERMISSION_CHECK="calendrier.nonexistent.module.fn"
+            CALENDRIER_PERMISSION_CHECK="htmx_calendar.nonexistent.module.fn"
         ):
             config.ready()
 
 
 def test_ready_raises_for_non_callable():
-    from calendrier.apps import CalendrierConfig
-    config = CalendrierConfig("calendrier", __import__("calendrier"))
+    from htmx_calendar.apps import HtmxCalendarConfig
+    config = HtmxCalendarConfig("htmx_calendar", __import__("htmx_calendar"))
     with pytest.raises(ImproperlyConfigured):
         with override_settings(
-            CALENDRIER_PERMISSION_CHECK="calendrier.tests.test_apps.NOT_CALLABLE"
+            CALENDRIER_PERMISSION_CHECK="htmx_calendar.tests.test_apps.NOT_CALLABLE"
         ):
             config.ready()
 

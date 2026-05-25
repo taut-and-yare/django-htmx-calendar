@@ -5,15 +5,15 @@ from types import SimpleNamespace
 import pytest
 from django.utils import timezone
 
-from calendrier.calendar_utils import _assign_lanes
-from calendrier.calendar_utils import _split_into_overlap_clusters
-from calendrier.calendar_utils import add_timegrid_context
-from calendrier.calendar_utils import attach_events_to_days
-from calendrier.calendar_utils import enrich_context_with_events
-from calendrier.calendar_utils import build_daily_grid
-from calendrier.calendar_utils import build_monthly_grid
-from calendrier.calendar_utils import build_weekly_grid
-from calendrier.calendar_utils import build_yearly_grid
+from htmx_calendar.calendar_utils import _assign_lanes
+from htmx_calendar.calendar_utils import _split_into_overlap_clusters
+from htmx_calendar.calendar_utils import add_timegrid_context
+from htmx_calendar.calendar_utils import attach_events_to_days
+from htmx_calendar.calendar_utils import enrich_context_with_events
+from htmx_calendar.calendar_utils import build_daily_grid
+from htmx_calendar.calendar_utils import build_monthly_grid
+from htmx_calendar.calendar_utils import build_weekly_grid
+from htmx_calendar.calendar_utils import build_yearly_grid
 
 
 def test_build_monthly_grid_default():

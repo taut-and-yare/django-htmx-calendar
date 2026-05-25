@@ -48,14 +48,12 @@ class Migration(migrations.Migration):
                 ),
             ],
             state_operations=[
-                migrations.AlterModelTable("boundoccurence", None),
                 migrations.AlterModelTable("calendar", None),
                 migrations.AlterModelTable("event", None),
                 migrations.AlterModelTable("eventcategory", None),
                 migrations.AlterModelTable("eventincalendar", None),
                 migrations.AlterModelTable("eventincalendarcategory", None),
                 migrations.AlterModelTable("eventoccurrenceoverride", None),
-                migrations.AlterModelTable("recurrence", None),
             ],
         ),
         migrations.RunSQL(
