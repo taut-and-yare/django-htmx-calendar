@@ -2,7 +2,7 @@ from django.urls import path
 
 from . import views
 
-app_name = "calendrier"
+app_name = "htmx_calendar"
 
 urlpatterns = [
     # Full/grid views

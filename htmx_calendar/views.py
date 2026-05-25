@@ -36,7 +36,7 @@ def get_template_for_mode(mode: str, request: HttpRequest) -> str:
     """Return the correct template (page vs grid) depending on HTMX."""
     if request.headers.get("HX-Request") == "true":
         return f"components/{mode}_grid.html"
-    return f"calendrier/{mode}_calendar.html"
+    return f"htmx_calendar/{mode}_calendar.html"
 
 
 @require_GET
@@ -194,7 +194,7 @@ def add_event_view(
 
     return render(
         request,
-        "calendrier/modal_form.html",
+        "htmx_calendar/modal_form.html",
         {"form": form, "calendar": calendar, "can_edit": True},
     )
 
@@ -239,7 +239,7 @@ def edit_event_view(
 
     return render(
         request,
-        "calendrier/modal_form.html",
+        "htmx_calendar/modal_form.html",
         {
             "form": form,
             "calendar": calendar,
