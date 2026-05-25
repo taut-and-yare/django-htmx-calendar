@@ -5,10 +5,10 @@ from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 
 
-class CalendrierConfig(AppConfig):
+class HtmxCalendarConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
-    name = "calendrier"
-    verbose_name = "Calendrier"
+    name = "htmx_calendar"
+    verbose_name = "HTMX Calendar"
 
     def ready(self):
         setting = getattr(settings, "CALENDRIER_PERMISSION_CHECK", None)

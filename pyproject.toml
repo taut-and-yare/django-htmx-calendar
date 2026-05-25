@@ -32,7 +32,7 @@ dev = [
 Repository = "https://github.com/taut-and-yare/django-htmx-calendar"
 
 [tool.hatch.build.targets.wheel]
-packages = ["calendrier"]
+packages = ["htmx_calendar"]
 
 [tool.ruff]
 line-length = 88
