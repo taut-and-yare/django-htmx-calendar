@@ -1,6 +1,6 @@
 {% load i18n crispy_forms_tags %}
 
-<form hx-post="{% if form_action_url %}{{ form_action_url }}{% else %}{% url 'calendrier:add_event' calendar_slug=calendar.slug %}{% endif %}"
+<form hx-post="{% if form_action_url %}{{ form_action_url }}{% else %}{% url 'htmx_calendar:add_event' calendar_slug=calendar.slug %}{% endif %}"
       hx-target="#dialog"
       hx-swap="innerHTML"
       data-cal-event-form>
@@ -41,7 +41,7 @@
       <div>
         {% if event_pk %}
           <button type="button"
-                  hx-post="{% url 'calendrier:delete_event' calendar_slug=calendar.slug event_pk=event_pk %}"
+                  hx-post="{% url 'htmx_calendar:delete_event' calendar_slug=calendar.slug event_pk=event_pk %}"
                   hx-confirm="{% trans 'Delete this event?' %}"
                   class="rounded-md px-3 py-2 text-sm font-semibold text-red-600 ring-1 ring-inset ring-red-300 hover:bg-red-50">
             {% trans "Delete" %}

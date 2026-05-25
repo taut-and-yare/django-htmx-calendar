@@ -1,5 +1,5 @@
 <div id="{{ calendar.slug }}-daily-grid"
-     hx-get="{% url 'calendrier:daily' calendar_slug=calendar.slug year=year month=month day=day %}"
+     hx-get="{% url 'htmx_calendar:daily' calendar_slug=calendar.slug year=year month=month day=day %}"
      hx-trigger="calendar:{{ calendar.slug }}:changed from:body"
      hx-swap="outerHTML"
      class="flex h-full flex-col">
@@ -35,7 +35,7 @@
                   <div class="absolute inset-0">
                     {% for ev in cluster.events %}
                       <a href="#"
-                         hx-get="{% url 'calendrier:edit_event' calendar_slug=calendar.slug event_pk=ev.occ.event.pk %}"
+                         hx-get="{% url 'htmx_calendar:edit_event' calendar_slug=calendar.slug event_pk=ev.occ.event.pk %}"
                          hx-target="#dialog"
                          hx-swap="innerHTML"
                          onclick="window.dispatchEvent(new CustomEvent('open-modal'))"
@@ -61,7 +61,7 @@
                   <li class="relative"
                       style="grid-row: {{ seg.row_start }} / span {{ seg.row_span }}">
                     <a href="#"
-                       hx-get="{% url 'calendrier:edit_event' calendar_slug=calendar.slug event_pk=seg.occ.event.pk %}"
+                       hx-get="{% url 'htmx_calendar:edit_event' calendar_slug=calendar.slug event_pk=seg.occ.event.pk %}"
                        hx-target="#dialog"
                        hx-swap="innerHTML"
                        onclick="window.dispatchEvent(new CustomEvent('open-modal'))"

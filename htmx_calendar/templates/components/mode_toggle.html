@@ -26,7 +26,7 @@
        aria-orientation="vertical">
     <div class="py-1">
       {% for mode in all_modes %}
-        {% with endpoint_root='calendrier:'|add:mode %}
+        {% with endpoint_root='htmx_calendar:'|add:mode %}
           <a href="#"
              role="menuitem"
              hx-get="{% url endpoint_root calendar_slug=calendar.slug %}"

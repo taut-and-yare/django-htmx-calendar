@@ -1,5 +1,5 @@
 <div id="{{ calendar.slug }}-monthly-grid"
-     hx-get="{% url 'calendrier:monthly' calendar_slug=calendar.slug year=year month=month %}"
+     hx-get="{% url 'htmx_calendar:monthly' calendar_slug=calendar.slug year=year month=month %}"
      hx-trigger="calendar:{{ calendar.slug }}:changed from:body"
      hx-swap="outerHTML"
      class="lg:flex lg:h-full lg:flex-col">
@@ -14,7 +14,7 @@
             {% for e in d.events|slice:":2" %}
               <li>
                 <a href="#"
-                   hx-get="{% url 'calendrier:edit_event' calendar_slug=calendar.slug event_pk=e.event.pk %}"
+                   hx-get="{% url 'htmx_calendar:edit_event' calendar_slug=calendar.slug event_pk=e.event.pk %}"
                    hx-target="#dialog"
                    hx-swap="innerHTML"
                    onclick="window.dispatchEvent(new CustomEvent('open-modal'))"

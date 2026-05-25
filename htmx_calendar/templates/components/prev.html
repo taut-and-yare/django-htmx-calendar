@@ -2,7 +2,7 @@
 
 {% if mode == "daily" %}
   <button type="button"
-          hx-get="{% url 'calendrier:daily' calendar_slug=calendar.slug year=prev_year month=prev_month day=prev_day %}"
+          hx-get="{% url 'htmx_calendar:daily' calendar_slug=calendar.slug year=prev_year month=prev_month day=prev_day %}"
           hx-target="#{{ calendar.slug }}-daily-grid"
           hx-swap="outerHTML"
           class="flex h-9 w-12 items-center justify-center rounded-l-md pr-1 text-gray-400 hover:text-gray-500 focus:relative md:w-9 md:pr-0 md:hover:bg-gray-50">
@@ -17,7 +17,7 @@
   </button>
 {% elif mode == "weekly" %}
   <button type="button"
-          hx-get="{% url 'calendrier:weekly' calendar_slug=calendar.slug year=prev_year week=prev_week %}"
+          hx-get="{% url 'htmx_calendar:weekly' calendar_slug=calendar.slug year=prev_year week=prev_week %}"
           hx-target="#{{ calendar.slug }}-weekly-grid"
           hx-swap="outerHTML"
           class="flex h-9 w-12 items-center justify-center rounded-l-md pr-1 text-gray-400 hover:text-gray-500 focus:relative md:w-9 md:pr-0 md:hover:bg-gray-50">
@@ -31,7 +31,7 @@
   </button>
 {% elif mode == "monthly" %}
   <button type="button"
-          hx-get="{% url 'calendrier:monthly' calendar_slug=calendar.slug year=prev_year month=prev_month %}"
+          hx-get="{% url 'htmx_calendar:monthly' calendar_slug=calendar.slug year=prev_year month=prev_month %}"
           hx-target="#{{ calendar.slug }}-monthly-grid"
           hx-swap="outerHTML"
           class="flex h-9 w-12 items-center justify-center rounded-l-md pr-1 text-gray-400 hover:text-gray-500 focus:relative md:w-9 md:pr-0 md:hover:bg-gray-50">
@@ -46,7 +46,7 @@
   </button>
 {% elif mode == "yearly" %}
   <button type="button"
-          hx-get="{% url 'calendrier:yearly' calendar_slug=calendar.slug year=prev_year %}"
+          hx-get="{% url 'htmx_calendar:yearly' calendar_slug=calendar.slug year=prev_year %}"
           hx-target="#{{ calendar.slug }}-yearly-grid"
           hx-swap="outerHTML"
           class="flex h-9 w-12 items-center justify-center rounded-l-md pr-1 text-gray-400 hover:text-gray-500 focus:relative md:w-9 md:pr-0 md:hover:bg-gray-50">

@@ -1,5 +1,5 @@
 <div id="{{ calendar.slug }}-{{ view_mode }}-grid"
-     hx-get="{% url 'calendrier:yearly' calendar_slug=calendar.slug year=year %}"
+     hx-get="{% url 'htmx_calendar:yearly' calendar_slug=calendar.slug year=year %}"
      hx-trigger="calendar:{{ calendar.slug }}:changed from:body"
      hx-swap="outerHTML">
   <c-header-section mode=view_mode />
