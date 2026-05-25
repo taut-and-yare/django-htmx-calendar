@@ -183,7 +183,7 @@ def add_event_view(
                     "HX-Trigger": json.dumps(
                         {
                             f"calendar:{calendar_slug}:changed": True,
-                            "closeModal": True,
+                            "close-modal": True,
                         },
                     ),
                 },
@@ -223,7 +223,7 @@ def edit_event_view(
                     "HX-Trigger": json.dumps(
                         {
                             f"calendar:{calendar_slug}:changed": True,
-                            "closeModal": True,
+                            "close-modal": True,
                         },
                     ),
                 },
@@ -273,7 +273,7 @@ def delete_event_view(
             "HX-Trigger": json.dumps(
                 {
                     f"calendar:{calendar_slug}:changed": True,
-                    "closeModal": True,
+                    "close-modal": True,
                 },
             ),
         },

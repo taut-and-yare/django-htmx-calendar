@@ -1,5 +1,14 @@
 {% extends calendrier_base_template %}
+{% load static %}
 
-{% block extra_head %}{% block calendrier_extra_head %}{% endblock %}{% endblock %}
-{% block dialog_content %}{% block calendrier_dialog_content %}{% endblock %}{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'calendrier/calendrier.css' %}">
+  <script src="{% static 'calendrier/calendrier.js' %}" defer></script>
+  {% block calendrier_extra_head %}{% endblock %}
+{% endblock %}
+{% block modal %}
+  <dialog id="cal-dialog">
+    <div id="dialog">{% block calendrier_dialog_content %}{% endblock %}</div>
+  </dialog>
+{% endblock modal %}
 {% block content %}{% block calendrier_content %}{% endblock %}{% endblock %}
