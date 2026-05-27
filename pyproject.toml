@@ -11,21 +11,23 @@ requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Taut and Yare", email = "dev@yare.fr" }]
 dependencies = [
-    "Django>=4.2",
+    "Django>=5.2",
     "django-recurrence>=1.11",
     "django-crispy-forms>=2.0",
     "Pillow>=9.0",
 ]
 
 [project.optional-dependencies]
-cms = ["django-cms>=4.1"]
-wagtail = ["wagtail>=5.0"]
+cms = ["django-cms>=5.0,<6"]
+wagtail = ["wagtail>=7.0,<8"]
 dev = [
     "pytest",
     "pytest-django",
+    "pytest-cov",
+    "tox",
     "crispy-bootstrap5",
-    "django-cms>=4.1",
-    "wagtail>=5.0",
+    "django-cms>=5.0,<6",
+    "wagtail>=7.0,<8",
 ]
 
 [project.urls]
