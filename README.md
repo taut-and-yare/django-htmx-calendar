@@ -1,5 +1,11 @@
 # django-htmx-calendar
 
+> **⚠️ Work in progress — not ready for use**
+>
+> This package is under active development and has not been published to PyPI.
+> APIs, templates, and settings will change without notice.
+> We'll announce when a stable release is available.
+
 A reusable Django calendar app with HTMX-powered navigation, recurring events,
 per-calendar status workflow, and optional CMS integrations.
 
