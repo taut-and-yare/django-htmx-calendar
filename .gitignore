@@ -6,6 +6,7 @@ build/
 .pytest_cache/
 .mypy_cache/
 *.sqlite3
+.venv/
 
 # Sandbox databases and media
 sandbox/plain/db.sqlite3
