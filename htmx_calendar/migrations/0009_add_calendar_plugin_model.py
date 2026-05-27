@@ -2,10 +2,12 @@ import django.db.models.deletion
 from django.db import migrations, models
 
 try:
-    import cms  # noqa: F401
-    _CMS_DEPS = [("cms", "0041_alter_pageurl_unique_together_pageurl_site_and_more")]
-    _HAS_CMS = True
-except ImportError:
+    from django.conf import settings as _settings
+    _HAS_CMS = "cms" in _settings.INSTALLED_APPS
+    if _HAS_CMS:
+        import cms  # noqa: F401
+    _CMS_DEPS = [("cms", "0041_alter_pageurl_unique_together_pageurl_site_and_more")] if _HAS_CMS else []
+except (ImportError, RuntimeError):
     _CMS_DEPS = []
     _HAS_CMS = False
 
