@@ -219,7 +219,19 @@ class MyCalendarViewSet(CalendarSnippetViewSet):
 site. The render-time `calendar_permission_required` check is the final
 safety net for cross-site data.
 
-## 9. Settings reference
+## 9. Development
+
+```bash
+make dev        # first-time setup: create .venv, migrate all sandbox DBs, seed demo data
+make serve      # plain sandbox at http://localhost:8000/cal/demo/monthly/
+make serve-cms  # djangoCMS sandbox at http://localhost:8000/fr/cal/demo/monthly/
+make serve-wagtail  # Wagtail sandbox at http://localhost:8000/cal/demo/monthly/
+make test       # run all test suites
+```
+
+Run `make help` for the full list of available targets.
+
+## 10. Settings reference
 
 | Setting | Type | Default | Description |
 |---|---|---|---|
