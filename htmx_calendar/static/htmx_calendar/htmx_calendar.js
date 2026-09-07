@@ -1,33 +1,38 @@
 (function () {
   'use strict';
 
-  function initDropdown(container) {
+  // Dropdowns are handled by delegation on the document, so containers
+  // inserted by an HTMX swap work without being re-initialised.
+  function closeDropdown(container) {
+    container.classList.remove('cal-open');
     var trigger = container.querySelector('[data-cal-dropdown]');
-    var menu = container.querySelector('[data-cal-dropdown-menu]');
-    if (!trigger || !menu) return;
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  }
 
-    function close() {
-      container.classList.remove('cal-open');
-      trigger.setAttribute('aria-expanded', 'false');
-    }
+  function closeDropdownsExcept(container) {
+    document
+      .querySelectorAll('[data-cal-dropdown-container].cal-open')
+      .forEach(function (open) {
+        if (open !== container) closeDropdown(open);
+      });
+  }
 
-    trigger.addEventListener('click', function (e) {
-      e.stopPropagation();
+  function initDropdowns() {
+    document.addEventListener('click', function (e) {
+      var trigger = e.target.closest && e.target.closest('[data-cal-dropdown]');
+      var container = trigger && trigger.closest('[data-cal-dropdown-container]');
+
+      // Any click outside a trigger closes every open menu — including a
+      // click on a menu item, which activates it and then closes the menu.
+      closeDropdownsExcept(container);
+      if (!container) return;
+
       var open = container.classList.toggle('cal-open');
       trigger.setAttribute('aria-expanded', String(open));
     });
 
-    // Close when any interactive element inside the menu is activated.
-    menu.addEventListener('click', function (e) {
-      if (e.target.closest('a, button')) close();
-    });
-
-    document.addEventListener('click', function (e) {
-      if (!container.contains(e.target)) close();
-    });
-
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') close();
+      if (e.key === 'Escape') closeDropdownsExcept(null);
     });
   }
 
@@ -49,6 +54,9 @@
     var recurrentEl = form.querySelector('[data-cal-show-if-recurrent]');
     var unavailEls = form.querySelectorAll('[data-cal-hide-if-unavail]');
     var titleInput = form.querySelector('[name=title]');
+    // Translated server-side; the literal is only a fallback for a form
+    // rendered without the attribute.
+    var unavailableTitle = form.dataset.calUnavailableTitle || 'Not available';
 
     function update() {
       var typeChecked = form.querySelector('[name=event_type]:checked');
@@ -61,8 +69,8 @@
 
       if (titleInput) {
         if (isUnavail) {
-          titleInput.value = 'Non-disponible';
-        } else if (titleInput.value === 'Non-disponible') {
+          titleInput.value = unavailableTitle;
+        } else if (titleInput.value === unavailableTitle) {
           titleInput.value = '';
         }
       }
@@ -93,18 +101,24 @@
     });
   }
 
-  function init(root) {
-    root.querySelectorAll('[data-cal-dropdown-container]').forEach(initDropdown);
-    root.querySelectorAll('[data-cal-event-form]').forEach(initEventForm);
+  function initEventForms() {
+    document.querySelectorAll('[data-cal-event-form]').forEach(function (form) {
+      if (form.dataset.calFormInit) return;
+      form.dataset.calFormInit = '1';
+      initEventForm(form);
+    });
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    init(document);
+    initDropdowns();
+    initEventForms();
     initModal();
   });
 
-  // Re-init after HTMX swaps (modal form loaded dynamically).
-  document.addEventListener('htmx:afterSwap', function (e) {
-    init(e.detail.target);
+  // Re-init after HTMX swaps (modal form loaded dynamically). Scanning from
+  // the document rather than e.detail.target is deliberate: on an outerHTML
+  // swap that target has already been detached from the DOM.
+  document.addEventListener('htmx:afterSwap', function () {
+    initEventForms();
   });
 })();

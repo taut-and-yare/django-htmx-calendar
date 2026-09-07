@@ -3,7 +3,8 @@
 <form hx-post="{% if form_action_url %}{{ form_action_url }}{% else %}{% url 'htmx_calendar:add_event' calendar_slug=calendar.slug %}{% endif %}"
       hx-target="#dialog"
       hx-swap="innerHTML"
-      data-cal-event-form>
+      data-cal-event-form
+      data-cal-unavailable-title="{% trans "Not available" %}">
   <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
     <h2 class="text-base font-semibold text-gray-900">
       {% if modal_title %}
