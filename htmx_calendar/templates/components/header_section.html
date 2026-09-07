@@ -5,13 +5,7 @@
   <div class="flex items-center">
     <div class="relative flex items-center rounded-md bg-white shadow-xs outline -outline-offset-1 outline-gray-300 md:items-stretch">
       <c-prev mode=view_mode />
-      <button type="button"
-              hx-get="{% url 'htmx_calendar:weekly' calendar_slug=calendar.slug %}"
-              hx-target="#{{ calendar.slug }}-weekly-grid"
-              hx-swap="outerHTML"
-              class="hidden px-3.5 text-sm font-semibold text-gray-900 hover:bg-gray-50 focus:relative md:block">
-        {% trans "Today" %}
-      </button>
+      <c-today mode=view_mode />
       <span class="relative -mx-px h-5 w-px bg-gray-300 md:hidden"></span>
       <c-next mode=view_mode />
     </div>

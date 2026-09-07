@@ -5,7 +5,7 @@
           hx-get="{% url 'htmx_calendar:daily' calendar_slug=calendar.slug year=next_year month=next_month day=next_day %}"
           hx-target="#{{ calendar.slug }}-daily-grid"
           hx-swap="outerHTML"
-          class="flex h-9 w-12 items-center justify-center rounded-l-md pr-1 text-gray-400 hover:text-gray-500 focus:relative md:w-9 md:pr-0 md:hover:bg-gray-50">
+          class="flex h-9 w-12 items-center justify-center rounded-r-md pl-1 text-gray-400 hover:text-gray-500 focus:relative md:w-9 md:pl-0 md:hover:bg-gray-50">
     <span class="sr-only">{% trans "Next day" %}</span>
     <svg viewBox="0 0 20 20"
          fill="currentColor"
@@ -20,7 +20,7 @@
           hx-get="{% url 'htmx_calendar:weekly' calendar_slug=calendar.slug year=next_year week=next_week %}"
           hx-target="#{{ calendar.slug }}-weekly-grid"
           hx-swap="outerHTML"
-          class="flex h-9 w-12 items-center justify-center rounded-l-md pr-1 text-gray-400 hover:text-gray-500 focus:relative md:w-9 md:pr-0 md:hover:bg-gray-50">
+          class="flex h-9 w-12 items-center justify-center rounded-r-md pl-1 text-gray-400 hover:text-gray-500 focus:relative md:w-9 md:pl-0 md:hover:bg-gray-50">
     <span class="sr-only">{% trans "Next week" %}</span>
     <svg viewBox="0 0 20 20"
          fill="currentColor"
@@ -35,7 +35,7 @@
           hx-get="{% url 'htmx_calendar:monthly' calendar_slug=calendar.slug year=next_year month=next_month %}"
           hx-target="#{{ calendar.slug }}-monthly-grid"
           hx-swap="outerHTML"
-          class="flex h-9 w-12 items-center justify-center rounded-l-md pr-1 text-gray-400 hover:text-gray-500 focus:relative md:w-9 md:pr-0 md:hover:bg-gray-50">
+          class="flex h-9 w-12 items-center justify-center rounded-r-md pl-1 text-gray-400 hover:text-gray-500 focus:relative md:w-9 md:pl-0 md:hover:bg-gray-50">
     <span class="sr-only">{% trans "Next month" %}</span>
     <svg viewBox="0 0 20 20"
          fill="currentColor"
@@ -50,7 +50,7 @@
           hx-get="{% url 'htmx_calendar:yearly' calendar_slug=calendar.slug year=next_year %}"
           hx-target="#{{ calendar.slug }}-yearly-grid"
           hx-swap="outerHTML"
-          class="flex h-9 w-12 items-center justify-center rounded-l-md pr-1 text-gray-400 hover:text-gray-500 focus:relative md:w-9 md:pr-0 md:hover:bg-gray-50">
+          class="flex h-9 w-12 items-center justify-center rounded-r-md pl-1 text-gray-400 hover:text-gray-500 focus:relative md:w-9 md:pl-0 md:hover:bg-gray-50">
     <span class="sr-only">{% trans "Next year" %}</span>
     <svg viewBox="0 0 20 20"
          fill="currentColor"
