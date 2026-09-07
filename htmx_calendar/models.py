@@ -76,13 +76,13 @@ class Event(models.Model):
     )
     unavailability = models.BooleanField(
         default=False,
-        verbose_name=_("Indisponibilité"),
-        help_text=_("Cochez pour marquer ce créneau comme indisponible."),
+        verbose_name=_("Unavailability"),
+        help_text=_("Check to mark this slot as unavailable."),
     )
     show_time = models.BooleanField(
         default=False,
-        verbose_name=_("Afficher l'heure"),
-        help_text=_("Afficher l'heure de début sur le calendrier mensuel."),
+        verbose_name=_("Show time"),
+        help_text=_("Show the start time on the monthly calendar."),
     )
     title = models.CharField(max_length=255, verbose_name=_("Title"))
     duration = models.PositiveSmallIntegerField(

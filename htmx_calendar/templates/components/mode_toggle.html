@@ -1,3 +1,5 @@
+{% load i18n %}
+
 <div class="relative" data-cal-dropdown-container>
   <button type="button"
           class="flex items-center gap-x-1.5 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50"
@@ -5,13 +7,13 @@
           aria-expanded="false"
           aria-haspopup="menu">
     {% if mode == "daily" %}
-      Day view
+      {% trans "Day view" %}
     {% elif mode == "weekly" %}
-      Week view
+      {% trans "Week view" %}
     {% elif mode == "monthly" %}
-      Month view
+      {% trans "Month view" %}
     {% elif mode == "yearly" %}
-      Year view
+      {% trans "Year view" %}
     {% endif %}
     <svg viewBox="0 0 20 20"
          fill="currentColor"
@@ -33,7 +35,17 @@
              hx-target="#{{ calendar.slug }}-{{ view_mode }}-grid"
              hx-swap="outerHTML"
              class="block px-4 py-2 text-sm focus:outline-hidden {% if mode == view_mode %}bg-gray-100 text-gray-900 font-semibold{% else %}text-gray-700 hover:bg-gray-100 hover:text-gray-900 focus:bg-gray-100 focus:text-gray-900{% endif %}"
-             {% if mode == view_mode %}aria-current="page"{% endif %}>{{ mode|capfirst }} view</a>
+             {% if mode == view_mode %}aria-current="page"{% endif %}>
+            {% if mode == "daily" %}
+              {% trans "Day view" %}
+            {% elif mode == "weekly" %}
+              {% trans "Week view" %}
+            {% elif mode == "monthly" %}
+              {% trans "Month view" %}
+            {% elif mode == "yearly" %}
+              {% trans "Year view" %}
+            {% endif %}
+          </a>
         {% endwith %}
       {% endfor %}
     </div>
