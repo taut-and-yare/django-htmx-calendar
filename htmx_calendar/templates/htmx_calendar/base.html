@@ -1,9 +1,8 @@
 {% extends calendrier_base_template %}
-{% load static %}
+{% load cal_tags %}
 
 {% block extra_head %}
-  <link rel="stylesheet" href="{% static 'htmx_calendar/htmx_calendar.css' %}">
-  <script src="{% static 'htmx_calendar/htmx_calendar.js' %}" defer></script>
+  {% htmx_calendar_assets %}
   {% block calendrier_extra_head %}{% endblock %}
 {% endblock %}
 {% block modal %}
