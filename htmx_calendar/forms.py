@@ -18,12 +18,11 @@ EVENT_TYPE_RECURRENT = "recurrent"
 
 
 class AddEventForm(forms.ModelForm):
-    """Create a single-occurrence Event and link it to a Calendar.
+    """Create or edit an Event and link it to a Calendar.
 
-    Minimal requirements for a one-off event in this app:
-    - Event.site must be set (derived from the provided calendar)
-    - Event.dtstart must be provided
-    - Event.recurrences is set to a single RDATE at dtstart
+    - Event.site is derived from the provided calendar
+    - Event.recurrences uses the submitted rules, or a single RDATE at dtstart
+      when none are given (a one-off event)
     - The event is linked to the calendar via EventInCalendar
     """
 
@@ -43,7 +42,12 @@ class AddEventForm(forms.ModelForm):
             "%Y-%m-%d %H:%M:%S",
             "%Y-%m-%d %H:%M",
         ],
-        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}),
+        # <input type="datetime-local"> only accepts this exact format; any
+        # other (including the locale's default) renders as an empty field.
+        widget=forms.DateTimeInput(
+            attrs={"type": "datetime-local"},
+            format="%Y-%m-%dT%H:%M",
+        ),
     )
     # Optional: if left empty, we will default to a single RDATE at dtstart.
     recurrences = RecurrenceFormField(required=False)
@@ -58,6 +62,7 @@ class AddEventForm(forms.ModelForm):
             "unavailability",
             "location",
             "description",
+            "photo",
         ]
 
     @property
@@ -107,6 +112,7 @@ class AddEventForm(forms.ModelForm):
                 HTML('<div data-cal-hide-if-unavail>'),
                 "location",
                 "description",
+                "photo",
                 HTML("</div>"),
             ),
         )
@@ -117,7 +123,12 @@ class AddEventForm(forms.ModelForm):
             dt = timezone.make_aware(dt, timezone.get_current_timezone())
         return dt
 
-    def save(self, commit=True):  # noqa: FBT002
+    def save(self, commit=True, status=None):  # noqa: FBT002
+        """Save the event and ensure its membership in the form's calendar.
+
+        ``status`` only applies when the membership is created; editing an
+        event keeps its existing status.
+        """
         instance = super().save(commit=False)
 
         # Required tenant/site
@@ -137,6 +148,7 @@ class AddEventForm(forms.ModelForm):
             EventInCalendar.objects.get_or_create(
                 event=instance,
                 calendar=self.calendar,
+                defaults={"status": status} if status else {},
             )
 
         return instance

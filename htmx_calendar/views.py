@@ -1,6 +1,8 @@
 """Calendar view functions for full pages and partial HTMX swaps."""
 
 import json
+from datetime import datetime
+from datetime import timedelta
 
 from django.http import Http404
 from django.http import HttpRequest
@@ -8,11 +10,11 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.shortcuts import render
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_GET
 from django.views.decorators.http import require_http_methods
 from django.views.decorators.http import require_POST
-from recurrence import Recurrence
 
 from .forms import AddEventForm
 from .models import Calendar
@@ -22,6 +24,7 @@ from .permissions import (
     ACTION_ADD_EVENT,
     ACTION_DELETE_EVENT,
     ACTION_EDIT_EVENT,
+    ACTION_PUBLISH_EVENT,
     calendar_permission_required,
     check_permission,
 )
@@ -135,47 +138,25 @@ def add_event_view(
         returns a minimal HTML form (HTMX/modal friendly).
 
     POST:
-        creates:
-            - Event
-            - EventInCalendar membership
-            - optional categories
+        creates the Event (with its recurrence rules and photo) and its
+        EventInCalendar membership. The membership is published when the user
+        may publish on this calendar, and pending otherwise.
 
     HTMX:
-        returns 204 with HX-Redirect header.
+        returns 204 with an HX-Trigger that refreshes the grid and closes
+        the modal.
     """
 
     if request.method == "POST":
-        form = AddEventForm(request.POST, calendar=calendar)
+        form = AddEventForm(request.POST, request.FILES, calendar=calendar)
 
         if form.is_valid():
-            start_dt = form.cleaned_data["dtstart"]
-
-            event = Event.objects.create(
-                site=request.site,
-                title=form.cleaned_data["title"],
-                dtstart=start_dt,
-                duration=form.cleaned_data["duration"],
-                location=form.cleaned_data.get("location", ""),
-                description=form.cleaned_data.get("description", ""),
-                unavailability=form.cleaned_data.get("unavailability", False),
-                recurrences=Recurrence(rdates=[start_dt]),
-            )
-
             status = (
                 EventInCalendar.Status.PUBLISHED
-                if request.user.is_staff
+                if check_permission(request.user, calendar, ACTION_PUBLISH_EVENT)
                 else EventInCalendar.Status.PENDING
             )
-
-            membership = EventInCalendar.objects.create(
-                event=event,
-                calendar=calendar,
-                status=status,
-            )
-
-            categories = form.cleaned_data.get("category_ids")
-            if categories:
-                membership.categories.add(*categories)
+            form.save(status=status)
 
             return HttpResponse(
                 status=204,
@@ -214,7 +195,12 @@ def edit_event_view(
     if request.method == "POST":
         if not check_permission(request.user, calendar, ACTION_EDIT_EVENT):
             return HttpResponse(status=403)
-        form = AddEventForm(request.POST, instance=event, calendar=calendar)
+        form = AddEventForm(
+            request.POST,
+            request.FILES,
+            instance=event,
+            calendar=calendar,
+        )
         if form.is_valid():
             form.save()
             return HttpResponse(
@@ -249,6 +235,55 @@ def edit_event_view(
             "initial_unavailability": "true" if initial_unavailability else "false",
             "can_edit": check_permission(request.user, calendar, ACTION_EDIT_EVENT),
             "event_pk": event.pk,
+        },
+    )
+
+
+def _parse_occurrence_start(value: str | None) -> datetime | None:
+    """Parse the ``start`` query parameter of an occurrence link, if valid."""
+    if not value:
+        return None
+    try:
+        parsed = parse_datetime(value)
+    except ValueError:
+        return None
+    if parsed is not None and timezone.is_naive(parsed):
+        parsed = timezone.make_aware(parsed)
+    return parsed
+
+
+@require_GET
+def event_detail_view(
+    request: HttpRequest,
+    calendar_slug: str,
+    event_pk: int,
+) -> HttpResponse:
+    """Show a read-only summary of an event, for the modal.
+
+    ``?start=<iso datetime>`` names the occurrence that was clicked, so a
+    recurring event shows that occurrence's date rather than its first one.
+    Events that are not published are only shown to users who may edit them.
+    """
+    calendar = get_object_or_404(Calendar, slug=calendar_slug, site=request.site)
+    event = get_object_or_404(Event, pk=event_pk, site=request.site)
+    membership = get_object_or_404(EventInCalendar, event=event, calendar=calendar)
+    can_edit = check_permission(request.user, calendar, ACTION_EDIT_EVENT)
+
+    if membership.status != EventInCalendar.Status.PUBLISHED and not can_edit:
+        raise Http404
+
+    start = _parse_occurrence_start(request.GET.get("start")) or event.dtstart
+    end = start + timedelta(minutes=event.duration)
+
+    return render(
+        request,
+        "htmx_calendar/event_detail.html",
+        {
+            "calendar": calendar,
+            "event": event,
+            "start": start,
+            "end": end,
+            "can_edit": can_edit,
         },
     )
 

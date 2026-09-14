@@ -2,7 +2,27 @@ from django import template
 from django.templatetags.static import static
 from django.utils.html import format_html
 
+from htmx_calendar.permissions import check_permission
+
 register = template.Library()
+
+
+@register.simple_tag(takes_context=True)
+def calendar_can(context, calendar, action):
+    """Return whether the current user may perform ``action`` on ``calendar``.
+
+    Usage::
+
+        {% calendar_can calendar "add_event" as can_add %}
+
+    Relies on the ``request`` context processor; without a request (or a
+    calendar) it answers False.
+    """
+    request = context.get("request")
+    user = getattr(request, "user", None)
+    if user is None or calendar is None:
+        return False
+    return check_permission(user, calendar, action)
 
 
 @register.simple_tag

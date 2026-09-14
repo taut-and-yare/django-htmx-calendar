@@ -1,5 +1,6 @@
-{% load i18n %}
+{% load i18n cal_tags %}
 
+{% calendar_can calendar "add_event" as can_add %}
 <header class="flex flex-none items-center justify-between border-b border-gray-200 px-6 py-4">
   <c-calendar-label mode=view_mode />
   <div class="flex items-center">
@@ -11,9 +12,12 @@
     </div>
     <div class="hidden md:ml-4 md:flex md:items-center">
       <c-mode-toggle mode=view_mode />
-      {% if user.is_authenticated %}
+      {% if can_add %}
         <div class="ml-6 h-6 w-px bg-gray-300"></div>
         <button type="button"
+                hx-get="{% url 'htmx_calendar:add_event' calendar_slug=calendar.slug %}"
+                hx-target="#dialog"
+                hx-swap="innerHTML"
                 onclick="window.dispatchEvent(new CustomEvent('open-modal'))"
                 class="ml-6 rounded-md bg-accent px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-accent/80">
           {% trans "Add event" %}
@@ -39,10 +43,13 @@
            class="absolute right-0 z-50 mt-3 w-44 origin-top-right divide-y divide-gray-100 overflow-hidden rounded-md bg-white shadow-lg outline-1 outline-black/5"
            role="menu"
            aria-orientation="vertical">
-        {% if user.is_authenticated %}
+        {% if can_add %}
           <div class="py-1">
             <button role="menuitem"
                     type="button"
+                    hx-get="{% url 'htmx_calendar:add_event' calendar_slug=calendar.slug %}"
+                    hx-target="#dialog"
+                    hx-swap="innerHTML"
                     class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 hover:text-gray-900 focus:bg-gray-100 focus:text-gray-900 focus:outline-hidden"
                     onclick="window.dispatchEvent(new CustomEvent('open-modal'))">
               {% trans "Create event" %}

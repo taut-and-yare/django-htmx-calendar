@@ -101,6 +101,19 @@
     });
   }
 
+  // django-recurrence builds its widgets once, on page load. A form loaded
+  // into the modal later needs them built again. The widget hides its
+  // textarea once built, which is how already-built fields are skipped (a
+  // host page may run its own re-init on the same swap).
+  function initRecurrenceWidgets() {
+    if (typeof window.initRecurrenceWidget !== 'function' || !window.django) return;
+    document
+      .querySelectorAll('textarea.recurrence-widget:not(.hidden)')
+      .forEach(function (field) {
+        window.initRecurrenceWidget(window.django.jQuery(field));
+      });
+  }
+
   function initEventForms() {
     document.querySelectorAll('[data-cal-event-form]').forEach(function (form) {
       if (form.dataset.calFormInit) return;
@@ -119,6 +132,7 @@
   // the document rather than e.detail.target is deliberate: on an outerHTML
   // swap that target has already been detached from the DOM.
   document.addEventListener('htmx:afterSwap', function () {
+    initRecurrenceWidgets();
     initEventForms();
   });
 })();

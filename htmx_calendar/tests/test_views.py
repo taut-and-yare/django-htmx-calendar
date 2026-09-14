@@ -1,20 +1,31 @@
 from datetime import date
 from datetime import datetime
+from datetime import timedelta
 from http import HTTPStatus
+from io import BytesIO
 
 import pytest
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test.utils import override_settings
 from django.urls import reverse
 from django.utils import timezone
+from PIL import Image
 from recurrence import Recurrence
+from recurrence import Rule
+from recurrence import WEEKLY
 
 from htmx_calendar.forms import EVENT_TYPE_ONE_OFF
+from htmx_calendar.forms import EVENT_TYPE_RECURRENT
 from htmx_calendar.models import Calendar
 from htmx_calendar.models import Event
 from htmx_calendar.models import EventCategory
 from htmx_calendar.models import EventInCalendar
+from htmx_calendar.services import occurrences_for_calendar_between
 
 FEBRUARY = 2
+WEEKS_IN_WINDOW = 3
+GRANT_ALL = "htmx_calendar.tests.permission_checks.grant_all"
+GRANT_ADD_ONLY = "htmx_calendar.tests.permission_checks.grant_add_only"
 
 
 @pytest.mark.django_db
@@ -544,3 +555,313 @@ def test_add_event_view_allows_staff(client, site, staff_user):
         url = reverse("htmx_calendar:add_event", kwargs={"calendar_slug": cal.slug})
         resp = client.get(url)
     assert resp.status_code == HTTPStatus.OK
+
+
+# ---------------------------------------------------------------------------
+# add_event_view: recurrence, status, photo
+# ---------------------------------------------------------------------------
+
+
+def _one_off_data(title):
+    return {
+        "event_type": EVENT_TYPE_ONE_OFF,
+        "title": title,
+        "dtstart": "2026-03-02T10:00",
+        "duration": 60,
+    }
+
+
+def _png_upload(name="photo.png"):
+    buffer = BytesIO()
+    Image.new("RGB", (2, 2)).save(buffer, format="PNG")
+    return SimpleUploadedFile(name, buffer.getvalue(), content_type="image/png")
+
+
+def _post_add_event(client, calendar, data):
+    with override_settings(SITE_ID=calendar.site_id):
+        url = reverse("htmx_calendar:add_event", kwargs={"calendar_slug": calendar.slug})
+        return client.post(url, data=data)
+
+
+@pytest.mark.django_db
+def test_add_event_view_post_recurrent_stores_rule(client, calendar, staff_user):
+    """A recurring event keeps its rule and expands to one occurrence a week."""
+    client.force_login(staff_user)
+    data = {
+        **_one_off_data("Weekly workshop"),
+        "event_type": EVENT_TYPE_RECURRENT,
+        "recurrences": "RRULE:FREQ=WEEKLY",
+    }
+
+    resp = _post_add_event(client, calendar, data)
+
+    assert resp.status_code == HTTPStatus.NO_CONTENT
+    event = Event.objects.get(title="Weekly workshop")
+    assert len(event.recurrences.rrules) == 1
+    tz = timezone.get_current_timezone()
+    window_start = timezone.make_aware(datetime(2026, 3, 1), tz)  # noqa: DTZ001
+    window_end = window_start + timedelta(weeks=WEEKS_IN_WINDOW)
+    occurrences = occurrences_for_calendar_between(calendar, window_start, window_end)
+    assert len(occurrences) == WEEKS_IN_WINDOW
+
+
+@pytest.mark.django_db
+def test_add_event_view_publishes_when_user_may_publish(
+    client,
+    calendar,
+    regular_user,
+    settings,
+):
+    """Publishing follows the permission check, not the user's staff status."""
+    settings.CALENDRIER_PERMISSION_CHECK = GRANT_ALL
+    client.force_login(regular_user)
+
+    resp = _post_add_event(client, calendar, _one_off_data("By an editor"))
+
+    assert resp.status_code == HTTPStatus.NO_CONTENT
+    membership = EventInCalendar.objects.get(event__title="By an editor")
+    assert membership.status == EventInCalendar.Status.PUBLISHED
+
+
+@pytest.mark.django_db
+def test_add_event_view_is_pending_when_user_may_not_publish(
+    client,
+    calendar,
+    regular_user,
+    settings,
+):
+    settings.CALENDRIER_PERMISSION_CHECK = GRANT_ADD_ONLY
+    client.force_login(regular_user)
+
+    resp = _post_add_event(client, calendar, _one_off_data("Needs review"))
+
+    assert resp.status_code == HTTPStatus.NO_CONTENT
+    membership = EventInCalendar.objects.get(event__title="Needs review")
+    assert membership.status == EventInCalendar.Status.PENDING
+
+
+@pytest.mark.django_db
+def test_add_event_view_post_stores_photo(
+    client,
+    calendar,
+    staff_user,
+    settings,
+    tmp_path,
+):
+    settings.MEDIA_ROOT = str(tmp_path)
+    client.force_login(staff_user)
+    data = {**_one_off_data("With photo"), "photo": _png_upload()}
+
+    resp = _post_add_event(client, calendar, data)
+
+    assert resp.status_code == HTTPStatus.NO_CONTENT
+    event = Event.objects.get(title="With photo")
+    assert event.photo.name.startswith("events/")
+
+
+# ---------------------------------------------------------------------------
+# edit_event_view / delete_event_view
+# ---------------------------------------------------------------------------
+
+
+def _linked_event(
+    event_factory,
+    calendar,
+    status=EventInCalendar.Status.PUBLISHED,
+    **kwargs,
+):
+    event = event_factory(site=calendar.site, **kwargs)
+    EventInCalendar.objects.create(event=event, calendar=calendar, status=status)
+    return event
+
+
+def _event_url(name, calendar, event):
+    return reverse(
+        f"htmx_calendar:{name}",
+        kwargs={"calendar_slug": calendar.slug, "event_pk": event.pk},
+    )
+
+
+@pytest.mark.django_db
+def test_edit_event_view_post_returns_403_without_permission(
+    client,
+    calendar,
+    regular_user,
+    event_factory,
+):
+    event = _linked_event(event_factory, calendar, title="Original")
+    client.force_login(regular_user)
+
+    with override_settings(SITE_ID=calendar.site_id):
+        resp = client.post(
+            _event_url("edit_event", calendar, event),
+            data=_one_off_data("Hijacked"),
+        )
+
+    assert resp.status_code == HTTPStatus.FORBIDDEN
+    event.refresh_from_db()
+    assert event.title == "Original"
+
+
+@pytest.mark.django_db
+def test_delete_event_view_deletes_event(client, calendar, staff_user, event_factory):
+    event = _linked_event(event_factory, calendar)
+    client.force_login(staff_user)
+
+    with override_settings(SITE_ID=calendar.site_id):
+        resp = client.post(_event_url("delete_event", calendar, event))
+
+    assert resp.status_code == HTTPStatus.NO_CONTENT
+    assert not Event.objects.filter(pk=event.pk).exists()
+
+
+@pytest.mark.django_db
+def test_delete_event_view_returns_403_without_permission(
+    client,
+    calendar,
+    regular_user,
+    event_factory,
+):
+    event = _linked_event(event_factory, calendar)
+    client.force_login(regular_user)
+
+    with override_settings(SITE_ID=calendar.site_id):
+        resp = client.post(_event_url("delete_event", calendar, event))
+
+    assert resp.status_code == HTTPStatus.FORBIDDEN
+    assert Event.objects.filter(pk=event.pk).exists()
+
+
+@pytest.mark.django_db
+def test_delete_event_view_returns_404_for_event_in_other_calendar(
+    client,
+    calendar,
+    staff_user,
+    event_factory,
+):
+    other = Calendar.objects.create(site=calendar.site, name="Other", slug="other")
+    event = _linked_event(event_factory, other)
+    client.force_login(staff_user)
+
+    with override_settings(SITE_ID=calendar.site_id):
+        resp = client.post(_event_url("delete_event", calendar, event))
+
+    assert resp.status_code == HTTPStatus.NOT_FOUND
+    assert Event.objects.filter(pk=event.pk).exists()
+
+
+# ---------------------------------------------------------------------------
+# event_detail_view
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.django_db
+def test_event_detail_view_shows_published_event_to_anonymous(
+    client,
+    calendar,
+    event_factory,
+):
+    event = _linked_event(event_factory, calendar, title="Open workshop")
+
+    with override_settings(SITE_ID=calendar.site_id):
+        resp = client.get(_event_url("event_detail", calendar, event))
+
+    assert resp.status_code == HTTPStatus.OK
+    assert any(t.name == "htmx_calendar/event_detail.html" for t in resp.templates)
+    assert resp.context["can_edit"] is False
+    assert "Open workshop" in resp.content.decode()
+
+
+@pytest.mark.django_db
+def test_event_detail_view_hides_unpublished_event_from_anonymous(
+    client,
+    calendar,
+    event_factory,
+):
+    event = _linked_event(
+        event_factory,
+        calendar,
+        status=EventInCalendar.Status.PENDING,
+    )
+
+    with override_settings(SITE_ID=calendar.site_id):
+        resp = client.get(_event_url("event_detail", calendar, event))
+
+    assert resp.status_code == HTTPStatus.NOT_FOUND
+
+
+@pytest.mark.django_db
+def test_event_detail_view_shows_unpublished_event_to_editor(
+    client,
+    calendar,
+    staff_user,
+    event_factory,
+):
+    event = _linked_event(
+        event_factory,
+        calendar,
+        status=EventInCalendar.Status.PENDING,
+    )
+    client.force_login(staff_user)
+
+    with override_settings(SITE_ID=calendar.site_id):
+        resp = client.get(_event_url("event_detail", calendar, event))
+
+    assert resp.status_code == HTTPStatus.OK
+    assert resp.context["can_edit"] is True
+
+
+@pytest.mark.django_db
+def test_event_detail_view_returns_404_from_other_site(
+    client,
+    calendar,
+    other_site,
+    event_factory,
+):
+    event = _linked_event(event_factory, calendar)
+
+    with override_settings(SITE_ID=other_site.id):
+        resp = client.get(_event_url("event_detail", calendar, event))
+
+    assert resp.status_code == HTTPStatus.NOT_FOUND
+
+
+@pytest.mark.django_db
+def test_event_detail_view_uses_clicked_occurrence_start(
+    client,
+    calendar,
+    event_factory,
+):
+    tz = timezone.get_current_timezone()
+    first = timezone.make_aware(datetime(2026, 3, 2, 10, 0), tz)  # noqa: DTZ001
+    second = first + timedelta(weeks=1)
+    event = _linked_event(
+        event_factory,
+        calendar,
+        dtstart=first,
+        recurrences=Recurrence(rrules=[Rule(WEEKLY)]),
+    )
+
+    with override_settings(SITE_ID=calendar.site_id):
+        resp = client.get(
+            _event_url("event_detail", calendar, event),
+            data={"start": second.isoformat()},
+        )
+
+    assert resp.status_code == HTTPStatus.OK
+    assert resp.context["start"] == second
+    assert resp.context["end"] == second + timedelta(minutes=event.duration)
+
+
+@pytest.mark.django_db
+def test_event_detail_view_ignores_invalid_start(client, calendar, event_factory):
+    event = _linked_event(event_factory, calendar)
+
+    with override_settings(SITE_ID=calendar.site_id):
+        resp = client.get(
+            _event_url("event_detail", calendar, event),
+            data={"start": "not-a-date"},
+        )
+
+    assert resp.status_code == HTTPStatus.OK
+    assert resp.context["start"] == event.dtstart

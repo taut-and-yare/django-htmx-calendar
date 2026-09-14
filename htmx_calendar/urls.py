@@ -73,6 +73,12 @@ urlpatterns = [
         views.add_event_view,
         name="add_event",
     ),
+    # read-only event summary (modal)
+    path(
+        "<slug:calendar_slug>/event/<int:event_pk>/",
+        views.event_detail_view,
+        name="event_detail",
+    ),
     # edit event endpoint
     path(
         "<slug:calendar_slug>/edit-event/<int:event_pk>/",

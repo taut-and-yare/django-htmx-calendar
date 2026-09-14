@@ -202,3 +202,6 @@ msgstr "Enregistrer"
 #: views.py:247
 msgid "Edit event"
 msgstr "Modifier l’événement"
+
+msgid "Edit"
+msgstr "Modifier"

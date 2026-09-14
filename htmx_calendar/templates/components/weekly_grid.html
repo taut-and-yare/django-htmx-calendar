@@ -44,7 +44,7 @@
                       <div class="absolute inset-0">
                         {% for ev in cluster.events %}
                           <a href="#"
-                             hx-get="{% url 'htmx_calendar:edit_event' calendar_slug=calendar.slug event_pk=ev.occ.event.pk %}"
+                             hx-get="{% url 'htmx_calendar:event_detail' calendar_slug=calendar.slug event_pk=ev.occ.event.pk %}?start={{ ev.occ.start|date:'c'|urlencode }}"
                              hx-target="#dialog"
                              hx-swap="innerHTML"
                              onclick="window.dispatchEvent(new CustomEvent('open-modal'))"
@@ -73,7 +73,7 @@
                                left: calc({{ seg.lane }} * (100% / {{ seg.lane_count }}));
                                width: calc(100% / {{ seg.lane_count }})">
                       <a href="#"
-                         hx-get="{% url 'htmx_calendar:edit_event' calendar_slug=calendar.slug event_pk=seg.occ.event.pk %}"
+                         hx-get="{% url 'htmx_calendar:event_detail' calendar_slug=calendar.slug event_pk=seg.occ.event.pk %}?start={{ seg.occ.start|date:'c'|urlencode }}"
                          hx-target="#dialog"
                          hx-swap="innerHTML"
                          onclick="window.dispatchEvent(new CustomEvent('open-modal'))"

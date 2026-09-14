@@ -3,9 +3,6 @@
 {% block calendrier_extra_head %}
   {{ add_event_form.media }}
 {% endblock calendrier_extra_head %}
-{% block calendrier_dialog_content %}
-  {% include "htmx_calendar/modal_form.html" with form=add_event_form %}
-{% endblock calendrier_dialog_content %}
 {% block calendrier_content %}
   <c-weekly-grid />
 {% endblock calendrier_content %}
