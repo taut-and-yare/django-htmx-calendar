@@ -3,6 +3,8 @@
 PYTHON = .venv/bin/python
 PYTEST = $(PYTHON) -m pytest
 MANAGE = $(PYTHON) manage.py
+# Interpreter used to create .venv. Must be Python 3.12 or later.
+BOOTSTRAP_PYTHON ?= python3.12
 
 .DEFAULT_GOAL := help
 
@@ -17,7 +19,7 @@ help:  ## Show available targets
 
 .PHONY: install
 install:  ## Create .venv (if missing) and install all dev dependencies
-	test -d .venv || python -m venv .venv
+	test -d .venv || $(BOOTSTRAP_PYTHON) -m venv .venv
 	$(PYTHON) -m pip install -e ".[dev]" -q
 
 # ── Tests ─────────────────────────────────────────────────────────────────────
@@ -26,35 +28,33 @@ install:  ## Create .venv (if missing) and install all dev dependencies
 test-core:  ## Run core unit tests (tests/core/)
 	$(PYTEST) tests/core/ -q
 
-.PHONY: test-cms
-test-cms:  ## Run CMS integration tests (tests/integration/cms/)
-	DJANGO_SETTINGS_MODULE=tests.settings.cms $(PYTEST) tests/integration/cms/ -q
-
 .PHONY: test-wagtail
 test-wagtail:  ## Run Wagtail integration tests (tests/integration/wagtail/)
 	DJANGO_SETTINGS_MODULE=tests.settings.wagtail $(PYTEST) tests/integration/wagtail/ -q
 
 .PHONY: test
-test: test-core test-cms test-wagtail  ## Run all test suites (core + cms + wagtail)
+test: test-core test-wagtail  ## Run the core and Wagtail suites in the dev virtualenv
+
+.PHONY: test-matrix
+test-matrix:  ## Run every supported Python/Django/Wagtail combination through tox
+	$(PYTHON) -m tox
 
 # ── Sandbox databases ─────────────────────────────────────────────────────────
 
 .PHONY: migrate
-migrate:  ## Apply migrations to all three sandbox databases
+migrate:  ## Apply migrations to the plain and Wagtail sandbox databases
 	$(MANAGE) migrate --settings=sandbox.plain.settings
-	$(MANAGE) migrate --settings=sandbox.djangocms.settings
 	$(MANAGE) migrate --settings=sandbox.wagtail.settings
 
 .PHONY: seed
-seed:  ## Seed demo Site, Calendar, and Events in all three sandbox databases (idempotent)
+seed:  ## Seed demo Site, Calendar, and Events in the plain and Wagtail sandboxes (idempotent)
 	$(MANAGE) create_sample_data --settings=sandbox.plain.settings
-	$(MANAGE) create_sample_data --settings=sandbox.djangocms.settings
 	$(MANAGE) create_sample_data --settings=sandbox.wagtail.settings
 
 # ── First-time setup ──────────────────────────────────────────────────────────
 
 .PHONY: dev
-dev: install migrate seed  ## Full first-time setup: install + migrate + seed all sandboxes
+dev: install migrate seed  ## Full first-time setup: install + migrate + seed
 
 # ── Sandbox servers ───────────────────────────────────────────────────────────
 
@@ -62,10 +62,22 @@ dev: install migrate seed  ## Full first-time setup: install + migrate + seed al
 serve:  ## Start the plain sandbox server  →  /cal/demo/monthly/
 	$(MANAGE) runserver --settings=sandbox.plain.settings
 
-.PHONY: serve-cms
-serve-cms:  ## Start the CMS sandbox server  →  /fr/cal/demo/monthly/
-	$(MANAGE) runserver --settings=sandbox.djangocms.settings
-
 .PHONY: serve-wagtail
 serve-wagtail:  ## Start the Wagtail sandbox server  →  /cal/demo/monthly/ + /wagtail/
 	$(MANAGE) runserver --settings=sandbox.wagtail.settings
+
+# ── django CMS (frozen: not maintained, not part of `make test` or CI) ───────
+
+.PHONY: setup-cms
+setup-cms:  ## Install the cms extra, then migrate and seed the CMS sandbox
+	$(PYTHON) -m pip install -e ".[cms]" -q
+	$(MANAGE) migrate --settings=sandbox.djangocms.settings
+	$(MANAGE) create_sample_data --settings=sandbox.djangocms.settings
+
+.PHONY: test-cms
+test-cms:  ## Run the frozen CMS tests (needs `make setup-cms`)
+	DJANGO_SETTINGS_MODULE=tests.settings.cms $(PYTEST) tests/integration/cms/ -q
+
+.PHONY: serve-cms
+serve-cms:  ## Start the CMS sandbox server  →  /fr/cal/demo/monthly/
+	$(MANAGE) runserver --settings=sandbox.djangocms.settings

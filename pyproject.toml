@@ -7,27 +7,43 @@ name = "django-htmx-calendar"
 version = "0.3.1"
 description = "A reusable Django calendar app with HTMX-powered navigation and recurring events."
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 license = { text = "MIT" }
 authors = [{ name = "Taut and Yare", email = "dev@yare.fr" }]
+classifiers = [
+    "Framework :: Django",
+    "Framework :: Django :: 5.2",
+    "Framework :: Django :: 6.0",
+    "Framework :: Django :: 6.1",
+    "Framework :: Wagtail",
+    "Framework :: Wagtail :: 7",
+    "Framework :: Wagtail :: 8",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
 dependencies = [
-    "Django>=4.2",
-    "django-recurrence>=1.11",
+    "Django>=5.2",
+    "django-recurrence>=1.14",
     "django-crispy-forms>=2.0",
-    # The templates are built from cotton components. May become optional later.
     "django-cotton>=2.6",
     "Pillow>=9.0",
 ]
 
 [project.optional-dependencies]
-cms = ["django-cms>=4.1"]
-wagtail = ["wagtail>=5.0"]
-dev = [
+wagtail = ["wagtail>=7.0"]
+# Frozen: the django CMS plugin is not maintained or tested at present.
+cms = ["django-cms>=5.0"]
+test = [
     "pytest",
     "pytest-django",
+    "pytest-cov",
     "crispy-bootstrap5",
-    "django-cms>=4.1",
-    "wagtail>=5.0",
+]
+dev = [
+    "django-htmx-calendar[test,wagtail]",
+    "tox",
 ]
 
 [project.urls]
@@ -38,4 +54,4 @@ packages = ["htmx_calendar"]
 
 [tool.ruff]
 line-length = 88
-target-version = "py311"
+target-version = "py312"

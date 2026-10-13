@@ -8,6 +8,7 @@ build/
 *.sqlite3
 .venv/
 venv/
+.tox/
 
 # Sandbox databases and media
 sandbox/plain/db.sqlite3
