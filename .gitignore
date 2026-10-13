@@ -8,3 +8,11 @@ build/
 *.sqlite3
 .venv/
 venv/
+
+# Sandbox databases and media
+sandbox/plain/db.sqlite3
+sandbox/djangocms/db.sqlite3
+sandbox/wagtail/db.sqlite3
+sandbox/plain/media/
+sandbox/djangocms/media/
+sandbox/wagtail/media/
