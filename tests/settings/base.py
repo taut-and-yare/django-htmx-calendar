@@ -1,3 +1,5 @@
+from pathlib import Path
+
 SECRET_KEY = "django-insecure-test-secret-key-for-calendrier-tests"
 
 DATABASES = {
@@ -27,7 +29,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [Path(__file__).resolve().parent.parent / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -51,4 +53,4 @@ LOGIN_URL = "/accounts/login/"
 CRISPY_TEMPLATE_PACK = "bootstrap5"
 CRISPY_ALLOWED_TEMPLATE_PACKS = ("uni_form", "bootstrap3", "bootstrap4", "bootstrap5")
 STATIC_URL = "/static/"
-CALENDRIER_BASE_TEMPLATE = "htmx_calendar/tests/test_base.html"
+CALENDRIER_BASE_TEMPLATE = "tests/base.html"
