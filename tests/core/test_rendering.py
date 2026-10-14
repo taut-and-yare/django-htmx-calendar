@@ -65,3 +65,11 @@ def test_event_title_is_escaped_in_the_monthly_grid(client, calendar, event_fact
 
     assert "&lt;b&gt;Tom &amp; Jerry&lt;/b&gt;" in body
     assert "<b>Tom" not in body
+
+
+@pytest.mark.django_db
+def test_daily_view_has_no_placeholder_month_panel(client, populated_calendar):
+    body = _get(client, populated_calendar, "daily", fragment=True).content.decode()
+
+    assert "January 2022" not in body
+    assert "2022-" not in body

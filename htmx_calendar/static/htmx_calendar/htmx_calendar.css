@@ -10,6 +10,9 @@
 [data-cal-dropdown-container].cal-open [data-cal-dropdown-menu] { display: block; }
 
 #cal-dialog {
+  /* Tailwind 4's reset removes the margin browsers give a modal dialog,
+     which leaves it in the top-left corner. Restate the browser default. */
+  margin: auto;
   padding: 0;
   border: none;
   border-radius: 0.5rem;

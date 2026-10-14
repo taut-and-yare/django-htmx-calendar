@@ -633,16 +633,28 @@ def test_event_detail_view_shows_published_event_to_anonymous(
     calendar,
     event_factory,
     settings,
+    tmp_path,
 ):
     settings.SITE_ID = calendar.site_id
-    event = linked_event(event_factory, calendar, title="Open workshop")
+    settings.MEDIA_ROOT = str(tmp_path)
+    settings.MEDIA_URL = "/media/"
+    event = linked_event(
+        event_factory,
+        calendar,
+        title="Open workshop",
+        description="Bring your own tools.",
+        photo=png_upload("workshop.png"),
+    )
 
     resp = client.get(event_url("event_detail", calendar, event))
 
     assert resp.status_code == HTTPStatus.OK
     assert any(t.name == "htmx_calendar/event_detail.html" for t in resp.templates)
     assert resp.context["can_edit"] is False
-    assert "Open workshop" in resp.content.decode()
+    body = resp.content.decode()
+    assert "Open workshop" in body
+    assert "Bring your own tools." in body
+    assert event.photo.url in body
 
 
 @pytest.mark.django_db
