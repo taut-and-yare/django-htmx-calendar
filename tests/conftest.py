@@ -1,7 +1,14 @@
+from datetime import datetime
+
 import pytest
 from django.contrib.auth import get_user_model
 from django.contrib.sites.models import Site
 from django.utils import timezone
+from recurrence import WEEKLY
+from recurrence import Recurrence
+from recurrence import Rule
+
+from htmx_calendar.models import EventInCalendar
 
 User = get_user_model()
 
@@ -105,3 +112,26 @@ def event_factory(db):
         )
 
     return _make
+
+
+@pytest.fixture
+def populated_calendar(calendar, event_factory):
+    """The test calendar with a busy day, a timed event, an unavailability
+    and a weekly series, all in March 2026."""
+    tz = timezone.get_current_timezone()
+
+    def add(day, hour, **kwargs):
+        start = timezone.make_aware(datetime(2026, 3, day, hour, 0), tz)  # noqa: DTZ001
+        event = event_factory(site=calendar.site, dtstart=start, **kwargs)
+        EventInCalendar.objects.create(
+            event=event,
+            calendar=calendar,
+            status=EventInCalendar.Status.PUBLISHED,
+        )
+
+    add(10, 9, title="Alpha")
+    add(10, 11, title="Beta", show_time=True)
+    add(10, 14, title="Gamma")
+    add(12, 9, title="Closed", unavailability=True)
+    add(3, 10, title="Weekly", recurrences=Recurrence(rrules=[Rule(WEEKLY)]))
+    return calendar
