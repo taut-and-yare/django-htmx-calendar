@@ -28,7 +28,8 @@
 
 /* Event form. Plain rules, so the form needs neither a form library nor
    Tailwind. Not in a cascade layer on purpose: they must win over a host's
-   CSS reset. */
+   CSS reset. django-recurrence's source textarea is left alone: its widget
+   hides it with a lower-specificity rule these would override. */
 [data-cal-event-form] {
   --cal-form-text: #111827;
   --cal-form-muted: #6b7280;
@@ -63,7 +64,7 @@
 
 [data-cal-event-form] [data-cal-field] > input[type="text"],
 [data-cal-event-form] [data-cal-field] > input[type="datetime-local"],
-[data-cal-event-form] [data-cal-field] > textarea,
+[data-cal-event-form] [data-cal-field] > textarea:not(.recurrence-widget),
 [data-cal-event-form] [data-cal-duration-inputs] > input[type="number"],
 [data-cal-event-form] [data-cal-duration-inputs] > select {
   box-sizing: border-box;
@@ -78,13 +79,13 @@
 
 [data-cal-event-form] [data-cal-field] > input[type="text"],
 [data-cal-event-form] [data-cal-field] > input[type="datetime-local"],
-[data-cal-event-form] [data-cal-field] > textarea {
+[data-cal-event-form] [data-cal-field] > textarea:not(.recurrence-widget) {
   display: block;
   width: 100%;
 }
 
 [data-cal-event-form] [data-cal-field] > input:focus,
-[data-cal-event-form] [data-cal-field] > textarea:focus,
+[data-cal-event-form] [data-cal-field] > textarea:not(.recurrence-widget):focus,
 [data-cal-event-form] [data-cal-duration-inputs] > input:focus,
 [data-cal-event-form] [data-cal-duration-inputs] > select:focus {
   outline: 2px solid var(--cal-form-focus);
