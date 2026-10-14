@@ -1,7 +1,7 @@
 # Template Customization Design
 
 **Date:** 2026-05-23 (revised 2026-05-27)
-**Status:** Approved — ready for implementation planning
+**Status:** Superseded in part by `2026-10-13-clean-base-design.md`, which removes cotton with flat paths under `htmx_calendar/components/` (no `full/` directory). The rest (variants, CSS custom properties, `data-cal-*` hooks, asset injection) is input to the rendering spec and is not approved for implementation as written.
 **Scope:** Plan 1 of 2. Covers cotton removal and template restructure only.
 **Plan 2:** `2026-05-27-event-rendering-design.md` (event rendering + `{% render_calendar %}` tag)
 

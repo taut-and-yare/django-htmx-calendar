@@ -1,7 +1,7 @@
 # Event Rendering & Template Tag Design
 
 **Date:** 2026-05-27
-**Status:** Approved — ready for implementation planning
+**Status:** Not approved for implementation as written. Parts were overtaken by 0.3.1: the event summary exists as `event_detail`, and templates check permissions with `{% calendar_can %}`. The rest is input to the rendering spec; see `2026-10-13-clean-base-design.md`, section 7.
 **Scope:** Plan 2 of 2. Builds on the clean templates produced by Plan 1.
 **Plan 1:** `2026-05-23-template-customization-design.md` (cotton removal + template restructure)
 

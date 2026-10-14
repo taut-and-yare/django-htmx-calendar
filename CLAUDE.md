@@ -10,7 +10,10 @@
 
 ```bash
 make test-core      # core unit tests (tests/core/)
-make test-cms       # CMS integration tests (tests/integration/cms/)
 make test-wagtail   # Wagtail integration tests (tests/integration/wagtail/)
-make test           # all three suites
+make test           # both suites, in the dev virtualenv
+make test-matrix    # every supported Python/Django/Wagtail combination (tox)
 ```
+
+django CMS support is frozen: `tests/integration/cms/` is not part of
+`make test` or CI. `make setup-cms`, then `make test-cms`, runs it by hand.

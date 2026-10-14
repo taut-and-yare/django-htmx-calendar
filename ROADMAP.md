@@ -26,11 +26,14 @@ See GitHub Issues for granular tasks and acceptance criteria.
 | EventCategory filtering in UI | 🚧 | Model + service exist, no UI |
 | Event photo (ImageField) | ✅ | Uploaded in the add/edit form, shown in the event summary |
 | Per-day / per-month HTMX swap endpoints | ❌ | URLs exist but return 501; grids refresh as a whole |
-| Drop `django_cotton` as a hard dependency | ❌ | Declared as a dependency since 0.3.1; may become optional later |
-| Clarify / pin crispy-forms template pack | ❌ | Inconsistent across integrations |
+| Drop `django_cotton` | ✅ | Removed in 0.4.0; components are plain includes under `htmx_calendar/components/` |
+| Drop django-crispy-forms | ✅ | Removed in 0.4.0; the form is rendered by package templates |
+| Declared and tested support range | ✅ | Python 3.12–3.14, Django 5.2–6.1, Wagtail 7.0–8.0; six tox environments in CI |
 | Rename app label `calendrier` → `htmx_calendar` | ✅ | Migration 0010 renames tables and content types |
 
 ## DjangoCMS Integration
+
+Frozen since 0.4.0: not maintained or tested at present.
 
 | Item | Status | Notes |
 |---|---|---|
@@ -66,12 +69,12 @@ See GitHub Issues for granular tasks and acceptance criteria.
 ## Pre-PyPI Checklist
 
 - [x] Rename `calendrier` → `htmx_calendar`
-- [ ] Drop or make optional: `django_cotton` template loader (declared as a dependency in 0.3.1)
-- [ ] Pin / clarify crispy-forms pack dependency
+- [x] Drop `django_cotton` (0.4.0)
+- [x] Drop django-crispy-forms (0.4.0)
 - [ ] `{% render_calendar %}` template tag
 - [ ] CMS plugin: `default_view` respected
 - [ ] Wagtail: `CalendarPage` generic page type
 - [ ] Full test coverage for CMS and Wagtail paths
-- [ ] CI (GitHub Actions)
+- [x] CI (GitHub Actions)
 - [ ] Changelog finalized
 - [ ] License headers

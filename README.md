@@ -1,7 +1,10 @@
 # django-htmx-calendar
 
+> 0.x releases may change templates and settings between minor versions. Read
+> [CHANGELOG.md](CHANGELOG.md) before upgrading.
+
 A reusable Django calendar app with HTMX-powered navigation, recurring events,
-per-calendar status workflow, and optional CMS integrations.
+per-calendar status workflow, and an optional Wagtail integration.
 
 ## 1. What it is
 
@@ -14,24 +17,18 @@ per-calendar status workflow, and optional CMS integrations.
 - Per-calendar event status workflow (draft → pending → published)
 - HTMX-powered navigation without full page reloads
 - A pluggable permission system
-- Optional djangoCMS plugin and Wagtail StreamField block
+- Optional Wagtail snippet and StreamField chooser block
 
 ## 2. Requirements
 
-- Python 3.11+
-- Django 4.2+
+- Python 3.12, 3.13 or 3.14
+- Django 5.2, 6.0 or 6.1
 - HTMX, loaded in your base template (tested with HTMX 2)
-- `django-recurrence`
-- `django-crispy-forms`, with a template pack configured
-- `django-cotton` (see below)
-- Pillow (event photos)
+- `django-recurrence` and Pillow, installed as dependencies
+- Tailwind CSS 4 in your project, for now (see "Styling")
+- Optional: Wagtail 7.0 to 8.0
 
-### A note on django-cotton
-
-The calendar's templates are built from
-[django-cotton](https://django-cotton.com) components (`<c-monthly-grid />`
-and friends), so `django-cotton` is installed as a dependency and must be in
-`INSTALLED_APPS`. We may make it optional in a future release.
+Every combination in this list is run in CI.
 
 ## 3. Installation
 
@@ -45,8 +42,6 @@ Add to `INSTALLED_APPS`:
 INSTALLED_APPS = [
     ...
     "django.contrib.sites",   # required
-    "django_cotton",
-    "crispy_forms",
     "recurrence",
     "htmx_calendar",
 ]
@@ -98,6 +93,11 @@ Run migrations:
 ```bash
 python manage.py migrate
 ```
+
+### Upgrading from 0.3.x
+
+0.4.0 dropped two dependencies and moved the component templates. See
+"Upgrading from 0.3.x" in [CHANGELOG.md](CHANGELOG.md).
 
 ### Upgrading from `calendrier` (0.1.x)
 
@@ -212,46 +212,52 @@ To show a calendar inside another page rather than on its standalone URL:
 
 ### Overriding components
 
-Every piece of the UI is a cotton component in `templates/components/`
+Every piece of the UI is a template in `htmx_calendar/components/`
 (`header_section.html`, `monthly_grid.html`, `monthly_day.html`,
-`daily_grid.html`, …). To change one, add a template with the same path in a
-template directory or app that comes before `htmx_calendar` in template
-loading order.
+`monthly_day_events.html`, `daily_grid.html`, `event_form_fields.html`,
+`form_field.html`, …), pulled in with `{% include %}`. To change one, add a
+template with the same path in a template directory or app that comes before
+`htmx_calendar` in template loading order. An included template sees the
+context of the template that includes it.
 
-**CSS custom properties** — override on `.calendrier-root` in your own CSS:
+### Styling
 
-```css
-.calendrier-root {
-  --cal-primary: #your-brand-color;
-  --cal-border-radius: 0.25rem;
-}
-```
+This describes 0.4.0 and is expected to change in a later release.
 
-## 7. djangoCMS integration
+The calendar's templates are written with Tailwind CSS 4 utility classes and a
+theme colour named `accent`. A host project needs:
 
-```bash
-pip install "django-htmx-calendar[cms]"
-```
+1. Tailwind CSS 4.
+2. An `accent` colour in its theme, for example:
 
-Add `cms` to `INSTALLED_APPS` and add `CurrentSiteMiddleware` to your
-middleware stack (required — `get_form` reads `request.site` to scope the
-calendar queryset):
+   ```css
+   @theme {
+     --color-accent: #2563eb;
+   }
+   ```
 
-```python
-MIDDLEWARE = [
-    ...
-    "django.contrib.sessions.middleware.SessionMiddleware",
-    "django.contrib.sites.middleware.CurrentSiteMiddleware",  # required
-    ...
-]
-```
+3. The package's templates among the files Tailwind scans. Print their
+   location:
 
-The `CalendarPlugin` appears in the plugin picker automatically. It enforces
-site isolation at three layers:
+   ```bash
+   python -c "import htmx_calendar, pathlib; print(pathlib.Path(htmx_calendar.__file__).parent / 'templates')"
+   ```
 
-- **Admin UI**: `get_form()` filters the calendar queryset to `request.site`
-- **Model level**: `CalendarPluginModel.clean()` rejects cross-site assignments
-- **Render time**: `calendar_permission_required` hard-checks site ID
+   and name that directory as a source in your stylesheet, as a path relative
+   to the stylesheet:
+
+   ```css
+   @source "../path/to/site-packages/htmx_calendar/templates";
+   ```
+
+The event form is the exception: the package stylesheet styles it, and it
+needs no Tailwind.
+
+## 7. django CMS
+
+The django CMS plugin is not maintained at present and is not tested. It was
+last tested with 0.3.1. The code is still in the package (`cms_plugins.py`,
+the `cms` extra).
 
 ## 8. Wagtail integration
 
@@ -285,7 +291,19 @@ class MyCalendarViewSet(CalendarSnippetViewSet):
 site. The render-time `calendar_permission_required` check is the final
 safety net for cross-site data.
 
-## 9. Settings reference
+## 9. Development
+
+```bash
+make dev            # first-time setup: create .venv (Python 3.12+), migrate and seed the sandboxes
+make serve          # plain sandbox at http://localhost:8000/cal/demo/monthly/
+make serve-wagtail  # Wagtail sandbox at http://localhost:8000/cal/demo/monthly/
+make test           # core and Wagtail suites in the dev virtualenv
+make test-matrix    # every supported Python/Django/Wagtail combination, through tox
+```
+
+Run `make help` for the full list of targets.
+
+## 10. Settings reference
 
 | Setting | Type | Default | Description |
 |---|---|---|---|

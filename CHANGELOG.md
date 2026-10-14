@@ -2,6 +2,68 @@
 
 All notable changes to this project are documented here.
 
+## [0.4.0] — unreleased
+
+### Breaking
+
+- **Minimum versions are Python 3.12 and Django 5.2.** The supported and
+  tested range is Python 3.12 to 3.14, Django 5.2, 6.0 and 6.1, and Wagtail
+  7.0 to 8.0.
+- **django-cotton is no longer used or required.** Components are plain
+  templates pulled in with `{% include %}`, and they moved from `components/`
+  to `htmx_calendar/components/`.
+- **django-crispy-forms is no longer used or required.** The event form is
+  laid out by `htmx_calendar/components/event_form_fields.html` and styled by
+  the package stylesheet. `AddEventForm` has no `helper` attribute.
+- **The day cell no longer takes slot content.** `monthly_day.html` receives
+  the day as `d` and includes the new `monthly_day_events.html`.
+- Removed two unused templates: `components/calendar_page.html` and
+  `components/day_events.html`.
+- `calendar_utils.WEEKDAYS_ABBR`, `WEEKDAYS`, `MONTHS_ABBR` and `MONTHS` are
+  replaced by `weekday_names(abbreviated=…)` and `month_names(abbreviated=…)`.
+- **django CMS support is frozen.** The plugin stays in the package but is not
+  maintained or tested.
+
+### Upgrading from 0.3.x
+
+1. If your project does not use them itself, remove `django_cotton`,
+   `COTTON_DIR`, `crispy_forms`, your crispy template pack and the `CRISPY_*`
+   settings.
+2. Move each template override from `components/<name>.html` to
+   `htmx_calendar/components/<name>.html`.
+3. In those overrides, rewrite each component call as an include. Attribute
+   names in kebab-case become snake_case variable names:
+
+   ```django
+   {# 0.3.x #}
+   <c-header-section mode=view_mode />
+
+   {# 0.4.0 #}
+   {% include "htmx_calendar/components/header_section.html" with mode=view_mode %}
+   ```
+
+4. An override of `monthly_day.html` reads the day from `d` (`d.date`,
+   `d.is_today`, `d.is_in_current_month`, `d.events`) in place of the `date`,
+   `day`, `is_today` and `is_in_current_month` attributes, and includes
+   `htmx_calendar/components/monthly_day_events.html` where it had
+   `{{ slot }}`.
+5. The event form's markup changed. Tests or styles that target crispy's
+   markup need updating; field names, ids and labels are unchanged.
+
+### Fixed
+
+- The modal dialog sat in the top-left corner under Tailwind CSS 4.
+- "+N more", the week label and two status names were not translated.
+- Weekday names were fixed at import time and ignored the request's language.
+- The daily view showed a placeholder month panel titled "January 2022".
+- A new event's duration reset to 0 when the form came back with an error,
+  and an error on the duration had nowhere to appear.
+
+### Changed
+
+- The package is tested in six environments on every push (GitHub Actions).
+- Core and Wagtail tests run without django CMS installed.
+
 ## [0.3.1] — 2026-09-14
 
 First release published to PyPI.
