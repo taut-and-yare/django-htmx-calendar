@@ -23,6 +23,7 @@ All notable changes to this project are documented here.
   replaced by `weekday_names(abbreviated=…)` and `month_names(abbreviated=…)`.
 - **django CMS support is frozen.** The plugin stays in the package but is not
   maintained or tested.
+  `make test-cms`, run by hand on 2026-10-14 with django CMS 5.0.7 (Django 5.2.14, Python 3.11): 2 passed, 0 failed.
 
 ### Upgrading from 0.3.x
 
