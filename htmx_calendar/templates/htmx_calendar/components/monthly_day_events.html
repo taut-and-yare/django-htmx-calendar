@@ -1,0 +1,26 @@
+{# Context: d (one day of the monthly grid), calendar #}
+<ol class="mt-2 hidden lg:block">
+  {% for e in d.events|slice:":2" %}
+    <li>
+      <a href="#"
+         hx-get="{% url 'htmx_calendar:event_detail' calendar_slug=calendar.slug event_pk=e.event.pk %}?start={{ e.start|date:'c'|urlencode }}"
+         hx-target="#dialog"
+         hx-swap="innerHTML"
+         onclick="window.dispatchEvent(new CustomEvent('open-modal'))"
+         class="group flex">
+        <p class="flex-auto truncate font-medium {% if e.event.unavailability %}text-red-700 group-hover:text-red-500{% else %}text-gray-900 group-hover:text-accent{% endif %}">
+          {{ e.title }}
+        </p>
+        {% if e.event.show_time %}
+          <time datetime="{{ e.start|date:'c' }}"
+                class="ml-3 hidden flex-none {% if e.event.unavailability %}text-red-400 group-hover:text-red-500{% else %}text-gray-500 group-hover:text-accent{% endif %} xl:block">
+            {{ e.start|date:"H:i" }}
+          </time>
+        {% endif %}
+      </a>
+    </li>
+  {% endfor %}
+</ol>
+{% if d.events|length > 2 %}
+  <p class="mt-2 text-xs text-gray-500  hidden lg:block">+{{ d.events|length|add:"-2" }} more</p>
+{% endif %}

@@ -3,7 +3,7 @@
      hx-trigger="calendar:{{ calendar.slug }}:changed from:body"
      hx-swap="outerHTML"
      class="flex h-full flex-col">
-  <c-header-section mode=view_mode />
+  {% include "htmx_calendar/components/header_section.html" with mode=view_mode %}
   <div class="isolate flex flex-auto overflow-hidden bg-white">
     <div class="flex flex-auto flex-col overflow-auto">
       <div class="flex w-full flex-auto">

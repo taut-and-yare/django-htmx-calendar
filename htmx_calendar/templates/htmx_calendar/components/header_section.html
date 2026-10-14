@@ -2,16 +2,16 @@
 
 {% calendar_can calendar "add_event" as can_add %}
 <header class="flex flex-none items-center justify-between border-b border-gray-200 px-6 py-4">
-  <c-calendar-label mode=view_mode />
+  {% include "htmx_calendar/components/calendar_label.html" with mode=view_mode %}
   <div class="flex items-center">
     <div class="relative flex items-center rounded-md bg-white shadow-xs outline -outline-offset-1 outline-gray-300 md:items-stretch">
-      <c-prev mode=view_mode />
-      <c-today mode=view_mode />
+      {% include "htmx_calendar/components/prev.html" with mode=view_mode %}
+      {% include "htmx_calendar/components/today.html" with mode=view_mode %}
       <span class="relative -mx-px h-5 w-px bg-gray-300 md:hidden"></span>
-      <c-next mode=view_mode />
+      {% include "htmx_calendar/components/next.html" with mode=view_mode %}
     </div>
     <div class="hidden md:ml-4 md:flex md:items-center">
-      <c-mode-toggle mode=view_mode />
+      {% include "htmx_calendar/components/mode_toggle.html" with mode=view_mode %}
       {% if can_add %}
         <div class="ml-6 h-6 w-px bg-gray-300"></div>
         <button type="button"

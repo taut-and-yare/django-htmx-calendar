@@ -52,7 +52,7 @@ def test_daily_view_renders_grid_template_for_htmx(client, django_site1, setting
     )
     resp = client.get(url, HTTP_HX_REQUEST="true")
     assert resp.status_code == HTTPStatus.OK
-    assert any(t.name == "components/daily_grid.html" for t in resp.templates)
+    assert any(t.name == "htmx_calendar/components/daily_grid.html" for t in resp.templates)
 
 
 @pytest.mark.django_db
@@ -116,7 +116,7 @@ def test_monthly_view_renders_grid_template_for_htmx(client, django_site1, setti
     )
     resp = client.get(url, HTTP_HX_REQUEST="true")
     assert resp.status_code == HTTPStatus.OK
-    assert any(t.name == "components/monthly_grid.html" for t in resp.templates)
+    assert any(t.name == "htmx_calendar/components/monthly_grid.html" for t in resp.templates)
 
 
 @pytest.mark.django_db
@@ -184,7 +184,7 @@ def test_weekly_view_renders_grid_template_for_htmx(client, django_site1, settin
     )
     resp = client.get(url, HTTP_HX_REQUEST="true")
     assert resp.status_code == HTTPStatus.OK
-    assert any(t.name == "components/weekly_grid.html" for t in resp.templates)
+    assert any(t.name == "htmx_calendar/components/weekly_grid.html" for t in resp.templates)
 
 
 @pytest.mark.django_db
@@ -248,7 +248,7 @@ def test_yearly_view_renders_grid_template_for_htmx(client, django_site1, settin
     )
     resp = client.get(url, HTTP_HX_REQUEST="true")
     assert resp.status_code == HTTPStatus.OK
-    assert any(t.name == "components/yearly_grid.html" for t in resp.templates)
+    assert any(t.name == "htmx_calendar/components/yearly_grid.html" for t in resp.templates)
 
 
 @pytest.mark.django_db

@@ -5,11 +5,11 @@
      hx-trigger="calendar:{{ calendar.slug }}:changed from:body"
      hx-swap="outerHTML"
      class="flex h-full flex-col">
-  <c-header-section mode=view_mode />
+  {% include "htmx_calendar/components/header_section.html" with mode=view_mode %}
   <div class="isolate flex flex-auto flex-col overflow-auto bg-white">
     <div style="width: 165%"
          class="flex max-w-full flex-none flex-col sm:max-w-none md:max-w-full">
-      <c-weekly-table-header />
+      {% include "htmx_calendar/components/weekly_table_header.html" %}
       <div class="flex flex-auto">
         <div class="hidden sm:block sticky left-0 z-10 w-14 flex-none bg-white ring-1 ring-gray-100"></div>
         <div class="grid flex-auto grid-cols-1 grid-rows-1">

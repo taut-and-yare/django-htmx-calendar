@@ -38,7 +38,7 @@ from .services import occurrences_for_calendar_between
 def get_template_for_mode(mode: str, request: HttpRequest) -> str:
     """Return the correct template (page vs grid) depending on HTMX."""
     if request.headers.get("HX-Request") == "true":
-        return f"components/{mode}_grid.html"
+        return f"htmx_calendar/components/{mode}_grid.html"
     return f"htmx_calendar/{mode}_calendar.html"
 
 

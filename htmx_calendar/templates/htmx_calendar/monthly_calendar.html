@@ -4,5 +4,5 @@
   {{ add_event_form.media }}
 {% endblock calendrier_extra_head %}
 {% block calendrier_content %}
-  <c-monthly-grid />
+  {% include "htmx_calendar/components/monthly_grid.html" %}
 {% endblock calendrier_content %}
