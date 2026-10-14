@@ -45,7 +45,7 @@ from datetime import timedelta
 from django.db.models import Q
 from django.utils import timezone
 
-from .calendar_utils import WEEKDAYS_ABBR
+from .calendar_utils import weekday_names
 from .calendar_utils import build_daily_grid
 from .calendar_utils import build_monthly_grid
 from .calendar_utils import build_weekly_grid
@@ -350,7 +350,7 @@ def get_monthly_context(
         "calendar": calendar,
         "view_mode": "monthly",
         "all_modes": ["daily", "weekly", "monthly", "yearly"],
-        "WEEKDAYS_ABBR": WEEKDAYS_ABBR,
+        "WEEKDAYS_ABBR": weekday_names(abbreviated=True),
         "now": timezone.now(),
         "prev_year": prev_year,
         "prev_month": prev_month,
@@ -389,7 +389,7 @@ def get_yearly_context(
         "calendar": calendar,
         "view_mode": "yearly",
         "all_modes": ["daily", "weekly", "monthly", "yearly"],
-        "WEEKDAYS_ABBR": WEEKDAYS_ABBR,
+        "WEEKDAYS_ABBR": weekday_names(abbreviated=True),
         "now": timezone.now(),
         "prev_year": year - 1,
         "next_year": year + 1,
@@ -433,7 +433,7 @@ def get_daily_context(
         "calendar": calendar,
         "view_mode": "daily",
         "all_modes": ["daily", "weekly", "monthly", "yearly"],
-        "WEEKDAYS_ABBR": WEEKDAYS_ABBR,
+        "WEEKDAYS_ABBR": weekday_names(abbreviated=True),
         "now": timezone.now(),
         "prev_year": prev_date.year,
         "prev_month": prev_date.month,
@@ -480,7 +480,7 @@ def get_weekly_context(
         "calendar": calendar,
         "view_mode": "weekly",
         "all_modes": ["daily", "weekly", "monthly", "yearly"],
-        "WEEKDAYS_ABBR": WEEKDAYS_ABBR,
+        "WEEKDAYS_ABBR": weekday_names(abbreviated=True),
         "now": timezone.now(),
         "prev_year": prev_iso.year,
         "prev_week": prev_iso.week,

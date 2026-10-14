@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-htmx-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-07 16:40+0000\n"
+"POT-Creation-Date: 2026-10-14 10:04+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,33 +17,22 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: forms.py:32
+#: calendar_utils.py:171
+#, python-format
+msgid "Week %(week)s %(year)s"
+msgstr "Semaine %(week)s %(year)s"
+
+#: forms.py:29
 msgid "One-off"
 msgstr "Ponctuel"
 
-#: forms.py:33
+#: forms.py:30
 msgid "Recurrent"
 msgstr "Récurrent"
 
-#: forms.py:38
+#: forms.py:35
 msgid "Event type"
 msgstr "Type d’événement"
-
-#: forms.py:74 models.py:89
-msgid "Duration"
-msgstr "Durée"
-
-#: forms.py:75
-msgid "minutes"
-msgstr "minutes"
-
-#: forms.py:76
-msgid "hours"
-msgstr "heures"
-
-#: forms.py:77
-msgid "days"
-msgstr "jours"
 
 #: models.py:79
 msgid "Unavailability"
@@ -64,6 +53,10 @@ msgstr "Afficher l'heure de début sur le calendrier mensuel."
 #: models.py:87
 msgid "Title"
 msgstr "Titre"
+
+#: models.py:89
+msgid "Duration"
+msgstr "Durée"
 
 #: models.py:90
 msgid "Duration in minutes."
@@ -95,113 +88,141 @@ msgstr "En attente de validation"
 
 #: models.py:113
 msgid "Published"
-msgstr ""
+msgstr "Publié"
 
 #: models.py:114
 msgid "Rejected"
-msgstr ""
+msgstr "Rejeté"
 
-#: templates/components/header_section.html:19
-#: templates/htmx_calendar/modal_form.html:13
+#: templates/htmx_calendar/components/duration_field.html:7
+msgid "Unit"
+msgstr "Unité"
+
+#: templates/htmx_calendar/components/duration_field.html:8
+msgid "minutes"
+msgstr "minutes"
+
+#: templates/htmx_calendar/components/duration_field.html:9
+msgid "hours"
+msgstr "heures"
+
+#: templates/htmx_calendar/components/duration_field.html:10
+msgid "days"
+msgstr "jours"
+
+#: templates/htmx_calendar/components/header_section.html:23
+#: templates/htmx_calendar/modal_form.html:15
 msgid "Add event"
 msgstr "Ajouter un événement"
 
-#: templates/components/header_section.html:30
+#: templates/htmx_calendar/components/header_section.html:34
 msgid "Open menu"
 msgstr "Ouvrir le menu"
 
-#: templates/components/header_section.html:48
+#: templates/htmx_calendar/components/header_section.html:55
 msgid "Create event"
 msgstr "Créer un événement"
 
-#: templates/components/header_section.html:57
-#: templates/components/mode_toggle.html:10
-#: templates/components/mode_toggle.html:40
+#: templates/htmx_calendar/components/header_section.html:64
+#: templates/htmx_calendar/components/mode_toggle.html:10
+#: templates/htmx_calendar/components/mode_toggle.html:40
 msgid "Day view"
 msgstr "Vue journalière"
 
-#: templates/components/header_section.html:62
-#: templates/components/mode_toggle.html:12
-#: templates/components/mode_toggle.html:42
+#: templates/htmx_calendar/components/header_section.html:69
+#: templates/htmx_calendar/components/mode_toggle.html:12
+#: templates/htmx_calendar/components/mode_toggle.html:42
 msgid "Week view"
 msgstr "Vue hebdomadaire"
 
-#: templates/components/header_section.html:67
-#: templates/components/mode_toggle.html:14
-#: templates/components/mode_toggle.html:44
+#: templates/htmx_calendar/components/header_section.html:74
+#: templates/htmx_calendar/components/mode_toggle.html:14
+#: templates/htmx_calendar/components/mode_toggle.html:44
 msgid "Month view"
 msgstr "Vue mensuelle"
 
-#: templates/components/header_section.html:72
-#: templates/components/mode_toggle.html:16
-#: templates/components/mode_toggle.html:46
+#: templates/htmx_calendar/components/header_section.html:79
+#: templates/htmx_calendar/components/mode_toggle.html:16
+#: templates/htmx_calendar/components/mode_toggle.html:46
 msgid "Year view"
 msgstr "Vue annuelle"
 
-#: templates/components/next.html:9
+#: templates/htmx_calendar/components/monthly_day_events.html:27
+#, python-format
+msgid "+%(counter)s more"
+msgid_plural "+%(counter)s more"
+msgstr[0] "+%(counter)s autre"
+msgstr[1] "+%(counter)s autres"
+
+#: templates/htmx_calendar/components/next.html:9
 msgid "Next day"
 msgstr "Jour suivant"
 
-#: templates/components/next.html:24
+#: templates/htmx_calendar/components/next.html:24
 msgid "Next week"
 msgstr "Semaine suivante"
 
-#: templates/components/next.html:39
+#: templates/htmx_calendar/components/next.html:39
 msgid "Next month"
 msgstr "Mois suivant"
 
-#: templates/components/next.html:54
+#: templates/htmx_calendar/components/next.html:54
 msgid "Next year"
 msgstr "Année suivante"
 
-#: templates/components/prev.html:9
+#: templates/htmx_calendar/components/prev.html:9
 msgid "Previous day"
 msgstr "Jour précédent"
 
-#: templates/components/prev.html:24
+#: templates/htmx_calendar/components/prev.html:24
 msgid "Previous week"
 msgstr "Semaine précédente"
 
-#: templates/components/prev.html:38
+#: templates/htmx_calendar/components/prev.html:38
 msgid "Previous month"
 msgstr "Mois précédent"
 
-#: templates/components/prev.html:53
+#: templates/htmx_calendar/components/prev.html:53
 msgid "Previous year"
 msgstr "Année précédente"
 
-#: templates/components/today.html:9 templates/components/today.html:17
-#: templates/components/today.html:25 templates/components/today.html:33
+#: templates/htmx_calendar/components/today.html:9
+#: templates/htmx_calendar/components/today.html:17
+#: templates/htmx_calendar/components/today.html:25
+#: templates/htmx_calendar/components/today.html:33
 msgid "Today"
 msgstr "Aujourd’hui"
 
-#: templates/htmx_calendar/modal_form.html:7
-msgid "Not available"
-msgstr "Non-disponible"
-
-#: templates/htmx_calendar/modal_form.html:19
+#: templates/htmx_calendar/event_detail.html:8
+#: templates/htmx_calendar/event_detail.html:45
+#: templates/htmx_calendar/modal_form.html:21
 msgid "Close"
 msgstr "Fermer"
 
-#: templates/htmx_calendar/modal_form.html:46
+#: templates/htmx_calendar/event_detail.html:53
+msgid "Edit"
+msgstr "Modifier"
+
+#: templates/htmx_calendar/modal_form.html:8
+msgid "Not available"
+msgstr "Non-disponible"
+
+#: templates/htmx_calendar/modal_form.html:48
 msgid "Delete this event?"
 msgstr "Supprimer cet événement ?"
 
-#: templates/htmx_calendar/modal_form.html:48
+#: templates/htmx_calendar/modal_form.html:50
 msgid "Delete"
 msgstr "Supprimer"
 
-#: templates/htmx_calendar/modal_form.html:55
+#: templates/htmx_calendar/modal_form.html:57
 msgid "Cancel"
 msgstr "Annuler"
 
-#: templates/htmx_calendar/modal_form.html:58
+#: templates/htmx_calendar/modal_form.html:60
 msgid "Save"
 msgstr "Enregistrer"
 
-#: views.py:247
+#: views.py:233
 msgid "Edit event"
 msgstr "Modifier l’événement"
-
-msgid "Edit"
-msgstr "Modifier"

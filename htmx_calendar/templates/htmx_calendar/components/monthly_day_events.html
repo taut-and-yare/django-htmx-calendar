@@ -1,3 +1,4 @@
+{% load i18n %}
 {# Context: d (one day of the monthly grid), calendar #}
 <ol class="mt-2 hidden lg:block">
   {% for e in d.events|slice:":2" %}
@@ -22,5 +23,7 @@
   {% endfor %}
 </ol>
 {% if d.events|length > 2 %}
-  <p class="mt-2 text-xs text-gray-500  hidden lg:block">+{{ d.events|length|add:"-2" }} more</p>
+  {% with extra=d.events|length|add:"-2" %}
+    <p class="mt-2 text-xs text-gray-500 hidden lg:block">{% blocktranslate count counter=extra %}+{{ counter }} more{% plural %}+{{ counter }} more{% endblocktranslate %}</p>
+  {% endwith %}
 {% endif %}

@@ -6,38 +6,29 @@ from datetime import timedelta
 
 from django.utils import timezone
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
-
-def _get_weekdays(abbreviated):
-    """Return a list of localized day names starting from Monday."""
-    start = date(2024, 1, 1)  # This is a Monday
-    days = [(start + timedelta(days=i)) for i in range(7)]
-    return (
-        [date_format(day, "D") for day in days]
-        if abbreviated
-        else [date_format(day, "l") for day in days]
-    )
-
-
-def _get_months(abbreviated):
-    """Return a list of localized month names, abbreviated or full."""
-    months = [date(2024, m, 1) for m in range(1, 13)]
-    return (
-        [date_format(m, "b") for m in months]  # Jan, Feb, … / janv., févr., …
-        if abbreviated
-        else [
-            date_format(m, "F") for m in months
-        ]  # January, February, … / janvier, février, …
-    )
-
-
-WEEKDAYS_ABBR = _get_weekdays(abbreviated=True)
 MAX_ISO_WEEKS = 53
 HOURS_PER_DAY = 24
 MINUTES_PER_DAY = 1440
-WEEKDAYS = _get_weekdays(abbreviated=False)
-MONTHS_ABBR = _get_months(abbreviated=True)
-MONTHS = _get_months(abbreviated=False)
+
+
+def weekday_names(*, abbreviated):
+    """Return the day names, Monday first, in the active language.
+
+    Call this per request. Computed at import, the names would be frozen in
+    whatever language was active when the module loaded.
+    """
+    monday = date(2024, 1, 1)
+    fmt = "D" if abbreviated else "l"
+    return [date_format(monday + timedelta(days=i), fmt) for i in range(7)]
+
+
+def month_names(*, abbreviated):
+    """Return the month names, January first, in the active language."""
+    fmt = "b" if abbreviated else "F"
+    return [date_format(date(2024, month, 1), fmt) for month in range(1, 13)]
+
 
 
 def build_daily_grid(year=None, month=None, day=None):
@@ -177,7 +168,7 @@ def build_weekly_grid(week=None, year=None):
             },
         )
 
-    label = f"Week {week} {year}"
+    label = _("Week %(week)s %(year)s") % {"week": week, "year": year}
 
     return {
         "year": year,
