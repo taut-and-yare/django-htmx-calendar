@@ -31,9 +31,14 @@ All notable changes to this project are documented here.
    `COTTON_DIR`, `crispy_forms`, your crispy template pack and the `CRISPY_*`
    settings.
 2. Move each template override from `components/<name>.html` to
-   `htmx_calendar/components/<name>.html`.
-3. In those overrides, rewrite each component call as an include. Attribute
-   names in kebab-case become snake_case variable names:
+   `htmx_calendar/components/<name>.html`. An override left at the old path is
+   ignored without any error: the page silently falls back to the package's
+   template.
+3. In those overrides, and in any template of yours that renders a package
+   component with `<c-…>`, rewrite each component call as an include. A
+   leftover `<c-…>` tag raises `TemplateDoesNotExist` while cotton is
+   installed, and is output as raw text once it is not. Attribute names in
+   kebab-case become snake_case variable names:
 
    ```django
    {# 0.3.x #}

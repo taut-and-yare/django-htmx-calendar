@@ -28,7 +28,8 @@ per-calendar status workflow, and an optional Wagtail integration.
 - Tailwind CSS 4 in your project, for now (see "Styling")
 - Optional: Wagtail 7.0 to 8.0
 
-Every combination in this list is run in CI.
+The test suite runs in CI on six representative combinations of these
+versions, listed in `tox.ini`.
 
 ## 3. Installation
 
