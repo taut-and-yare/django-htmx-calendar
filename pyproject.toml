@@ -49,6 +49,18 @@ Repository = "https://github.com/taut-and-yare/django-htmx-calendar"
 [tool.hatch.build.targets.wheel]
 packages = ["htmx_calendar"]
 
+# Only what building and testing the package needs. Without this list the
+# sdist takes every file git does not ignore, local tool files included.
+[tool.hatch.build.targets.sdist]
+include = [
+    "/htmx_calendar",
+    "/tests",
+    "/pytest.ini",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE",
+]
+
 [tool.ruff]
 line-length = 88
 target-version = "py312"
