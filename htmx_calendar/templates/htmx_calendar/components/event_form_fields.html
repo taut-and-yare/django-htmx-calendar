@@ -1,0 +1,21 @@
+{# Context: form (AddEventForm) #}
+{% if form.non_field_errors %}
+  <div data-cal-form-errors role="alert">
+    {% for error in form.non_field_errors %}<p data-cal-error>{{ error }}</p>{% endfor %}
+  </div>
+{% endif %}
+{% include "htmx_calendar/components/form_field.html" with field=form.unavailability %}
+{% include "htmx_calendar/components/form_field.html" with field=form.event_type %}
+<div data-cal-hide-if-unavail>
+  {% include "htmx_calendar/components/form_field.html" with field=form.title %}
+</div>
+{% include "htmx_calendar/components/form_field.html" with field=form.dtstart %}
+<div data-cal-show-if-recurrent style="display:none">
+  {% include "htmx_calendar/components/form_field.html" with field=form.recurrences %}
+</div>
+{% include "htmx_calendar/components/duration_field.html" with field=form.duration %}
+<div data-cal-hide-if-unavail>
+  {% include "htmx_calendar/components/form_field.html" with field=form.location %}
+  {% include "htmx_calendar/components/form_field.html" with field=form.description %}
+  {% include "htmx_calendar/components/form_field.html" with field=form.photo %}
+</div>

@@ -1,7 +1,3 @@
-from crispy_forms.helper import FormHelper
-from crispy_forms.layout import HTML
-from crispy_forms.layout import Fieldset
-from crispy_forms.layout import Layout
 from django import forms
 from django.forms import Media
 from django.utils import timezone
@@ -24,6 +20,8 @@ class AddEventForm(forms.ModelForm):
     - Event.recurrences uses the submitted rules, or a single RDATE at dtstart
       when none are given (a one-off event)
     - The event is linked to the calendar via EventInCalendar
+
+    The form is laid out by ``htmx_calendar/components/event_form_fields.html``.
     """
 
     event_type = forms.ChoiceField(
@@ -72,50 +70,6 @@ class AddEventForm(forms.ModelForm):
     def __init__(self, *args, calendar: Calendar, **kwargs):
         super().__init__(*args, **kwargs)
         self.calendar = calendar
-        self.helper = FormHelper(self)
-        self.helper.form_tag = False
-        self.helper.include_media = False
-        initial_duration = self.instance.duration if self.instance.pk else 0
-        duration_label = _("Duration")
-        minutes_label = _("minutes")
-        hours_label = _("hours")
-        days_label = _("days")
-        self.helper.layout = Layout(
-            Fieldset(
-                "",
-                "unavailability",
-                "event_type",
-                HTML('<div data-cal-hide-if-unavail>'),
-                "title",
-                HTML("</div>"),
-                "dtstart",
-                HTML('<div data-cal-show-if-recurrent style="display:none">'),
-                "recurrences",
-                HTML("</div>"),
-                HTML(f"""
-                <div data-cal-duration class="mb-3">
-                  <label class="block text-gray-700 text-sm font-bold mb-2">
-                    {duration_label}<span class="asteriskField">*</span></label>
-                  <div class="flex gap-2">
-                    <input type="number" min="1" data-cal-duration-val value="{initial_duration}"
-                      class="w-24 border border-gray-300 rounded px-2 py-1 text-sm">
-                    <select data-cal-duration-unit
-                            class="border border-gray-300 rounded px-2 py-1 text-sm">
-                      <option value="1">{minutes_label}</option>
-                      <option value="60">{hours_label}</option>
-                      <option value="1440">{days_label}</option>
-                    </select>
-                    <input type="hidden" name="duration" value="{initial_duration}">
-                  </div>
-                </div>
-                """),
-                HTML('<div data-cal-hide-if-unavail>'),
-                "location",
-                "description",
-                "photo",
-                HTML("</div>"),
-            ),
-        )
 
     def clean_dtstart(self):
         dt = self.cleaned_data["dtstart"]

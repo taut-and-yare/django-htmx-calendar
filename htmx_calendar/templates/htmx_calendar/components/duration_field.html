@@ -1,0 +1,15 @@
+{% load i18n %}
+{# Context: field (the bound duration field of the event form) #}
+<div data-cal-field="{{ field.name }}" data-cal-duration>
+  <label for="id_duration_value">{{ field.label }}<span data-cal-required aria-hidden="true">*</span></label>
+  <div data-cal-duration-inputs>
+    <input type="number" min="1" id="id_duration_value" data-cal-duration-val value="{{ field.value|default_if_none:0 }}">
+    <select data-cal-duration-unit aria-label="{% trans 'Unit' %}">
+      <option value="1">{% trans "minutes" %}</option>
+      <option value="60">{% trans "hours" %}</option>
+      <option value="1440">{% trans "days" %}</option>
+    </select>
+    <input type="hidden" name="duration" value="{{ field.value|default_if_none:0 }}">
+  </div>
+  {% for error in field.errors %}<p data-cal-error>{{ error }}</p>{% endfor %}
+</div>

@@ -22,3 +22,113 @@
 #cal-dialog::backdrop {
   background: rgba(0,0,0,.5);
 }
+
+/* Event form. Plain rules, so the form needs neither a form library nor
+   Tailwind. Not in a cascade layer on purpose: they must win over a host's
+   CSS reset. */
+[data-cal-event-form] {
+  --cal-form-text: #111827;
+  --cal-form-muted: #6b7280;
+  --cal-form-border: #d1d5db;
+  --cal-form-focus: #2563eb;
+  --cal-form-error: #b91c1c;
+  --cal-form-radius: 0.375rem;
+}
+
+[data-cal-event-form] [data-cal-field],
+[data-cal-event-form] [data-cal-form-errors] {
+  min-width: 0;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+[data-cal-event-form] [data-cal-field] > label:first-child,
+[data-cal-event-form] [data-cal-field] > legend {
+  display: block;
+  margin: 0 0 0.25rem;
+  padding: 0;
+  color: var(--cal-form-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+[data-cal-event-form] [data-cal-required] {
+  margin-left: 0.125rem;
+  color: var(--cal-form-error);
+}
+
+[data-cal-event-form] [data-cal-field] > input[type="text"],
+[data-cal-event-form] [data-cal-field] > input[type="datetime-local"],
+[data-cal-event-form] [data-cal-field] > textarea,
+[data-cal-event-form] [data-cal-duration-inputs] > input[type="number"],
+[data-cal-event-form] [data-cal-duration-inputs] > select {
+  box-sizing: border-box;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--cal-form-border);
+  border-radius: var(--cal-form-radius);
+  background: #fff;
+  color: var(--cal-form-text);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+[data-cal-event-form] [data-cal-field] > input[type="text"],
+[data-cal-event-form] [data-cal-field] > input[type="datetime-local"],
+[data-cal-event-form] [data-cal-field] > textarea {
+  display: block;
+  width: 100%;
+}
+
+[data-cal-event-form] [data-cal-field] > input:focus,
+[data-cal-event-form] [data-cal-field] > textarea:focus,
+[data-cal-event-form] [data-cal-duration-inputs] > input:focus,
+[data-cal-event-form] [data-cal-duration-inputs] > select:focus {
+  outline: 2px solid var(--cal-form-focus);
+  outline-offset: 1px;
+}
+
+[data-cal-event-form] [data-cal-field-type="checkbox"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+[data-cal-event-form] [data-cal-field-type="checkbox"] > label {
+  color: var(--cal-form-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+[data-cal-event-form] [data-cal-field-type="radio"] label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-right: 1rem;
+  color: var(--cal-form-text);
+  font-size: 0.875rem;
+}
+
+[data-cal-event-form] [data-cal-duration-inputs] {
+  display: flex;
+  gap: 0.5rem;
+}
+
+[data-cal-event-form] [data-cal-duration-inputs] > input[type="number"] {
+  width: 6rem;
+}
+
+[data-cal-event-form] [data-cal-help] {
+  flex-basis: 100%;
+  margin: 0.25rem 0 0;
+  color: var(--cal-form-muted);
+  font-size: 0.75rem;
+}
+
+[data-cal-event-form] [data-cal-error] {
+  flex-basis: 100%;
+  margin: 0.25rem 0 0;
+  color: var(--cal-form-error);
+  font-size: 0.75rem;
+}

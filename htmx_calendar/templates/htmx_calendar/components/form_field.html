@@ -1,0 +1,23 @@
+{# Context: field (a bound field of the event form) #}
+{% if field.widget_type == "checkbox" %}
+  <div data-cal-field="{{ field.name }}" data-cal-field-type="checkbox">
+    {{ field }}
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {% if field.help_text %}<p data-cal-help>{{ field.help_text }}</p>{% endif %}
+    {% for error in field.errors %}<p data-cal-error>{{ error }}</p>{% endfor %}
+  </div>
+{% elif field.widget_type == "radioselect" %}
+  <fieldset data-cal-field="{{ field.name }}" data-cal-field-type="radio">
+    <legend>{{ field.label }}{% if field.field.required %}<span data-cal-required aria-hidden="true">*</span>{% endif %}</legend>
+    {{ field }}
+    {% if field.help_text %}<p data-cal-help>{{ field.help_text }}</p>{% endif %}
+    {% for error in field.errors %}<p data-cal-error>{{ error }}</p>{% endfor %}
+  </fieldset>
+{% else %}
+  <div data-cal-field="{{ field.name }}">
+    <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span data-cal-required aria-hidden="true">*</span>{% endif %}</label>
+    {{ field }}
+    {% if field.help_text %}<p data-cal-help>{{ field.help_text }}</p>{% endif %}
+    {% for error in field.errors %}<p data-cal-error>{{ error }}</p>{% endfor %}
+  </div>
+{% endif %}

@@ -1,4 +1,4 @@
-{% load i18n crispy_forms_tags %}
+{% load i18n %}
 
 <form hx-post="{% if form_action_url %}{{ form_action_url }}{% else %}{% url 'htmx_calendar:add_event' calendar_slug=calendar.slug %}{% endif %}"
       hx-target="#dialog"
@@ -6,6 +6,7 @@
       hx-encoding="multipart/form-data"
       data-cal-event-form
       data-cal-unavailable-title="{% trans "Not available" %}">
+  {% csrf_token %}
   <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
     <h2 class="text-base font-semibold text-gray-900">
       {% if modal_title %}
@@ -31,10 +32,10 @@
   </div>
   <div class="px-6 py-4">
     {% if can_edit %}
-      {% crispy form %}
+      {% include "htmx_calendar/components/event_form_fields.html" %}
     {% else %}
       <fieldset disabled>
-        {% crispy form %}
+        {% include "htmx_calendar/components/event_form_fields.html" %}
       </fieldset>
     {% endif %}
   </div>
