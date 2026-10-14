@@ -150,3 +150,10 @@ def test_edit_form_is_read_only_without_edit_permission(
     assert "<fieldset disabled>" in body
     assert 'value="Locked"' in body
     assert 'type="submit"' not in body
+
+
+@pytest.mark.django_db
+def test_help_text_is_linked_to_its_field(add_form_html):
+    """Django points aria-describedby at <id>_helptext; the help must carry it."""
+    assert 'aria-describedby="id_unavailability_helptext"' in add_form_html
+    assert 'id="id_unavailability_helptext"' in add_form_html
