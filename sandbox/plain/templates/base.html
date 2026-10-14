@@ -16,8 +16,10 @@
         crossorigin="anonymous"
         defer
     ></script>
+    {% block extra_head %}{% endblock %}
 </head>
 <body>
+    {% block modal %}{% endblock %}
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
         <div class="container-fluid">
             <span class="navbar-brand">django-htmx-calendar · plain</span>

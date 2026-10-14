@@ -66,6 +66,11 @@ serve:  ## Start the plain sandbox server  →  /cal/demo/monthly/
 serve-wagtail:  ## Start the Wagtail sandbox server  →  /cal/demo/monthly/ + /wagtail/
 	$(MANAGE) runserver --settings=sandbox.wagtail.settings
 
+.PHONY: check-sandbox
+check-sandbox:  ## Request the demo calendar and post an event in both sandboxes
+	$(MANAGE) check_sandbox --settings=sandbox.plain.settings
+	$(MANAGE) check_sandbox --settings=sandbox.wagtail.settings
+
 # ── django CMS (frozen: not maintained, not part of `make test` or CI) ───────
 
 .PHONY: setup-cms
