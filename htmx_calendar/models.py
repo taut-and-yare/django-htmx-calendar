@@ -18,6 +18,11 @@ from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 from recurrence.fields import RecurrenceField
 
+from .fields import ChoiceListField
+from .options import label_provider_choices
+from .options import template_set_choices
+from .options import view_choices
+
 
 class Calendar(models.Model):
     """Represents a calendar tied to a specific site, grouping related events.
@@ -32,6 +37,30 @@ class Calendar(models.Model):
     )
     name = models.CharField(max_length=255)
     slug = models.SlugField(max_length=50, blank=True)
+    template_set = models.CharField(
+        _("template set"),
+        max_length=50,
+        blank=True,
+        choices=template_set_choices,
+    )
+    label_providers = ChoiceListField(
+        _("label sources"),
+        blank=True,
+        default=list,
+        choices_source=label_provider_choices,
+    )
+    views = ChoiceListField(
+        _("views offered"),
+        blank=True,
+        default=list,
+        choices_source=view_choices,
+    )
+    default_view = models.CharField(
+        _("default view"),
+        max_length=10,
+        blank=True,
+        choices=view_choices,
+    )
 
     class Meta:
         constraints = [

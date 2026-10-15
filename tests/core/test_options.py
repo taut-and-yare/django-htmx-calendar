@@ -1,0 +1,127 @@
+import logging
+
+import pytest
+
+from htmx_calendar.options import PACKAGE_DEFAULTS
+from htmx_calendar.options import CalendarOptions
+from htmx_calendar.options import calendar_options
+
+RULES = "tests.core.test_options.month_and_day_rule"
+EMPTY_RULES = "tests.core.test_options.empty_rule"
+
+
+def month_and_day_rule(calendar):  # noqa: ARG001
+    return {"template_set": "rule-set", "views": ["monthly", "daily"]}
+
+
+def empty_rule(calendar):  # noqa: ARG001
+    return None
+
+
+@pytest.fixture
+def sets(settings):
+    settings.CALENDAR_TEMPLATE_SETS = {
+        "default-set": "Default set",
+        "rule-set": "Rule set",
+        "field-set": "Field set",
+        "embed-set": "Embed set",
+    }
+
+
+@pytest.mark.django_db
+def test_package_defaults_apply_without_settings(calendar):
+    assert calendar_options(calendar) == CalendarOptions(
+        template_set="",
+        label_providers=("categories",),
+        views=("monthly", "weekly", "daily", "yearly"),
+        default_view="monthly",
+    )
+
+
+@pytest.mark.django_db
+@pytest.mark.usefixtures("sets")
+def test_settings_default_beats_package_default(calendar, settings):
+    settings.CALENDAR_DEFAULTS = {"template_set": "default-set"}
+
+    assert calendar_options(calendar).template_set == "default-set"
+
+
+@pytest.mark.django_db
+@pytest.mark.usefixtures("sets")
+def test_rule_beats_settings_default(calendar, settings):
+    settings.CALENDAR_DEFAULTS = {"template_set": "default-set"}
+    settings.CALENDAR_RULES = RULES
+
+    assert calendar_options(calendar).template_set == "rule-set"
+
+
+@pytest.mark.django_db
+@pytest.mark.usefixtures("sets")
+def test_calendar_field_beats_rule(calendar, settings):
+    settings.CALENDAR_RULES = RULES
+    calendar.template_set = "field-set"
+
+    assert calendar_options(calendar).template_set == "field-set"
+
+
+@pytest.mark.django_db
+@pytest.mark.usefixtures("sets")
+def test_embed_beats_calendar_field(calendar):
+    calendar.template_set = "field-set"
+
+    options = calendar_options(calendar, embed={"template_set": "embed-set"})
+
+    assert options.template_set == "embed-set"
+
+
+@pytest.mark.django_db
+def test_blank_field_defers_to_the_next_layer(calendar, settings):
+    settings.CALENDAR_RULES = RULES
+    calendar.views = []
+
+    assert calendar_options(calendar).views == ("monthly", "daily")
+
+
+@pytest.mark.django_db
+def test_rule_returning_none_is_ignored(calendar, settings):
+    settings.CALENDAR_RULES = EMPTY_RULES
+
+    assert calendar_options(calendar).views == tuple(PACKAGE_DEFAULTS["views"])
+
+
+@pytest.mark.django_db
+def test_unregistered_value_falls_back_with_a_warning(calendar, settings, caplog):
+    settings.CALENDAR_TEMPLATE_SETS = {}
+    calendar.template_set = "removed-set"
+
+    with caplog.at_level(logging.WARNING, logger="htmx_calendar.options"):
+        options = calendar_options(calendar)
+
+    assert options.template_set == ""
+    assert "removed-set" in caplog.text
+
+
+@pytest.mark.django_db
+def test_default_view_outside_views_falls_back_to_the_first_view(calendar):
+    calendar.views = ["daily", "monthly"]
+    calendar.default_view = "yearly"
+
+    assert calendar_options(calendar).default_view == "daily"
+
+
+@pytest.mark.django_db
+@pytest.mark.usefixtures("sets")
+def test_options_are_stored_on_the_calendar(calendar):
+    calendar.template_set = "field-set"
+    calendar.label_providers = ["categories"]
+    calendar.views = ["monthly"]
+    calendar.default_view = "monthly"
+    calendar.save()
+    calendar.refresh_from_db()
+
+    assert calendar_options(calendar) == CalendarOptions(
+        template_set="field-set",
+        label_providers=("categories",),
+        views=("monthly",),
+        default_view="monthly",
+    )
