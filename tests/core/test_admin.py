@@ -1,0 +1,63 @@
+import pytest
+from django import forms
+from django.contrib import admin
+from django.contrib.auth.models import AnonymousUser
+
+from htmx_calendar.admin import CalendarAdmin
+from htmx_calendar.models import Calendar
+
+
+@pytest.fixture
+def form_class(rf, settings):
+    settings.CALENDAR_TEMPLATE_SETS = {"renaud": "Renaud"}
+    request = rf.get("/")
+    request.user = AnonymousUser()
+    return CalendarAdmin(Calendar, admin.site).get_form(request)
+
+
+def test_admin_offers_the_registered_template_sets(form_class):
+    choices = list(form_class.base_fields["template_set"].choices)
+
+    assert ("renaud", "Renaud") in choices
+
+
+def test_admin_edits_views_as_checkboxes(form_class):
+    field = form_class.base_fields["views"]
+
+    assert isinstance(field.widget, forms.CheckboxSelectMultiple)
+    assert [value for value, _label in field.choices] == [
+        "monthly",
+        "weekly",
+        "daily",
+        "yearly",
+    ]
+
+
+def test_admin_edits_label_sources_as_checkboxes(form_class):
+    field = form_class.base_fields["label_providers"]
+
+    assert isinstance(field.widget, forms.CheckboxSelectMultiple)
+    assert "categories" in [value for value, _label in field.choices]
+
+
+@pytest.mark.django_db
+def test_admin_form_saves_the_options(form_class, site):
+    form = form_class(
+        data={
+            "site": site.pk,
+            "name": "Agenda",
+            "slug": "agenda",
+            "template_set": "renaud",
+            "label_providers": ["categories"],
+            "views": ["monthly", "daily"],
+            "default_view": "daily",
+        },
+    )
+    assert form.is_valid(), form.errors
+
+    calendar = form.save()
+    calendar.refresh_from_db()
+
+    assert calendar.template_set == "renaud"
+    assert calendar.views == ["monthly", "daily"]
+    assert calendar.default_view == "daily"

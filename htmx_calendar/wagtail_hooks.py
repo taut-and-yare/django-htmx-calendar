@@ -7,6 +7,7 @@ Only loaded if Wagtail is installed.
 """
 
 try:
+    from wagtail.admin.panels import FieldPanel
     from wagtail.snippets.models import register_snippet
     from wagtail.snippets.views.snippets import SnippetViewSet
 
@@ -16,6 +17,15 @@ try:
         """Snippet viewset for Calendar, filtered by request site."""
 
         model = Calendar
+        panels = [
+            FieldPanel("name"),
+            FieldPanel("slug"),
+            FieldPanel("site"),
+            FieldPanel("views"),
+            FieldPanel("default_view"),
+            FieldPanel("template_set"),
+            FieldPanel("label_providers"),
+        ]
 
         def get_queryset(self, request):
             """Return only calendars for the current request site."""
