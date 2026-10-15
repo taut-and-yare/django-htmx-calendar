@@ -8,6 +8,7 @@ from django.http import Http404
 from django.http import HttpRequest
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
+from django.shortcuts import redirect
 from django.shortcuts import render
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
@@ -20,6 +21,7 @@ from .forms import AddEventForm
 from .models import Calendar
 from .models import Event
 from .models import EventInCalendar
+from .options import calendar_options
 from .permissions import ACTION_ADD_EVENT
 from .permissions import ACTION_DELETE_EVENT
 from .permissions import ACTION_EDIT_EVENT
@@ -44,12 +46,16 @@ def get_template_for_mode(mode: str, request: HttpRequest) -> str:
 
 
 def _render_grid(request, calendar, mode, build_context, **date_kwargs):
-    """Render one of the four grids with the statuses the user may see."""
+    """Render one of the four grids, if the calendar offers it."""
+    options = calendar_options(calendar)
+    if mode not in options.views:
+        raise Http404
     ctx = build_context(
         calendar,
         statuses=visible_statuses(request.user, calendar),
         **date_kwargs,
     )
+    ctx["cal_options"] = options
     return render(request, get_template_for_mode(mode, request), ctx)
 
 
@@ -142,6 +148,19 @@ def yearly_view(
     if year is None:
         year = timezone.localdate().year
     return _render_grid(request, calendar, "yearly", get_yearly_context, year=year)
+
+
+@calendar_permission_required(ACTION_VIEW)
+@require_GET
+def calendar_root(
+    request: HttpRequest,  # noqa: ARG001
+    calendar_slug: str,  # noqa: ARG001
+    *,
+    calendar: Calendar,
+) -> HttpResponse:
+    """Redirect to the calendar's default view."""
+    view = calendar_options(calendar).default_view
+    return redirect(f"htmx_calendar:{view}", calendar_slug=calendar.slug)
 
 
 @calendar_permission_required(ACTION_ADD_EVENT)

@@ -354,7 +354,6 @@ def get_monthly_context(
     ctx.update({
         "calendar": calendar,
         "view_mode": "monthly",
-        "all_modes": ["daily", "weekly", "monthly", "yearly"],
         "WEEKDAYS_ABBR": weekday_names(abbreviated=True),
         "now": timezone.now(),
         "prev_year": prev_year,
@@ -398,7 +397,6 @@ def get_yearly_context(
     ctx.update({
         "calendar": calendar,
         "view_mode": "yearly",
-        "all_modes": ["daily", "weekly", "monthly", "yearly"],
         "WEEKDAYS_ABBR": weekday_names(abbreviated=True),
         "now": timezone.now(),
         "prev_year": year - 1,
@@ -447,7 +445,6 @@ def get_daily_context(
     ctx.update({
         "calendar": calendar,
         "view_mode": "daily",
-        "all_modes": ["daily", "weekly", "monthly", "yearly"],
         "WEEKDAYS_ABBR": weekday_names(abbreviated=True),
         "now": timezone.now(),
         "prev_year": prev_date.year,
@@ -499,7 +496,6 @@ def get_weekly_context(
     ctx.update({
         "calendar": calendar,
         "view_mode": "weekly",
-        "all_modes": ["daily", "weekly", "monthly", "yearly"],
         "WEEKDAYS_ABBR": weekday_names(abbreviated=True),
         "now": timezone.now(),
         "prev_year": prev_iso.year,

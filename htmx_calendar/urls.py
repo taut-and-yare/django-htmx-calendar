@@ -5,6 +5,11 @@ from . import views
 app_name = "htmx_calendar"
 
 urlpatterns = [
+    path(
+        "<slug:calendar_slug>/",
+        views.calendar_root,
+        name="calendar",
+    ),
     # Full/grid views
     path(
         "<slug:calendar_slug>/daily/<int:year>/<int:month>/<int:day>/",

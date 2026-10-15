@@ -1,0 +1,1 @@
+{% load i18n %}{# Context: mode (monthly, weekly, daily or yearly) #}{% if mode == "daily" %}{% trans "Day view" %}{% elif mode == "weekly" %}{% trans "Week view" %}{% elif mode == "monthly" %}{% trans "Month view" %}{% elif mode == "yearly" %}{% trans "Year view" %}{% endif %}

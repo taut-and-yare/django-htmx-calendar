@@ -6,15 +6,7 @@
           data-cal-dropdown
           aria-expanded="false"
           aria-haspopup="menu">
-    {% if mode == "daily" %}
-      {% trans "Day view" %}
-    {% elif mode == "weekly" %}
-      {% trans "Week view" %}
-    {% elif mode == "monthly" %}
-      {% trans "Month view" %}
-    {% elif mode == "yearly" %}
-      {% trans "Year view" %}
-    {% endif %}
+    {% include "htmx_calendar/components/view_label.html" %}
     <svg viewBox="0 0 20 20"
          fill="currentColor"
          aria-hidden="true"
@@ -27,7 +19,7 @@
        role="menu"
        aria-orientation="vertical">
     <div class="py-1">
-      {% for mode in all_modes %}
+      {% for mode in cal_options.views %}
         {% with endpoint_root='htmx_calendar:'|add:mode %}
           <a href="#"
              role="menuitem"
@@ -36,15 +28,7 @@
              hx-swap="outerHTML"
              class="block px-4 py-2 text-sm focus:outline-hidden {% if mode == view_mode %}bg-gray-100 text-gray-900 font-semibold{% else %}text-gray-700 hover:bg-gray-100 hover:text-gray-900 focus:bg-gray-100 focus:text-gray-900{% endif %}"
              {% if mode == view_mode %}aria-current="page"{% endif %}>
-            {% if mode == "daily" %}
-              {% trans "Day view" %}
-            {% elif mode == "weekly" %}
-              {% trans "Week view" %}
-            {% elif mode == "monthly" %}
-              {% trans "Month view" %}
-            {% elif mode == "yearly" %}
-              {% trans "Year view" %}
-            {% endif %}
+            {% include "htmx_calendar/components/view_label.html" %}
           </a>
         {% endwith %}
       {% endfor %}
