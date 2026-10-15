@@ -25,8 +25,8 @@ from tests.core.helpers import post_add_event
 
 FEBRUARY = 2
 WEEKS_IN_WINDOW = 3
-GRANT_ALL = "tests.core.permission_checks.grant_all"
-GRANT_ADD_ONLY = "tests.core.permission_checks.grant_add_only"
+GRANT_ALL = "tests.core.policies.GrantAllPolicy"
+GRANT_ADD_ONLY = "tests.core.policies.GrantAddOnlyPolicy"
 
 
 @pytest.mark.django_db
@@ -492,7 +492,7 @@ def test_add_event_view_publishes_when_user_may_publish(
 ):
     """Publishing follows the permission check, not the user's staff status."""
     settings.SITE_ID = calendar.site_id
-    settings.CALENDRIER_PERMISSION_CHECK = GRANT_ALL
+    settings.CALENDAR_POLICY = GRANT_ALL
     client.force_login(regular_user)
 
     resp = post_add_event(client, calendar, one_off_data("By an editor"))
@@ -510,7 +510,7 @@ def test_add_event_view_is_pending_when_user_may_not_publish(
     settings,
 ):
     settings.SITE_ID = calendar.site_id
-    settings.CALENDRIER_PERMISSION_CHECK = GRANT_ADD_ONLY
+    settings.CALENDAR_POLICY = GRANT_ADD_ONLY
     client.force_login(regular_user)
 
     resp = post_add_event(client, calendar, one_off_data("Needs review"))

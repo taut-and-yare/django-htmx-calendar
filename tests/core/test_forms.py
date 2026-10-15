@@ -196,3 +196,45 @@ def test_add_event_form_save_keeps_status_when_editing(django_site1):
 
     membership = EventInCalendar.objects.get(event=event, calendar=cal)
     assert membership.status == EventInCalendar.Status.PUBLISHED
+
+
+@pytest.mark.django_db
+def test_add_event_form_records_the_author_of_a_new_event(django_site1, staff_user):
+    cal = Calendar.objects.create(site=django_site1, name="Culture", slug="culture")
+    data = {
+        "event_type": EVENT_TYPE_ONE_OFF,
+        "title": "Authored",
+        "dtstart": "2026-02-10T10:00",
+        "duration": 60,
+    }
+    form = AddEventForm(data, calendar=cal)
+    assert form.is_valid(), form.errors
+
+    event = form.save(created_by=staff_user)
+
+    assert event.created_by == staff_user
+
+
+@pytest.mark.django_db
+def test_add_event_form_keeps_the_author_when_editing(
+    django_site1,
+    staff_user,
+    regular_user,
+):
+    cal = Calendar.objects.create(site=django_site1, name="Culture", slug="culture")
+    data = {
+        "event_type": EVENT_TYPE_ONE_OFF,
+        "title": "Authored",
+        "dtstart": "2026-02-10T10:00",
+        "duration": 60,
+    }
+    form = AddEventForm(data, calendar=cal)
+    assert form.is_valid(), form.errors
+    event = form.save(created_by=staff_user)
+
+    edit = AddEventForm({**data, "title": "Renamed"}, instance=event, calendar=cal)
+    assert edit.is_valid(), edit.errors
+    edit.save(created_by=regular_user)
+    event.refresh_from_db()
+
+    assert event.created_by == staff_user

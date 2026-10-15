@@ -11,6 +11,7 @@ Key concepts:
   Event's recurrence rules.
 """
 
+from django.conf import settings
 from django.contrib.sites.models import Site as DjangoSite
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -123,6 +124,17 @@ class Event(models.Model):
     location = models.CharField(max_length=255, verbose_name=_("Location"), blank=True)
     description = models.TextField(verbose_name=_("Description"), blank=True)
     photo = models.ImageField(upload_to="events/", blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name=_("created by"),
+    )
+
+    class Meta:
+        permissions = [("publish_event", _("Can publish events"))]
 
     def __str__(self):
         return self.title

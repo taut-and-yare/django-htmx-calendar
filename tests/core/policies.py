@@ -1,0 +1,43 @@
+"""Policies that tests select through CALENDAR_POLICY."""
+
+from htmx_calendar.permissions import ACTION_ADD_EVENT
+from htmx_calendar.permissions import ACTION_VIEW
+from htmx_calendar.policy import CalendarPolicy
+
+
+class GrantAllPolicy(CalendarPolicy):
+    """Allow every action, whatever the user's staff status."""
+
+    def can(self, user, action, calendar, event=None):
+        return True
+
+
+class GrantAddOnlyPolicy(CalendarPolicy):
+    """Allow viewing and adding events, but not publishing or editing them."""
+
+    def can(self, user, action, calendar, event=None):
+        return action in {ACTION_VIEW, ACTION_ADD_EVENT}
+
+
+class PrivatePolicy(CalendarPolicy):
+    """Only authenticated users may view; nobody may write."""
+
+    def can(self, user, action, calendar, event=None):
+        return action == ACTION_VIEW and user.is_authenticated
+
+
+class NobodyPolicy(CalendarPolicy):
+    """Refuse everything."""
+
+    def can(self, user, action, calendar, event=None):
+        return False
+
+
+class RecordingPolicy(CalendarPolicy):
+    """Allow everything and record each ``(action, event)`` asked about."""
+
+    calls = []
+
+    def can(self, user, action, calendar, event=None):
+        RecordingPolicy.calls.append((action, event))
+        return True

@@ -26,7 +26,7 @@ from .permissions import (
     ACTION_EDIT_EVENT,
     ACTION_PUBLISH_EVENT,
     calendar_permission_required,
-    check_permission,
+    can,
 )
 from .services import get_daily_context
 from .services import get_monthly_context
@@ -153,7 +153,7 @@ def add_event_view(
         if form.is_valid():
             status = (
                 EventInCalendar.Status.PUBLISHED
-                if check_permission(request.user, calendar, ACTION_PUBLISH_EVENT)
+                if can(request.user, ACTION_PUBLISH_EVENT, calendar)
                 else EventInCalendar.Status.PENDING
             )
             form.save(status=status)
@@ -193,7 +193,7 @@ def edit_event_view(
     get_object_or_404(EventInCalendar, event=event, calendar=calendar)
 
     if request.method == "POST":
-        if not check_permission(request.user, calendar, ACTION_EDIT_EVENT):
+        if not can(request.user, ACTION_EDIT_EVENT, calendar):
             return HttpResponse(status=403)
         form = AddEventForm(
             request.POST,
@@ -233,7 +233,7 @@ def edit_event_view(
             "modal_title": _("Edit event"),
             "initial_recurrent": "true" if initial_recurrent else "false",
             "initial_unavailability": "true" if initial_unavailability else "false",
-            "can_edit": check_permission(request.user, calendar, ACTION_EDIT_EVENT),
+            "can_edit": can(request.user, ACTION_EDIT_EVENT, calendar),
             "event_pk": event.pk,
         },
     )
@@ -267,7 +267,7 @@ def event_detail_view(
     calendar = get_object_or_404(Calendar, slug=calendar_slug, site=request.site)
     event = get_object_or_404(Event, pk=event_pk, site=request.site)
     membership = get_object_or_404(EventInCalendar, event=event, calendar=calendar)
-    can_edit = check_permission(request.user, calendar, ACTION_EDIT_EVENT)
+    can_edit = can(request.user, ACTION_EDIT_EVENT, calendar)
 
     if membership.status != EventInCalendar.Status.PUBLISHED and not can_edit:
         raise Http404

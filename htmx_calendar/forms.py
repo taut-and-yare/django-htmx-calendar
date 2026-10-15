@@ -77,13 +77,15 @@ class AddEventForm(forms.ModelForm):
             dt = timezone.make_aware(dt, timezone.get_current_timezone())
         return dt
 
-    def save(self, commit=True, status=None):  # noqa: FBT002
+    def save(self, commit=True, status=None, created_by=None):  # noqa: FBT002
         """Save the event and ensure its membership in the form's calendar.
 
-        ``status`` only applies when the membership is created; editing an
-        event keeps its existing status.
+        ``status`` only applies when the membership is created, and
+        ``created_by`` only when the event is; editing keeps both.
         """
         instance = super().save(commit=False)
+        if instance.pk is None and created_by is not None:
+            instance.created_by = created_by
 
         # Required tenant/site
         instance.site = self.calendar.site

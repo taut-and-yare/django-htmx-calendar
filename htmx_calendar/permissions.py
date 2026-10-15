@@ -1,81 +1,79 @@
-"""Pluggable permission system for calendrier.
+"""Permission checks used by the calendar's views and templates.
 
-Action constants define the operations that can be checked. The
-``default_permission_check`` function provides sensible defaults: view is
-public, all write actions require an active staff user.
-
-To override, set ``CALENDRIER_PERMISSION_CHECK`` in Django settings to a
-dotted path of a callable with signature ``(user, calendar, action) -> bool``.
-
-The ``calendar_permission_required`` decorator resolves a calendar by slug
-(scoped to ``request.site``), enforces authentication and permission, and
-injects the resolved ``Calendar`` instance as a ``calendar`` keyword argument
-into the wrapped view.
+The rules live in the policy named by ``CALENDAR_POLICY`` (see
+``htmx_calendar.policy``). This module is the entry point the package calls,
+and keeps the action constants importable from here.
 """
 
 from functools import wraps
-from importlib import import_module
 
-from django.conf import settings
-from django.contrib.auth import REDIRECT_FIELD_NAME
+from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
-from django.shortcuts import get_object_or_404, redirect
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
 
-ACTION_VIEW = "view"
-ACTION_ADD_EVENT = "add_event"
-ACTION_EDIT_EVENT = "edit_event"
-ACTION_DELETE_EVENT = "delete_event"
-ACTION_PUBLISH_EVENT = "publish_event"
-ACTION_APPROVE_EVENT = "approve_event"
+from .actions import ACTION_ADD_EVENT
+from .actions import ACTION_APPROVE_EVENT
+from .actions import ACTION_DELETE_EVENT
+from .actions import ACTION_EDIT_EVENT
+from .actions import ACTION_PUBLISH_EVENT
+from .actions import ACTION_VIEW
+from .actions import WRITE_ACTIONS
+from .models import Calendar
+from .policy import get_policy
 
-WRITE_ACTIONS = frozenset({
-    ACTION_ADD_EVENT,
-    ACTION_EDIT_EVENT,
-    ACTION_DELETE_EVENT,
-    ACTION_PUBLISH_EVENT,
-    ACTION_APPROVE_EVENT,
-})
-
-
-def default_permission_check(user, calendar, action):
-    """Default permission logic: view is public; write requires active staff."""
-    if action == ACTION_VIEW:
-        return True
-    return bool(getattr(user, "is_active", False) and getattr(user, "is_staff", False))
-
-
-def _get_permission_check():
-    """Return the configured permission callable, falling back to the default."""
-    setting = getattr(settings, "CALENDRIER_PERMISSION_CHECK", None)
-    if not setting:
-        return default_permission_check
-    module_path, attr = setting.rsplit(".", 1)
-    module = import_module(module_path)
-    return getattr(module, attr)
+__all__ = [
+    "ACTION_ADD_EVENT",
+    "ACTION_APPROVE_EVENT",
+    "ACTION_DELETE_EVENT",
+    "ACTION_EDIT_EVENT",
+    "ACTION_PUBLISH_EVENT",
+    "ACTION_VIEW",
+    "WRITE_ACTIONS",
+    "calendar_permission_required",
+    "can",
+    "refuse",
+    "visible_statuses",
+]
 
 
-def check_permission(user, calendar, action):
-    """Check whether ``user`` may perform ``action`` on ``calendar``."""
-    return _get_permission_check()(user, calendar, action)
+def can(user, action, calendar, event=None):
+    """Return whether ``user`` may perform ``action`` on ``calendar``."""
+    return get_policy().can(user, action, calendar, event)
+
+
+def visible_statuses(user, calendar):
+    """Return the membership statuses ``user`` may see on ``calendar``."""
+    return get_policy().visible_statuses(user, calendar)
+
+
+def refuse(request):
+    """Answer a refused request.
+
+    Authenticated users get 403. Anonymous users are sent to the login page;
+    for an HTMX request that is an ``HX-Redirect`` header, so the browser
+    leaves the page instead of swapping the login form into the grid.
+    """
+    if request.user.is_authenticated:
+        raise PermissionDenied
+    next_url = request.headers.get("HX-Current-URL") or request.get_full_path()
+    login = redirect_to_login(next_url)
+    if request.headers.get("HX-Request") == "true":
+        return HttpResponse(status=204, headers={"HX-Redirect": login["Location"]})
+    return login
 
 
 def calendar_permission_required(action):
-    """Decorator factory that enforces site-scoped calendar lookup and permission.
+    """Resolve the calendar by slug on ``request.site`` and check ``action``.
 
     Usage::
 
         @calendar_permission_required(ACTION_ADD_EVENT)
-        def my_view(request, calendar_slug, *, calendar, **kwargs):
-            ...
+        def my_view(request, calendar_slug, *, calendar, **kwargs): ...
 
-    Behaviour:
-    - Resolves ``Calendar`` by ``calendar_slug`` filtered to ``request.site``;
-      raises ``Http404`` if not found (covers wrong-site isolation).
-    - Redirects unauthenticated users to the login URL.
-    - Raises ``PermissionDenied`` if the authenticated user lacks permission.
-    - Injects the resolved calendar as a ``calendar`` keyword argument.
+    A calendar of another site answers 404. A refused request is answered by
+    ``refuse``. The calendar is passed to the view as ``calendar``.
     """
-    from .models import Calendar
 
     def decorator(view_func):
         @wraps(view_func)
@@ -85,16 +83,8 @@ def calendar_permission_required(action):
                 slug=calendar_slug,
                 site=request.site,
             )
-
-            if not request.user.is_authenticated:
-                login_url = getattr(settings, "LOGIN_URL", "/accounts/login/")
-                return redirect(
-                    f"{login_url}?{REDIRECT_FIELD_NAME}={request.path}"
-                )
-
-            if not check_permission(request.user, calendar, action):
-                raise PermissionDenied
-
+            if not can(request.user, action, calendar):
+                return refuse(request)
             return view_func(request, calendar_slug, *args, calendar=calendar, **kwargs)
 
         return _wrapped
