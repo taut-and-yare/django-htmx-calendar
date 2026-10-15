@@ -80,7 +80,7 @@ TEMPLATES = [{
         "context_processors": [
             ...
             "django.template.context_processors.request",
-            "htmx_calendar.context_processors.calendrier",
+            "htmx_calendar.context_processors.calendar",
         ],
     },
 }]
@@ -105,7 +105,7 @@ python manage.py migrate
 The app was renamed from `calendrier` to `htmx_calendar` in 0.2.0. Replace
 `calendrier` with `htmx_calendar` in `INSTALLED_APPS`, URL includes, imports
 and template paths, then run `migrate`: migration 0010 renames the database
-tables and content types. Setting names keep their `CALENDRIER_` prefix.
+tables and content types. Setting names have since moved to the `CALENDAR_` prefix; see the CHANGELOG.
 
 ## 4. Quick start
 
@@ -119,74 +119,63 @@ Calendar.objects.create(site=site, name="My Events")
 
 Visit `/cal/my-events/monthly/`.
 
-## 5. Permission configuration
+## 5. Permissions
 
-By default, views are publicly readable and any active `is_staff` user may add,
-edit, delete and publish events. Override this via:
+A policy decides who may view a calendar and who may add, edit, delete and
+publish its events. The default lets everyone view and active staff do
+everything else; staff also see unpublished events in the grids, marked.
 
-```python
-# settings.py
-CALENDRIER_PERMISSION_CHECK = "myapp.auth.my_calendar_check"
-```
-
-Signature:
+Choose another policy in settings:
 
 ```python
-def my_calendar_check(user, calendar, action) -> bool:
-    ...
+CALENDAR_POLICY = "htmx_calendar.policy.ModelPermissionsPolicy"
 ```
 
-Available actions (import from `htmx_calendar.permissions`):
-`ACTION_VIEW`, `ACTION_ADD_EVENT`, `ACTION_EDIT_EVENT`, `ACTION_DELETE_EVENT`,
+`ModelPermissionsPolicy` follows Django's permissions on events (add, change,
+delete, and "Can publish events"), which Wagtail's group permissions screen
+can grant.
+
+To write your own, subclass `CalendarPolicy`:
+
+```python
+from htmx_calendar.permissions import ACTION_EDIT_EVENT, ACTION_VIEW
+from htmx_calendar.policy import CalendarPolicy
+
+
+class AuthorsEditTheirOwn(CalendarPolicy):
+    def can(self, user, action, calendar, event=None):
+        if action == ACTION_VIEW:
+            return True
+        if action == ACTION_EDIT_EVENT and event is not None:
+            return user.is_authenticated and event.created_by_id == user.pk
+        return user.is_active and user.is_staff
+```
+
+`event` is passed for actions on an existing event. `visible_statuses(user,
+calendar)` decides which events a user sees: by default, users who may edit
+see every status and others see published events only.
+
+Actions (import from `htmx_calendar.permissions`): `ACTION_VIEW`,
+`ACTION_ADD_EVENT`, `ACTION_EDIT_EVENT`, `ACTION_DELETE_EVENT`,
 `ACTION_PUBLISH_EVENT`, `ACTION_APPROVE_EVENT`.
 
-The permission check decides:
-
-- who sees the "Add event" button and can open the add, edit and delete views;
-- whether a new event is published straight away (`ACTION_PUBLISH_EVENT`) or
-  left pending;
-- who sees unpublished events in the event summary, and its Edit button
-  (`ACTION_EDIT_EVENT`).
-
-**Multi-site example** (one editors group per site):
-
-```python
-EDITOR_GROUPS = {"example.com": "ExampleEditors", "other.org": "OtherEditors"}
-
-def my_calendar_check(user, calendar, action):
-    from htmx_calendar.permissions import ACTION_VIEW
-    if action == ACTION_VIEW:
-        return True
-    if not user.is_authenticated:
-        return False
-    group_name = EDITOR_GROUPS.get(calendar.site.domain)
-    return group_name is not None and user.groups.filter(name=group_name).exists()
-```
-
-**Single-site example:**
-
-```python
-def my_calendar_check(user, calendar, action):
-    from htmx_calendar.permissions import ACTION_VIEW
-    if action == ACTION_VIEW:
-        return True
-    return user.is_authenticated and user.is_active
-```
-
-In templates, check a permission with the `calendar_can` tag:
+In templates:
 
 ```django
 {% load cal_tags %}
 {% calendar_can calendar "add_event" as can_add %}
-{% if can_add %}…{% endif %}
+{% calendar_can calendar "edit_event" event=event as can_edit %}
 ```
+
+A visitor refused `view` is sent to the login page; a logged-in user gets
+403.
 
 ## 6. Template customisation
 
 Set your project's base template:
 
 ```python
-CALENDRIER_BASE_TEMPLATE = "myapp/base.html"
+CALENDAR_BASE_TEMPLATE = "myapp/base.html"
 ```
 
 `htmx_calendar/base.html` extends it and fills three blocks: `extra_head`
@@ -254,13 +243,51 @@ theme colour named `accent`. A host project needs:
 The event form is the exception: the package stylesheet styles it, and it
 needs no Tailwind.
 
-## 7. django CMS
+## 7. Options per calendar
+
+Each calendar has four options. Editors set them on the calendar in the
+Django admin or the Wagtail snippet; a project can set them in code. For each
+option the first value found wins:
+
+1. the embed (a template tag or block that renders the calendar),
+2. the calendar's own field, when not blank,
+3. `CALENDAR_RULES`, a function `(calendar) -> dict` in your code,
+4. `CALENDAR_DEFAULTS`, a dict in settings,
+5. the package default.
+
+| Option | Meaning | Package default |
+|---|---|---|
+| `views` | Views offered: `monthly`, `weekly`, `daily`, `yearly` | all four |
+| `default_view` | Where `/cal/<calendar slug>/` leads | `monthly` |
+| `template_set` | A registered template set (used from a later release) | none |
+| `label_providers` | Label sources (used from a later release) | `categories` |
+
+The view switcher lists only the offered views and disappears when there is
+one; other views answer 404.
+
+A project without editors can use code only:
+
+```python
+# settings.py
+CALENDAR_DEFAULTS = {"views": ["monthly", "daily"]}
+CALENDAR_RULES = "myproject.calendar.rules"
+```
+
+```python
+# myproject/calendar.py
+def rules(calendar):
+    if calendar.site.domain == "festival.example":
+        return {"default_view": "daily"}
+    return {}
+```
+
+## 8. django CMS
 
 The django CMS plugin is not maintained at present and is not tested. It was
 last tested with 0.3.1. The code is still in the package (`cms_plugins.py`,
 the `cms` extra).
 
-## 8. Wagtail integration
+## 9. Wagtail integration
 
 ```bash
 pip install "django-htmx-calendar[wagtail]"
@@ -292,7 +319,7 @@ class MyCalendarViewSet(CalendarSnippetViewSet):
 site. The render-time `calendar_permission_required` check is the final
 safety net for cross-site data.
 
-## 9. Development
+## 10. Development
 
 ```bash
 make dev            # first-time setup: create .venv (Python 3.12+), migrate and seed the sandboxes
@@ -304,9 +331,13 @@ make test-matrix    # every supported Python/Django/Wagtail combination, through
 
 Run `make help` for the full list of targets.
 
-## 10. Settings reference
+## 11. Settings reference
 
 | Setting | Type | Default | Description |
 |---|---|---|---|
-| `CALENDRIER_PERMISSION_CHECK` | `str` (dotted path) | `None` (uses default) | Dotted path to permission check callable `(user, calendar, action) -> bool` |
-| `CALENDRIER_BASE_TEMPLATE` | `str` | `"base.html"` | Template name that `htmx_calendar/base.html` extends |
+| `CALENDAR_BASE_TEMPLATE` | template name | `"base.html"` | Template that `htmx_calendar/base.html` extends |
+| `CALENDAR_POLICY` | dotted path | `htmx_calendar.policy.DefaultPolicy` | The permission policy class |
+| `CALENDAR_DEFAULTS` | dict | `{}` | Project defaults for the options of section 7 |
+| `CALENDAR_RULES` | dotted path | `None` | Function `(calendar) -> dict` of options |
+| `CALENDAR_TEMPLATE_SETS` | dict | `{}` | Registered template sets, name → label |
+| `CALENDAR_LABEL_PROVIDERS` | dict | `{}` | Registered label providers, name → class path |

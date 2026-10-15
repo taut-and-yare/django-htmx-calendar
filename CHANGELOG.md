@@ -2,6 +2,66 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+### Breaking
+
+- **Settings use the prefix `CALENDAR_`.** `CALENDRIER_BASE_TEMPLATE` is now
+  `CALENDAR_BASE_TEMPLATE`. A startup warning lists any `CALENDRIER_*`
+  setting still present.
+- **The context processor is `htmx_calendar.context_processors.calendar`**,
+  and its variable `calendar_base_template`.
+- **Template blocks** `calendrier_extra_head`, `calendrier_content` and
+  `calendrier_dialog_content` are now `calendar_extra_head`,
+  `calendar_content` and `calendar_dialog_content`.
+- **`CALENDRIER_PERMISSION_CHECK` is replaced by `CALENDAR_POLICY`**, a policy
+  class. `check_permission` and `default_permission_check` are gone; call
+  `htmx_calendar.permissions.can(user, action, calendar, event=None)`.
+- **Every view checks `view`.** With the default policy nothing changes for
+  visitors.
+- **Staff see unpublished events in the grids**, marked with
+  `data-cal-status`.
+- The unused `.calendrier-root` CSS variables are removed.
+- **The frozen django CMS plugin shows no view switcher**: it does not pass the calendar's options to the grid, so its embedded calendar offers no view switching and ignores the calendar's `views`.
+
+### Added
+
+- Per-calendar options (`views`, `default_view`, and `template_set` and
+  `label_providers` for later releases), resolved through the embed, the
+  calendar's field, `CALENDAR_RULES`, `CALENDAR_DEFAULTS` and the package
+  defaults. Editable in the Django admin and the Wagtail snippet.
+- A calendar can offer a subset of views; `<calendar slug>/` redirects to its
+  default view.
+- `DefaultPolicy` and `ModelPermissionsPolicy`, and a "Can publish events"
+  permission.
+- `Event.created_by`, recorded when an event is added through the form.
+- `{% calendar_can %}` takes an optional `event`.
+- System checks for the `CALENDAR_*` settings.
+
+### Upgrading (multi_site)
+
+1. Rename the settings, the context processor and the template blocks above.
+2. Turn `calendrier_permission_check` into a policy, and set
+   `CALENDAR_POLICY` to its path:
+
+   ```python
+   from htmx_calendar.permissions import ACTION_VIEW
+   from htmx_calendar.policy import CalendarPolicy
+
+
+   class SiteEditorsPolicy(CalendarPolicy):
+       def can(self, user, action, calendar, event=None):
+           if action == ACTION_VIEW:
+               return True
+           return user_can_edit_site(user, calendar.site)
+   ```
+
+3. To offer month and day only on renaud, set the calendar's views in the
+   Wagtail snippet, or return `{"views": ["monthly", "daily"]}` for renaud's
+   site from `CALENDAR_RULES`.
+4. Run `migrate`.
+
+
 ## [0.4.0] — unreleased
 
 ### Breaking
