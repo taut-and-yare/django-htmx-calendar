@@ -1,3 +1,4 @@
+import pytest
 from django.core import checks
 
 from htmx_calendar.checks import check_calendar_settings
@@ -71,6 +72,7 @@ def test_leftover_calendrier_setting_warns(settings):
     assert _ids(check_calendar_settings()) == ["htmx_calendar.W001"]
 
 
+@pytest.mark.django_db
 def test_checks_are_registered_with_django(settings):
     settings.CALENDAR_DEFAULTS = {"views": ["hourly"]}
 
