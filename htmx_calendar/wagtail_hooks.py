@@ -1,4 +1,4 @@
-"""Optional Wagtail integration for calendrier.
+"""Optional Wagtail integration for htmx_calendar.
 
 This module registers Calendar as a Wagtail snippet with a custom viewset
 that filters calendars by the current request site.

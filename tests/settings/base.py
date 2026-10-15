@@ -1,6 +1,6 @@
 from pathlib import Path
 
-SECRET_KEY = "django-insecure-test-secret-key-for-calendrier-tests"
+SECRET_KEY = "django-insecure-test-secret-key-for-htmx-calendar-tests"
 
 DATABASES = {
     "default": {
@@ -33,7 +33,7 @@ TEMPLATES = [
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
-                "htmx_calendar.context_processors.calendrier",
+                "htmx_calendar.context_processors.calendar",
             ],
         },
     }
@@ -49,4 +49,4 @@ USE_TZ = True
 TIME_ZONE = "UTC"
 LOGIN_URL = "/accounts/login/"
 STATIC_URL = "/static/"
-CALENDRIER_BASE_TEMPLATE = "tests/base.html"
+CALENDAR_BASE_TEMPLATE = "tests/base.html"

@@ -1,4 +1,4 @@
-"""Occurrence expansion and query helpers for the calendrier app.
+"""Occurrence expansion and query helpers for htmx_calendar.
 
 This module is intentionally framework-agnostic (pure Django + django-recurrence).
 

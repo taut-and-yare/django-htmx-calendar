@@ -49,7 +49,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "sekizai.context_processors.sekizai",
                 "cms.context_processors.cms_settings",
-                "htmx_calendar.context_processors.calendrier",
+                "htmx_calendar.context_processors.calendar",
             ],
         },
     }
@@ -77,4 +77,4 @@ CMS_LANGUAGES = {
 
 MEDIA_ROOT = BASE_DIR / "sandbox" / "djangocms" / "media"
 MEDIA_URL = "/media/"
-CALENDRIER_BASE_TEMPLATE = "base.html"
+CALENDAR_BASE_TEMPLATE = "base.html"

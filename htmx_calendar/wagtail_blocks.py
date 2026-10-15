@@ -1,4 +1,4 @@
-"""Optional Wagtail StreamField blocks for calendrier.
+"""Optional Wagtail StreamField blocks for htmx_calendar.
 
 Provides a CalendarChooserBlock for selecting calendars in Wagtail StreamField content.
 

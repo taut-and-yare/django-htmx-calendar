@@ -1,13 +1,13 @@
-{% extends calendrier_base_template %}
+{% extends calendar_base_template %}
 {% load cal_tags %}
 
 {% block extra_head %}
   {% htmx_calendar_assets %}
-  {% block calendrier_extra_head %}{% endblock %}
+  {% block calendar_extra_head %}{% endblock %}
 {% endblock %}
 {% block modal %}
   <dialog id="cal-dialog">
-    <div id="dialog">{% block calendrier_dialog_content %}{% endblock %}</div>
+    <div id="dialog">{% block calendar_dialog_content %}{% endblock %}</div>
   </dialog>
 {% endblock modal %}
-{% block content %}{% block calendrier_content %}{% endblock %}{% endblock %}
+{% block content %}{% block calendar_content %}{% endblock %}{% endblock %}

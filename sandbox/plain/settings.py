@@ -41,7 +41,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
-                "htmx_calendar.context_processors.calendrier",
+                "htmx_calendar.context_processors.calendar",
             ],
         },
     }
@@ -49,4 +49,4 @@ TEMPLATES = [
 
 MEDIA_ROOT = BASE_DIR / "sandbox" / "plain" / "media"
 MEDIA_URL = "/media/"
-CALENDRIER_BASE_TEMPLATE = "base.html"
+CALENDAR_BASE_TEMPLATE = "base.html"

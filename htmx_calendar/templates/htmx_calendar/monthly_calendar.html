@@ -1,8 +1,8 @@
 {% extends "htmx_calendar/base.html" %}
 
-{% block calendrier_extra_head %}
+{% block calendar_extra_head %}
   {{ add_event_form.media }}
-{% endblock calendrier_extra_head %}
-{% block calendrier_content %}
+{% endblock calendar_extra_head %}
+{% block calendar_content %}
   {% include "htmx_calendar/components/monthly_grid.html" %}
-{% endblock calendrier_content %}
+{% endblock calendar_content %}

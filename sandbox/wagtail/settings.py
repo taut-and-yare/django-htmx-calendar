@@ -44,7 +44,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
-                "htmx_calendar.context_processors.calendrier",
+                "htmx_calendar.context_processors.calendar",
             ],
         },
     }
@@ -54,4 +54,4 @@ MEDIA_ROOT = BASE_DIR / "sandbox" / "wagtail" / "media"
 MEDIA_URL = "/media/"
 WAGTAIL_SITE_NAME = "django-htmx-calendar Wagtail Sandbox"
 WAGTAILADMIN_BASE_URL = "http://localhost:8000"
-CALENDRIER_BASE_TEMPLATE = "base.html"
+CALENDAR_BASE_TEMPLATE = "base.html"
