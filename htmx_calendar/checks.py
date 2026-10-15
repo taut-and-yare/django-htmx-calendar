@@ -10,7 +10,9 @@ from .options import import_from_setting
 from .options import is_valid_option
 from .policy import CalendarPolicy
 
+
 IMPORT_ERRORS = (ImportError, AttributeError, ValueError)
+
 
 def _check_policy():
     path = getattr(settings, "CALENDAR_POLICY", None)
@@ -34,6 +36,7 @@ def _check_policy():
         ]
     return []
 
+
 def _check_rules():
     path = getattr(settings, "CALENDAR_RULES", None)
     if not path:
@@ -56,6 +59,7 @@ def _check_rules():
         ]
     return []
 
+
 def _check_defaults():
     errors = []
     for name, value in getattr(settings, "CALENDAR_DEFAULTS", {}).items():
@@ -75,6 +79,7 @@ def _check_defaults():
             )
     return errors
 
+
 def _check_leftovers():
     leftovers = sorted(name for name in dir(settings) if name.startswith("CALENDRIER_"))
     if not leftovers:
@@ -87,6 +92,7 @@ def _check_leftovers():
             id="htmx_calendar.W001",
         ),
     ]
+
 
 @register()
 def check_calendar_settings(app_configs=None, **kwargs):  # noqa: ARG001

@@ -2,61 +2,74 @@ from django.core import checks
 
 from htmx_calendar.checks import check_calendar_settings
 
+
 def _ids(messages):
     return [message.id for message in messages]
 
+
 def test_no_calendar_settings_give_no_messages():
     assert check_calendar_settings() == []
+
 
 def test_policy_that_cannot_be_imported(settings):
     settings.CALENDAR_POLICY = "htmx_calendar.nowhere.Policy"
 
     assert _ids(check_calendar_settings()) == ["htmx_calendar.E001"]
 
+
 def test_policy_that_is_not_a_policy(settings):
     settings.CALENDAR_POLICY = "htmx_calendar.options.CalendarOptions"
 
     assert _ids(check_calendar_settings()) == ["htmx_calendar.E001"]
+
 
 def test_valid_policy(settings):
     settings.CALENDAR_POLICY = "tests.core.policies.GrantAllPolicy"
 
     assert check_calendar_settings() == []
 
+
 def test_rules_that_cannot_be_imported(settings):
     settings.CALENDAR_RULES = "htmx_calendar.nowhere.rules"
 
     assert _ids(check_calendar_settings()) == ["htmx_calendar.E002"]
+
 
 def test_rules_that_are_not_callable(settings):
     settings.CALENDAR_RULES = "htmx_calendar.options.VIEW_NAMES"
 
     assert _ids(check_calendar_settings()) == ["htmx_calendar.E002"]
 
+
 def test_valid_rules(settings):
     settings.CALENDAR_RULES = "tests.core.test_options.month_and_day_rule"
 
     assert check_calendar_settings() == []
+
 
 def test_unknown_default_option(settings):
     settings.CALENDAR_DEFAULTS = {"colour": "red"}
 
     assert _ids(check_calendar_settings()) == ["htmx_calendar.E003"]
 
+
 def test_invalid_default_value(settings):
     settings.CALENDAR_DEFAULTS = {"views": ["hourly"]}
 
     assert _ids(check_calendar_settings()) == ["htmx_calendar.E003"]
+
 
 def test_valid_defaults(settings):
     settings.CALENDAR_DEFAULTS = {"views": ["monthly"], "default_view": "monthly"}
 
     assert check_calendar_settings() == []
 
+
 def test_leftover_calendrier_setting_warns(settings):
     settings.CALENDRIER_BASE_TEMPLATE = "base.html"
 
     assert _ids(check_calendar_settings()) == ["htmx_calendar.W001"]
+
 
 def test_checks_are_registered_with_django(settings):
     settings.CALENDAR_DEFAULTS = {"views": ["hourly"]}
