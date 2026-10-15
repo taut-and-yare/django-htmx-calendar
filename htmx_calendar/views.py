@@ -215,7 +215,9 @@ def edit_event_view(
     """Edit an existing event linked to a calendar."""
     event = get_object_or_404(Event, pk=event_pk, site=request.site)
     # Verify the event belongs to this calendar.
-    get_object_or_404(EventInCalendar, event=event, calendar=calendar)
+    membership = get_object_or_404(EventInCalendar, event=event, calendar=calendar)
+    if membership.status not in visible_statuses(request.user, calendar):
+        raise Http404
     can_edit = can(request.user, ACTION_EDIT_EVENT, calendar, event)
 
     if request.method == "POST":

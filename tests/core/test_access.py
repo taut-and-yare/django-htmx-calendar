@@ -198,3 +198,38 @@ def test_delete_passes_the_event_to_the_policy(
     client.post(event_url("delete_event", calendar, event))
 
     assert (ACTION_DELETE_EVENT, event) in RecordingPolicy.calls
+
+
+@pytest.mark.django_db
+def test_edit_form_hides_events_the_user_may_not_see(client, calendar, event_factory):
+    event = linked_event(
+        event_factory,
+        calendar,
+        title="Secret draft",
+        status=EventInCalendar.Status.PENDING,
+    )
+
+    resp = client.get(event_url("edit_event", calendar, event))
+
+    assert resp.status_code == HTTPStatus.NOT_FOUND
+
+
+@pytest.mark.django_db
+def test_edit_form_shows_unpublished_events_to_editors(
+    client,
+    calendar,
+    staff_user,
+    event_factory,
+):
+    event = linked_event(
+        event_factory,
+        calendar,
+        title="Secret draft",
+        status=EventInCalendar.Status.PENDING,
+    )
+    client.force_login(staff_user)
+
+    resp = client.get(event_url("edit_event", calendar, event))
+
+    assert resp.status_code == HTTPStatus.OK
+    assert "Secret draft" in resp.content.decode()
