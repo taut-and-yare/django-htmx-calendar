@@ -322,6 +322,7 @@ def get_monthly_context(
     calendar: Calendar,
     year: int | None = None,
     month: int | None = None,
+    statuses: set[str] | None = None,
 ) -> dict:
     """Build the full render context for a monthly calendar display.
 
@@ -339,7 +340,11 @@ def get_monthly_context(
         calendar,
         start,
         end,
-        include_statuses={EventInCalendar.Status.PUBLISHED},
+        include_statuses=(
+            set(statuses)
+            if statuses is not None
+            else {EventInCalendar.Status.PUBLISHED}
+        ),
     )
     enrich_context_with_events(ctx, occurrences, mode="monthly")
 
@@ -365,6 +370,7 @@ def get_monthly_context(
 def get_yearly_context(
     calendar: Calendar,
     year: int | None = None,
+    statuses: set[str] | None = None,
 ) -> dict:
     """Build the full render context for a yearly calendar display.
 
@@ -381,7 +387,11 @@ def get_yearly_context(
         calendar,
         start,
         end,
-        include_statuses={EventInCalendar.Status.PUBLISHED},
+        include_statuses=(
+            set(statuses)
+            if statuses is not None
+            else {EventInCalendar.Status.PUBLISHED}
+        ),
     )
     enrich_context_with_events(ctx, occurrences, mode="yearly")
 
@@ -404,6 +414,7 @@ def get_daily_context(
     year: int | None = None,
     month: int | None = None,
     day: int | None = None,
+    statuses: set[str] | None = None,
 ) -> dict:
     """Build the full render context for a daily calendar display.
 
@@ -421,7 +432,11 @@ def get_daily_context(
         calendar,
         start,
         end,
-        include_statuses={EventInCalendar.Status.PUBLISHED},
+        include_statuses=(
+            set(statuses)
+            if statuses is not None
+            else {EventInCalendar.Status.PUBLISHED}
+        ),
     )
     enrich_context_with_events(ctx, occurrences, mode="daily")
 
@@ -451,6 +466,7 @@ def get_weekly_context(
     calendar: Calendar,
     year: int | None = None,
     week: int | None = None,
+    statuses: set[str] | None = None,
 ) -> dict:
     """Build the full render context for a weekly calendar display.
 
@@ -468,7 +484,11 @@ def get_weekly_context(
         calendar,
         start,
         end,
-        include_statuses={EventInCalendar.Status.PUBLISHED},
+        include_statuses=(
+            set(statuses)
+            if statuses is not None
+            else {EventInCalendar.Status.PUBLISHED}
+        ),
     )
     enrich_context_with_events(ctx, occurrences, mode="weekly")
 

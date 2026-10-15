@@ -128,3 +128,9 @@
   color: var(--cal-form-error);
   font-size: 0.75rem;
 }
+
+/* Events that editors see before they are published. */
+[data-cal-status] {
+  opacity: 0.6;
+  font-style: italic;
+}

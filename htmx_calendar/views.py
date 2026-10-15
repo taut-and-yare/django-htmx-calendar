@@ -20,14 +20,15 @@ from .forms import AddEventForm
 from .models import Calendar
 from .models import Event
 from .models import EventInCalendar
-from .permissions import (
-    ACTION_ADD_EVENT,
-    ACTION_DELETE_EVENT,
-    ACTION_EDIT_EVENT,
-    ACTION_PUBLISH_EVENT,
-    calendar_permission_required,
-    can,
-)
+from .permissions import ACTION_ADD_EVENT
+from .permissions import ACTION_DELETE_EVENT
+from .permissions import ACTION_EDIT_EVENT
+from .permissions import ACTION_PUBLISH_EVENT
+from .permissions import ACTION_VIEW
+from .permissions import calendar_permission_required
+from .permissions import can
+from .permissions import refuse
+from .permissions import visible_statuses
 from .services import get_daily_context
 from .services import get_monthly_context
 from .services import get_weekly_context
@@ -42,84 +43,105 @@ def get_template_for_mode(mode: str, request: HttpRequest) -> str:
     return f"htmx_calendar/{mode}_calendar.html"
 
 
+def _render_grid(request, calendar, mode, build_context, **date_kwargs):
+    """Render one of the four grids with the statuses the user may see."""
+    ctx = build_context(
+        calendar,
+        statuses=visible_statuses(request.user, calendar),
+        **date_kwargs,
+    )
+    return render(request, get_template_for_mode(mode, request), ctx)
+
+
+@calendar_permission_required(ACTION_VIEW)
 @require_GET
 def daily_view(
     request: HttpRequest,
-    calendar_slug: str,
+    calendar_slug: str,  # noqa: ARG001
     year: int | None = None,
     month: int | None = None,
     day: int | None = None,
+    *,
+    calendar: Calendar,
 ) -> HttpResponse:
-    """Return the full daily page view (grid) for the given date and calendar."""
+    """Return the daily page view (grid) for the given date and calendar."""
     if year is None and month is None and day is None:
         target = timezone.localdate()
         year, month, day = target.year, target.month, target.day
     elif None in (year, month, day):
         msg = "Either year, month and day must all be provided, or none."
         raise Http404(msg)
+    return _render_grid(
+        request,
+        calendar,
+        "daily",
+        get_daily_context,
+        year=year,
+        month=month,
+        day=day,
+    )
 
-    calendar = get_object_or_404(Calendar, slug=calendar_slug, site=request.site)
-    ctx = get_daily_context(calendar, year=year, month=month, day=day)
-    template = get_template_for_mode("daily", request)
-    return render(request, template, ctx)
 
-
+@calendar_permission_required(ACTION_VIEW)
 @require_GET
 def weekly_view(
     request: HttpRequest,
-    calendar_slug: str,
+    calendar_slug: str,  # noqa: ARG001
     year: int | None = None,
     week: int | None = None,
+    *,
+    calendar: Calendar,
 ) -> HttpResponse:
-    """Return the full weekly page view (grid) for the given week and calendar."""
+    """Return the weekly page view (grid) for the given week and calendar."""
     if year is None and week is None:
         iso = timezone.localdate().isocalendar()
         year, week = iso.year, iso.week
     elif None in (year, week):
         msg = "Either both year and week must be provided, or neither."
         raise Http404(msg)
-
-    calendar = get_object_or_404(Calendar, slug=calendar_slug, site=request.site)
-    ctx = get_weekly_context(calendar, year=year, week=week)
-    template = get_template_for_mode("weekly", request)
-    return render(request, template, ctx)
+    return _render_grid(request, calendar, "weekly", get_weekly_context, year=year, week=week)
 
 
+@calendar_permission_required(ACTION_VIEW)
 @require_GET
 def monthly_view(
     request: HttpRequest,
-    calendar_slug: str,
+    calendar_slug: str,  # noqa: ARG001
     year: int | None = None,
     month: int | None = None,
+    *,
+    calendar: Calendar,
 ) -> HttpResponse:
-    """Return the full monthly page view (grid) for the given month and calendar."""
+    """Return the monthly page view (grid) for the given month and calendar."""
     if year is None and month is None:
         now = timezone.now()
         year, month = now.year, now.month
     elif None in (year, month):
         msg = "Either both year and month must be provided, or neither."
         raise Http404(msg)
+    return _render_grid(
+        request,
+        calendar,
+        "monthly",
+        get_monthly_context,
+        year=year,
+        month=month,
+    )
 
-    calendar = get_object_or_404(Calendar, slug=calendar_slug, site=request.site)
-    ctx = get_monthly_context(calendar, year=year, month=month)
-    template = get_template_for_mode("monthly", request)
-    return render(request, template, ctx)
 
-
+@calendar_permission_required(ACTION_VIEW)
 @require_GET
 def yearly_view(
     request: HttpRequest,
-    calendar_slug: str,
+    calendar_slug: str,  # noqa: ARG001
     year: int | None = None,
+    *,
+    calendar: Calendar,
 ) -> HttpResponse:
-    """Return the full yearly page view (grid) for the given year and calendar."""
+    """Return the yearly page view (grid) for the given year and calendar."""
     if year is None:
         year = timezone.localdate().year
-
-    calendar = get_object_or_404(Calendar, slug=calendar_slug, site=request.site)
-    ctx = get_yearly_context(calendar, year=year)
-    template = get_template_for_mode("yearly", request)
-    return render(request, template, ctx)
+    return _render_grid(request, calendar, "yearly", get_yearly_context, year=year)
 
 
 @calendar_permission_required(ACTION_ADD_EVENT)
@@ -156,7 +178,8 @@ def add_event_view(
                 if can(request.user, ACTION_PUBLISH_EVENT, calendar)
                 else EventInCalendar.Status.PENDING
             )
-            form.save(status=status)
+            author = request.user if request.user.is_authenticated else None
+            form.save(status=status, created_by=author)
 
             return HttpResponse(
                 status=204,
@@ -180,20 +203,23 @@ def add_event_view(
     )
 
 
+@calendar_permission_required(ACTION_VIEW)
 @require_http_methods(["GET", "POST"])
 def edit_event_view(
     request: HttpRequest,
     calendar_slug: str,
     event_pk: int,
+    *,
+    calendar: Calendar,
 ) -> HttpResponse:
     """Edit an existing event linked to a calendar."""
-    calendar = get_object_or_404(Calendar, slug=calendar_slug, site=request.site)
     event = get_object_or_404(Event, pk=event_pk, site=request.site)
     # Verify the event belongs to this calendar.
     get_object_or_404(EventInCalendar, event=event, calendar=calendar)
+    can_edit = can(request.user, ACTION_EDIT_EVENT, calendar, event)
 
     if request.method == "POST":
-        if not can(request.user, ACTION_EDIT_EVENT, calendar):
+        if not can_edit:
             return HttpResponse(status=403)
         form = AddEventForm(
             request.POST,
@@ -220,8 +246,6 @@ def edit_event_view(
     initial_recurrent = bool(
         event.recurrences and getattr(event.recurrences, "rrules", None),
     )
-    initial_unavailability = event.unavailability
-    form_action_url = request.path
 
     return render(
         request,
@@ -229,11 +253,11 @@ def edit_event_view(
         {
             "form": form,
             "calendar": calendar,
-            "form_action_url": form_action_url,
+            "form_action_url": request.path,
             "modal_title": _("Edit event"),
             "initial_recurrent": "true" if initial_recurrent else "false",
-            "initial_unavailability": "true" if initial_unavailability else "false",
-            "can_edit": can(request.user, ACTION_EDIT_EVENT, calendar),
+            "initial_unavailability": "true" if event.unavailability else "false",
+            "can_edit": can_edit,
             "event_pk": event.pk,
         },
     )
@@ -252,24 +276,24 @@ def _parse_occurrence_start(value: str | None) -> datetime | None:
     return parsed
 
 
+@calendar_permission_required(ACTION_VIEW)
 @require_GET
 def event_detail_view(
     request: HttpRequest,
-    calendar_slug: str,
+    calendar_slug: str,  # noqa: ARG001
     event_pk: int,
+    *,
+    calendar: Calendar,
 ) -> HttpResponse:
     """Show a read-only summary of an event, for the modal.
 
     ``?start=<iso datetime>`` names the occurrence that was clicked, so a
     recurring event shows that occurrence's date rather than its first one.
-    Events that are not published are only shown to users who may edit them.
+    Events whose status the user may not see answer 404.
     """
-    calendar = get_object_or_404(Calendar, slug=calendar_slug, site=request.site)
     event = get_object_or_404(Event, pk=event_pk, site=request.site)
     membership = get_object_or_404(EventInCalendar, event=event, calendar=calendar)
-    can_edit = can(request.user, ACTION_EDIT_EVENT, calendar)
-
-    if membership.status != EventInCalendar.Status.PUBLISHED and not can_edit:
+    if membership.status not in visible_statuses(request.user, calendar):
         raise Http404
 
     start = _parse_occurrence_start(request.GET.get("start")) or event.dtstart
@@ -283,24 +307,25 @@ def event_detail_view(
             "event": event,
             "start": start,
             "end": end,
-            "can_edit": can_edit,
+            "can_edit": can(request.user, ACTION_EDIT_EVENT, calendar, event),
         },
     )
 
 
-@calendar_permission_required(ACTION_DELETE_EVENT)
+@calendar_permission_required(ACTION_VIEW)
 @require_POST
 def delete_event_view(
     request: HttpRequest,
     calendar_slug: str,
     event_pk: int,
     *,
-    calendar: "Calendar",
-    **kwargs,
+    calendar: Calendar,
 ) -> HttpResponse:
-    """Delete an event from a calendar. Only the event owner or staff may delete."""
+    """Delete an event from a calendar, if the policy allows it for this event."""
     event = get_object_or_404(Event, pk=event_pk, site=request.site)
     get_object_or_404(EventInCalendar, event=event, calendar=calendar)
+    if not can(request.user, ACTION_DELETE_EVENT, calendar, event):
+        return refuse(request)
     event.delete()
     return HttpResponse(
         status=204,

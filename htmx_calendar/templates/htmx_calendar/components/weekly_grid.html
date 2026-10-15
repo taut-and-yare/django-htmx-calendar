@@ -44,6 +44,7 @@
                       <div class="absolute inset-0">
                         {% for ev in cluster.events %}
                           <a href="#"
+                             {% if ev.occ.status != "published" %}data-cal-status="{{ ev.occ.status }}"{% endif %}
                              hx-get="{% url 'htmx_calendar:event_detail' calendar_slug=calendar.slug event_pk=ev.occ.event.pk %}?start={{ ev.occ.start|date:'c'|urlencode }}"
                              hx-target="#dialog"
                              hx-swap="innerHTML"
@@ -73,6 +74,7 @@
                                left: calc({{ seg.lane }} * (100% / {{ seg.lane_count }}));
                                width: calc(100% / {{ seg.lane_count }})">
                       <a href="#"
+                         {% if seg.occ.status != "published" %}data-cal-status="{{ seg.occ.status }}"{% endif %}
                          hx-get="{% url 'htmx_calendar:event_detail' calendar_slug=calendar.slug event_pk=seg.occ.event.pk %}?start={{ seg.occ.start|date:'c'|urlencode }}"
                          hx-target="#dialog"
                          hx-swap="innerHTML"

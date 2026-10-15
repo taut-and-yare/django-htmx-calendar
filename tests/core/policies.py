@@ -1,5 +1,7 @@
 """Policies that tests select through CALENDAR_POLICY."""
 
+from copy import copy
+
 from htmx_calendar.permissions import ACTION_ADD_EVENT
 from htmx_calendar.permissions import ACTION_VIEW
 from htmx_calendar.policy import CalendarPolicy
@@ -39,5 +41,6 @@ class RecordingPolicy(CalendarPolicy):
     calls = []
 
     def can(self, user, action, calendar, event=None):
-        RecordingPolicy.calls.append((action, event))
+        # Copy: deleting the event clears its pk, which would break equality.
+        RecordingPolicy.calls.append((action, copy(event)))
         return True
