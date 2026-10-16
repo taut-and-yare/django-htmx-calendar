@@ -122,3 +122,21 @@ def test_day_cell_is_looked_up_once_per_render(client, calendar):
         if call.args[0][-1] == "htmx_calendar/components/monthly_day.html"
     ]
     assert len(day_lookups) == 1
+
+
+@pytest.mark.django_db
+def test_set_can_replace_one_block_of_a_package_template(
+    client,
+    populated_calendar,
+    settings,
+):
+    settings.CALENDAR_TEMPLATE_SETS = {"blockset": "Block set"}
+    populated_calendar.template_set = "blockset"
+    populated_calendar.save()
+
+    response = client.get(_monthly(populated_calendar, year=2026, month=3), **FRAGMENT)
+
+    body = response.content.decode()
+    assert "<span data-test-event-line>Alpha</span>" in body
+    assert "<span data-test-event-line>Weekly</span>" in body
+    assert "data-is-in-current-month" in body

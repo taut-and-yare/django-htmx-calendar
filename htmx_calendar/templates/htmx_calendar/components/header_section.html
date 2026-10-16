@@ -2,7 +2,10 @@
 
 {% calendar_can calendar "add_event" as can_add %}
 <header class="flex flex-none items-center justify-between border-b border-gray-200 px-6 py-4">
+  {% block header_left %}
   {% cal_include "calendar_label" mode=view_mode %}
+  {% endblock header_left %}
+  {% block header_right %}
   <div class="flex items-center">
     <div class="relative flex items-center rounded-md bg-white shadow-xs outline -outline-offset-1 outline-gray-300 md:items-stretch">
       {% cal_include "prev" mode=view_mode %}
@@ -76,4 +79,5 @@
       </div>
     {% endif %}
   </div>
+  {% endblock header_right %}
 </header>

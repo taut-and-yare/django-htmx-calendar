@@ -41,6 +41,7 @@
       </fieldset>
     {% endif %}
   </div>
+  {% block form_footer %}
   {% if can_edit %}
     <div class="flex items-center justify-between border-t border-gray-200 px-6 py-4">
       <div>
@@ -64,4 +65,5 @@
       </div>
     </div>
   {% endif %}
+  {% endblock form_footer %}
 </form>

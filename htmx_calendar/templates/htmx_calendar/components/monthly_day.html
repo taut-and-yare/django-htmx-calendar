@@ -18,5 +18,5 @@
         class="relative group-not-data-is-in-current-month:opacity-75 in-data-is-today:flex in-data-is-today:size-6 in-data-is-today:items-center in-data-is-today:justify-center in-data-is-today:rounded-full in-data-is-today:bg-accent in-data-is-today:font-semibold in-data-is-today:text-white">
     {{ d.date|date:'j' }}
   </time>
-  {% cal_include "monthly_day_events" %}
+  {% block cell_body %}{% cal_include "monthly_day_events" %}{% endblock cell_body %}
 </div>
