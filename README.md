@@ -211,8 +211,8 @@ Or render it inline, without a lazy load (steps 1 and 2 still apply):
 ```
 
 `view` and `set` are optional. The tag needs `request` in the context and
-renders nothing when the visitor may not view the calendar. Navigation
-inside the grid keeps the set.
+renders nothing when the visitor may not view the calendar or when the view
+is not offered. Navigation inside the grid keeps the set.
 
 ### Template sets
 
@@ -236,11 +236,26 @@ extending it:
 ```django
 {# htmx_calendar/sets/renaud/monthly_day_events.html #}
 {% extends "htmx_calendar/components/monthly_day_events.html" %}
-{% block event_line %}<span class="dot"></span>{{ e.title }}{% endblock event_line %}
+{% block event_line %}<span class="dot"></span>{{ block.super }}{% endblock event_line %}
 ```
 
 Blocks available: `event_line` and `cell_body` (month cells),
 `header_left` and `header_right` (grid header), `form_footer` (event form).
+
+A set file that replaces one of `monthly_grid`, `weekly_grid`, `daily_grid`,
+`yearly_grid` (on the outer `<div>`), `event_detail` (on the `<article>`) or
+`modal_form` (on the `<form>`) whole must keep this attribute on the same
+element:
+
+```django
+{% if cal_embed_vals %}hx-vals="{{ cal_embed_vals }}"{% endif %}
+```
+
+It is what makes every HTMX request sent from inside an embedded calendar
+repeat the embed's set. Extending the package template and replacing a block
+keeps it automatically. It relies on htmx attribute inheritance, htmx's
+default; a host that sets `htmx.config.disableInheritance` must add
+`hx-inherit="hx-vals"` on those elements.
 
 Inside package templates, components are pulled in with
 `{% cal_include "<name>" %}`, which follows the calendar's set; use it in

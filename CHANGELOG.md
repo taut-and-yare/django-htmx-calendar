@@ -23,6 +23,7 @@ All notable changes to this project are documented here.
   with `data-cal-status`.
 - The unused `.calendrier-root` CSS variables are removed.
 - **The frozen django CMS plugin shows no view switcher**: it does not pass the calendar's options to the grid, so its embedded calendar offers no view switching and ignores the calendar's `views`. It also skips the `view` check, so a private calendar embedded through it is visible to everyone.
+- **`htmx_calendar.views.get_template_for_mode` is removed.** Templates are chosen with `htmx_calendar.templating.template_names(name, template_set)`.
 - **The grid context no longer contains `all_modes`.** Template overrides that loop over it should loop over `cal_options.views` (the offered views).
 
 ### Added
@@ -81,7 +82,12 @@ All notable changes to this project are documented here.
    `templates/htmx_calendar/sets/renaud/<name>.html`, add
    `CALENDAR_TEMPLATE_SETS = {"renaud": "Renaud"}`, and choose that set for
    renaud's calendar in the Wagtail snippet (or return
-   `{"template_set": "renaud"}` for renaud's site from `CALENDAR_RULES`).
+   `{"template_set": "renaud"}` for renaud's site from `CALENDAR_RULES`). In the moved files, replace each
+   `{% include "htmx_calendar/components/<name>.html" with a=b %}` by
+   `{% cal_include "<name>" a=b %}` (keyword arguments directly, no `with`)
+   and add `{% load cal_tags %}`, so they pick up the set's other files.
+   Without this, an include by path resolves to the package's file and
+   renaud silently loses its own header.
 6. To offer month and day only on renaud, set the calendar's views in the
    Wagtail snippet, or return `{"views": ["monthly", "daily"]}` for renaud's
    site from `CALENDAR_RULES`.
