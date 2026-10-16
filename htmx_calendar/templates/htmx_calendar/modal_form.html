@@ -1,3 +1,4 @@
+{% load cal_tags %}
 {% load i18n %}
 
 <form hx-post="{% if form_action_url %}{{ form_action_url }}{% else %}{% url 'htmx_calendar:add_event' calendar_slug=calendar.slug %}{% endif %}"
@@ -5,6 +6,7 @@
       hx-swap="innerHTML"
       hx-encoding="multipart/form-data"
       data-cal-event-form
+      {% if cal_embed_vals %}hx-vals="{{ cal_embed_vals }}"{% endif %}
       data-cal-unavailable-title="{% trans "Not available" %}">
   {% csrf_token %}
   <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
@@ -32,10 +34,10 @@
   </div>
   <div class="px-6 py-4">
     {% if can_edit %}
-      {% include "htmx_calendar/components/event_form_fields.html" %}
+      {% cal_include "event_form_fields" %}
     {% else %}
       <fieldset disabled>
-        {% include "htmx_calendar/components/event_form_fields.html" %}
+        {% cal_include "event_form_fields" %}
       </fieldset>
     {% endif %}
   </div>

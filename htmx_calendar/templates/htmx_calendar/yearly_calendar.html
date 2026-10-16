@@ -1,8 +1,9 @@
-{% extends "htmx_calendar/base.html" %}
+{% extends cal_base|default:"htmx_calendar/base.html" %}
+{% load cal_tags %}
 
 {% block calendar_extra_head %}
   {{ add_event_form.media }}
 {% endblock calendar_extra_head %}
 {% block calendar_content %}
-  {% include "htmx_calendar/components/yearly_grid.html" %}
+  {% cal_include "yearly_grid" %}
 {% endblock calendar_content %}

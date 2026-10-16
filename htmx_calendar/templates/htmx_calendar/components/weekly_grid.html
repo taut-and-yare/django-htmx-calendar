@@ -3,13 +3,14 @@
 <div id="{{ calendar.slug }}-weekly-grid"
      hx-get="{% url 'htmx_calendar:weekly' calendar_slug=calendar.slug year=year week=week %}"
      hx-trigger="calendar:{{ calendar.slug }}:changed from:body"
+     {% if cal_embed_vals %}hx-vals="{{ cal_embed_vals }}"{% endif %}
      hx-swap="outerHTML"
      class="flex h-full flex-col">
-  {% include "htmx_calendar/components/header_section.html" with mode=view_mode %}
+  {% cal_include "header_section" mode=view_mode %}
   <div class="isolate flex flex-auto flex-col overflow-auto bg-white">
     <div style="width: 165%"
          class="flex max-w-full flex-none flex-col sm:max-w-none md:max-w-full">
-      {% include "htmx_calendar/components/weekly_table_header.html" %}
+      {% cal_include "weekly_table_header" %}
       <div class="flex flex-auto">
         <div class="hidden sm:block sticky left-0 z-10 w-14 flex-none bg-white ring-1 ring-gray-100"></div>
         <div class="grid flex-auto grid-cols-1 grid-rows-1">

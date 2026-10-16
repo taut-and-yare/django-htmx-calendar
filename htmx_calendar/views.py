@@ -10,6 +10,7 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.shortcuts import redirect
 from django.shortcuts import render
+from django.template.loader import select_template
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext_lazy as _
@@ -31,32 +32,26 @@ from .permissions import calendar_permission_required
 from .permissions import can
 from .permissions import refuse
 from .permissions import visible_statuses
-from .services import get_daily_context
-from .services import get_monthly_context
-from .services import get_weekly_context
-from .services import get_yearly_context
+from .rendering import embed_context
+from .rendering import embed_from_request
+from .rendering import grid_context
 from .services import occurrences_for_calendar_between
+from .templating import template_names
 
 
-def get_template_for_mode(mode: str, request: HttpRequest) -> str:
-    """Return the correct template (page vs grid) depending on HTMX."""
-    if request.headers.get("HX-Request") == "true":
-        return f"htmx_calendar/components/{mode}_grid.html"
-    return f"htmx_calendar/{mode}_calendar.html"
-
-
-def _render_grid(request, calendar, mode, build_context, **date_kwargs):
+def _render_grid(request, calendar, mode, **date_kwargs):
     """Render one of the four grids, if the calendar offers it."""
-    options = calendar_options(calendar)
+    cal_context = embed_context(calendar, embed_from_request(request))
+    options = cal_context["cal_options"]
     if mode not in options.views:
         raise Http404
-    ctx = build_context(
-        calendar,
-        statuses=visible_statuses(request.user, calendar),
-        **date_kwargs,
-    )
-    ctx["cal_options"] = options
-    return render(request, get_template_for_mode(mode, request), ctx)
+    ctx = grid_context(request, calendar, mode, cal_context, **date_kwargs)
+    if request.headers.get("HX-Request") == "true":
+        names = template_names(f"{mode}_grid", options.template_set)
+    else:
+        names = template_names(f"{mode}_calendar", options.template_set)
+        ctx["cal_base"] = select_template(template_names("base", options.template_set))
+    return render(request, names, ctx)
 
 
 @calendar_permission_required(ACTION_VIEW)
@@ -81,7 +76,6 @@ def daily_view(
         request,
         calendar,
         "daily",
-        get_daily_context,
         year=year,
         month=month,
         day=day,
@@ -105,7 +99,7 @@ def weekly_view(
     elif None in (year, week):
         msg = "Either both year and week must be provided, or neither."
         raise Http404(msg)
-    return _render_grid(request, calendar, "weekly", get_weekly_context, year=year, week=week)
+    return _render_grid(request, calendar, "weekly", year=year, week=week)
 
 
 @calendar_permission_required(ACTION_VIEW)
@@ -129,7 +123,6 @@ def monthly_view(
         request,
         calendar,
         "monthly",
-        get_monthly_context,
         year=year,
         month=month,
     )
@@ -147,7 +140,7 @@ def yearly_view(
     """Return the yearly page view (grid) for the given year and calendar."""
     if year is None:
         year = timezone.localdate().year
-    return _render_grid(request, calendar, "yearly", get_yearly_context, year=year)
+    return _render_grid(request, calendar, "yearly", year=year)
 
 
 @calendar_permission_required(ACTION_VIEW)
@@ -215,10 +208,11 @@ def add_event_view(
     else:
         form = AddEventForm(calendar=calendar)
 
+    cal_context = embed_context(calendar, embed_from_request(request))
     return render(
         request,
-        "htmx_calendar/modal_form.html",
-        {"form": form, "calendar": calendar, "can_edit": True},
+        template_names("modal_form", cal_context["cal_options"].template_set),
+        {**cal_context, "form": form, "calendar": calendar, "can_edit": True},
     )
 
 
@@ -268,10 +262,12 @@ def edit_event_view(
         event.recurrences and getattr(event.recurrences, "rrules", None),
     )
 
+    cal_context = embed_context(calendar, embed_from_request(request))
     return render(
         request,
-        "htmx_calendar/modal_form.html",
+        template_names("modal_form", cal_context["cal_options"].template_set),
         {
+            **cal_context,
             "form": form,
             "calendar": calendar,
             "form_action_url": request.path,
@@ -321,10 +317,12 @@ def event_detail_view(
     start = _parse_occurrence_start(request.GET.get("start")) or event.dtstart
     end = start + timedelta(minutes=event.duration)
 
+    cal_context = embed_context(calendar, embed_from_request(request))
     return render(
         request,
-        "htmx_calendar/event_detail.html",
+        template_names("event_detail", cal_context["cal_options"].template_set),
         {
+            **cal_context,
             "calendar": calendar,
             "event": event,
             "start": start,

@@ -2,17 +2,17 @@
 
 {% calendar_can calendar "add_event" as can_add %}
 <header class="flex flex-none items-center justify-between border-b border-gray-200 px-6 py-4">
-  {% include "htmx_calendar/components/calendar_label.html" with mode=view_mode %}
+  {% cal_include "calendar_label" mode=view_mode %}
   <div class="flex items-center">
     <div class="relative flex items-center rounded-md bg-white shadow-xs outline -outline-offset-1 outline-gray-300 md:items-stretch">
-      {% include "htmx_calendar/components/prev.html" with mode=view_mode %}
-      {% include "htmx_calendar/components/today.html" with mode=view_mode %}
+      {% cal_include "prev" mode=view_mode %}
+      {% cal_include "today" mode=view_mode %}
       <span class="relative -mx-px h-5 w-px bg-gray-300 md:hidden"></span>
-      {% include "htmx_calendar/components/next.html" with mode=view_mode %}
+      {% cal_include "next" mode=view_mode %}
     </div>
     <div class="hidden md:ml-4 md:flex md:items-center">
       {% if cal_options.views|length > 1 %}
-        {% include "htmx_calendar/components/mode_toggle.html" with mode=view_mode %}
+        {% cal_include "mode_toggle" mode=view_mode %}
       {% endif %}
       {% if can_add %}
         <div class="ml-6 h-6 w-px bg-gray-300"></div>
@@ -67,7 +67,7 @@
                           hx-get="{% url endpoint_root calendar_slug=calendar.slug %}"
                           hx-target="#{{ calendar.slug }}-{{ view_mode }}-grid"
                           hx-swap="outerHTML"
-                          class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-gray-900 focus:bg-gray-100 focus:text-gray-900 focus:outline-hidden">{% include "htmx_calendar/components/view_label.html" %}</button>
+                          class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-gray-900 focus:bg-gray-100 focus:text-gray-900 focus:outline-hidden">{% cal_include "view_label" %}</button>
                 {% endwith %}
               {% endfor %}
             </div>

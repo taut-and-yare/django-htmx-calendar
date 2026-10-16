@@ -1,21 +1,22 @@
+{% load cal_tags %}
 {# Context: form (AddEventForm) #}
 {% if form.non_field_errors %}
   <div data-cal-form-errors role="alert">
     {% for error in form.non_field_errors %}<p data-cal-error>{{ error }}</p>{% endfor %}
   </div>
 {% endif %}
-{% include "htmx_calendar/components/form_field.html" with field=form.unavailability %}
-{% include "htmx_calendar/components/form_field.html" with field=form.event_type %}
+{% cal_include "form_field" field=form.unavailability %}
+{% cal_include "form_field" field=form.event_type %}
 <div data-cal-hide-if-unavail>
-  {% include "htmx_calendar/components/form_field.html" with field=form.title %}
+  {% cal_include "form_field" field=form.title %}
 </div>
-{% include "htmx_calendar/components/form_field.html" with field=form.dtstart %}
+{% cal_include "form_field" field=form.dtstart %}
 <div data-cal-show-if-recurrent style="display:none">
-  {% include "htmx_calendar/components/form_field.html" with field=form.recurrences %}
+  {% cal_include "form_field" field=form.recurrences %}
 </div>
-{% include "htmx_calendar/components/duration_field.html" with field=form.duration %}
+{% cal_include "duration_field" field=form.duration %}
 <div data-cal-hide-if-unavail>
-  {% include "htmx_calendar/components/form_field.html" with field=form.location %}
-  {% include "htmx_calendar/components/form_field.html" with field=form.description %}
-  {% include "htmx_calendar/components/form_field.html" with field=form.photo %}
+  {% cal_include "form_field" field=form.location %}
+  {% cal_include "form_field" field=form.description %}
+  {% cal_include "form_field" field=form.photo %}
 </div>

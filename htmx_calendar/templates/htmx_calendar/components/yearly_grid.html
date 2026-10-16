@@ -1,11 +1,13 @@
+{% load cal_tags %}
 <div id="{{ calendar.slug }}-{{ view_mode }}-grid"
      hx-get="{% url 'htmx_calendar:yearly' calendar_slug=calendar.slug year=year %}"
      hx-trigger="calendar:{{ calendar.slug }}:changed from:body"
+     {% if cal_embed_vals %}hx-vals="{{ cal_embed_vals }}"{% endif %}
      hx-swap="outerHTML">
-  {% include "htmx_calendar/components/header_section.html" with mode=view_mode %}
+  {% cal_include "header_section" mode=view_mode %}
   <div class="bg-white">
     <div class="mx-auto grid max-w-3xl grid-cols-1 gap-x-8 gap-y-16 px-4 py-16 sm:grid-cols-2 sm:px-6 xl:max-w-none xl:grid-cols-3 xl:px-8 2xl:grid-cols-4">
-      {% for month in months %}{% include "htmx_calendar/components/yearly_month.html" %}{% endfor %}
+      {% for month in months %}{% cal_include "yearly_month" %}{% endfor %}
     </div>
   </div>
 </div>

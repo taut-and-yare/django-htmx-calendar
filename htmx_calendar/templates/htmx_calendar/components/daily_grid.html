@@ -1,9 +1,11 @@
+{% load cal_tags %}
 <div id="{{ calendar.slug }}-daily-grid"
      hx-get="{% url 'htmx_calendar:daily' calendar_slug=calendar.slug year=year month=month day=day %}"
      hx-trigger="calendar:{{ calendar.slug }}:changed from:body"
+     {% if cal_embed_vals %}hx-vals="{{ cal_embed_vals }}"{% endif %}
      hx-swap="outerHTML"
      class="flex h-full flex-col">
-  {% include "htmx_calendar/components/header_section.html" with mode=view_mode %}
+  {% cal_include "header_section" mode=view_mode %}
   <div class="isolate flex flex-auto overflow-hidden bg-white">
     <div class="flex flex-auto flex-col overflow-auto">
       <div class="flex w-full flex-auto">
