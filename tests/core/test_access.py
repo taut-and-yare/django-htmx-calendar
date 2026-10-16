@@ -2,6 +2,7 @@ from datetime import datetime
 from http import HTTPStatus
 
 import pytest
+from django.contrib.auth.models import Permission
 from django.urls import reverse
 from django.utils import timezone
 
@@ -233,3 +234,36 @@ def test_edit_form_shows_unpublished_events_to_editors(
 
     assert resp.status_code == HTTPStatus.OK
     assert "Secret draft" in resp.content.decode()
+
+
+@pytest.mark.parametrize(
+    ("codenames", "shows_delete"),
+    [
+        (["change_event"], False),
+        (["change_event", "delete_event"], True),
+    ],
+)
+def test_edit_form_shows_delete_only_with_the_delete_permission(
+    client,
+    calendar,
+    regular_user,
+    event_factory,
+    settings,
+    codenames,
+    shows_delete,
+):
+    settings.CALENDAR_POLICY = "htmx_calendar.policy.ModelPermissionsPolicy"
+    regular_user.user_permissions.add(
+        *Permission.objects.filter(
+            content_type__app_label="htmx_calendar",
+            codename__in=codenames,
+        ),
+    )
+    event = linked_event(event_factory, calendar)
+    client.force_login(regular_user)
+
+    resp = client.get(event_url("edit_event", calendar, event))
+
+    assert resp.status_code == HTTPStatus.OK
+    delete_url = event_url("delete_event", calendar, event)
+    assert (delete_url in resp.content.decode()) is shows_delete

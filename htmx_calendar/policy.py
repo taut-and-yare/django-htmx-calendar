@@ -27,7 +27,10 @@ class CalendarPolicy:
     def can(self, user, action, calendar, event=None):
         """Return whether ``user`` may perform ``action``.
 
-        ``event`` is given for actions on an existing event.
+        ``event`` is given for actions on an existing event. ``can`` is also
+        asked with ``event=None`` (for example ``edit_event`` from
+        ``visible_statuses``, ``add_event`` and ``view``), meaning "may the
+        user do this on this calendar at all"; implementations must handle it.
         """
         raise NotImplementedError
 

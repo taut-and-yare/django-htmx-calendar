@@ -19,10 +19,11 @@ All notable changes to this project are documented here.
   `htmx_calendar.permissions.can(user, action, calendar, event=None)`.
 - **Every view checks `view`.** With the default policy nothing changes for
   visitors.
-- **Staff see unpublished events in the grids**, marked with
-  `data-cal-status`.
+- **Users the policy lets edit see unpublished events in the grids**, marked
+  with `data-cal-status`.
 - The unused `.calendrier-root` CSS variables are removed.
-- **The frozen django CMS plugin shows no view switcher**: it does not pass the calendar's options to the grid, so its embedded calendar offers no view switching and ignores the calendar's `views`.
+- **The frozen django CMS plugin shows no view switcher**: it does not pass the calendar's options to the grid, so its embedded calendar offers no view switching and ignores the calendar's `views`. It also skips the `view` check, so a private calendar embedded through it is visible to everyone.
+- **The grid context no longer contains `all_modes`.** Template overrides that loop over it should loop over `cal_options.views` (the offered views).
 
 ### Added
 
@@ -40,8 +41,10 @@ All notable changes to this project are documented here.
 
 ### Upgrading (multi_site)
 
-1. Rename the settings, the context processor and the template blocks above.
-2. Turn `calendrier_permission_check` into a policy, and set
+1. renaud is on 0.3.1, so apply the 0.4.0 "Upgrading from 0.3.x" steps first
+   (cotton removal, component paths under `htmx_calendar/components/`).
+2. Rename the settings, the context processor and the template blocks above.
+3. Turn `calendrier_permission_check` into a policy, and set
    `CALENDAR_POLICY` to its path:
 
    ```python
@@ -56,10 +59,16 @@ All notable changes to this project are documented here.
            return user_can_edit_site(user, calendar.site)
    ```
 
-3. To offer month and day only on renaud, set the calendar's views in the
+4. renaud's own overrides of the monthly and daily grids render events
+   without a status marker, so after the upgrade its editors would see draft
+   and pending events looking published. Add
+   `{% if e.status != "published" %}data-cal-status="{{ e.status }}"{% endif %}`
+   to each event element in those overrides (adapt the variable name to the
+   loop), as the package's own grids do.
+5. To offer month and day only on renaud, set the calendar's views in the
    Wagtail snippet, or return `{"views": ["monthly", "daily"]}` for renaud's
    site from `CALENDAR_RULES`.
-4. Run `migrate`.
+6. Run `migrate`.
 
 
 ## [0.4.0] — unreleased

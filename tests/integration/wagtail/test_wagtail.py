@@ -1,6 +1,7 @@
 import pytest
 from django import forms
 from django.contrib.sites.models import Site
+from wagtail import hooks
 from wagtail.admin.panels import ObjectList
 
 from htmx_calendar.models import Calendar
@@ -37,3 +38,17 @@ def test_snippet_form_offers_the_calendar_options(settings):
     assert isinstance(fields["views"].widget, forms.CheckboxSelectMultiple)
     assert isinstance(fields["label_providers"].widget, forms.CheckboxSelectMultiple)
     assert "default_view" in fields
+
+
+@pytest.mark.django_db
+def test_group_permissions_screen_lists_the_event_permissions():
+    codenames = set()
+    for hook in hooks.get_hooks("register_permissions"):
+        codenames.update(hook().values_list("codename", flat=True))
+
+    assert {
+        "add_event",
+        "change_event",
+        "delete_event",
+        "publish_event",
+    } <= codenames

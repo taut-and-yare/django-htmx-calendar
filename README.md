@@ -151,7 +151,10 @@ class AuthorsEditTheirOwn(CalendarPolicy):
         return user.is_active and user.is_staff
 ```
 
-`event` is passed for actions on an existing event. `visible_statuses(user,
+`event` is passed for actions on an existing event. `can` is also asked with
+`event=None` (for example `edit_event` from `visible_statuses`, `add_event`,
+`view`), meaning "may the user do this on this calendar at all"; a policy
+must handle it, or every grid render fails. `visible_statuses(user,
 calendar)` decides which events a user sees: by default, users who may edit
 see every status and others see published events only.
 

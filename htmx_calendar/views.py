@@ -279,6 +279,7 @@ def edit_event_view(
             "initial_recurrent": "true" if initial_recurrent else "false",
             "initial_unavailability": "true" if event.unavailability else "false",
             "can_edit": can_edit,
+            "can_delete": can(request.user, ACTION_DELETE_EVENT, calendar, event),
             "event_pk": event.pk,
         },
     )

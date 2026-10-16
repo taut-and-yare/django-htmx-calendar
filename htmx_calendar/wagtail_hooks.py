@@ -7,6 +7,8 @@ Only loaded if Wagtail is installed.
 """
 
 try:
+    from django.contrib.auth.models import Permission
+    from wagtail import hooks
     from wagtail.admin.panels import FieldPanel
     from wagtail.snippets.models import register_snippet
     from wagtail.snippets.views.snippets import SnippetViewSet
@@ -32,6 +34,19 @@ try:
             return Calendar.objects.filter(site=request.site)
 
     register_snippet(CalendarSnippetViewSet)
+
+    @hooks.register("register_permissions")
+    def register_event_permissions():
+        """List the Event permissions in Wagtail's group permissions screen."""
+        return Permission.objects.filter(
+            content_type__app_label="htmx_calendar",
+            codename__in=[
+                "add_event",
+                "change_event",
+                "delete_event",
+                "publish_event",
+            ],
+        )
 
 except (ImportError, RuntimeError):
     pass
