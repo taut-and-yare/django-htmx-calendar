@@ -1,8 +1,10 @@
 from django import template
+from django.template.loader import select_template
 from django.templatetags.static import static
 from django.utils.html import format_html
 
 from htmx_calendar.permissions import can
+from htmx_calendar.templating import template_names
 
 register = template.Library()
 
@@ -24,6 +26,31 @@ def calendar_can(context, calendar, action, event=None):
     if user is None or calendar is None:
         return False
     return can(user, action, calendar, event)
+
+
+@register.simple_tag(takes_context=True)
+def cal_include(context, name, **kwargs):
+    """Render the package template ``name`` from the calendar's template set.
+
+    Usage::
+
+        {% cal_include "monthly_day" %}
+        {% cal_include "form_field" field=form.title %}
+
+    Like ``{% include %}``, the template sees the whole context; keyword
+    arguments are added for this template only. The set comes from
+    ``cal_options.template_set``; without one, the package's template is used.
+    The chosen template is kept in the render context, as ``{% include %}``
+    keeps its own, so a template included in a loop is looked up once.
+    """
+    options = context.get("cal_options")
+    template_set = getattr(options, "template_set", "") or ""
+    chosen = context.render_context.dicts[0].setdefault("htmx_calendar.cal_include", {})
+    key = (template_set, name)
+    if key not in chosen:
+        chosen[key] = select_template(template_names(name, template_set)).template
+    with context.push(**kwargs):
+        return chosen[key].render(context)
 
 
 @register.simple_tag
