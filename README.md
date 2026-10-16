@@ -203,15 +203,50 @@ To show a calendar inside another page rather than on its standalone URL:
         hx-swap="outerHTML"></div>
    ```
 
-### Overriding components
+Or render it inline, without a lazy load (steps 1 and 2 still apply):
 
-Every piece of the UI is a template in `htmx_calendar/components/`
-(`header_section.html`, `monthly_grid.html`, `monthly_day.html`,
-`monthly_day_events.html`, `daily_grid.html`, `event_form_fields.html`,
-`form_field.html`, …), pulled in with `{% include %}`. To change one, add a
-template with the same path in a template directory or app that comes before
-`htmx_calendar` in template loading order. An included template sees the
-context of the template that includes it.
+```django
+{% load cal_tags %}
+{% render_calendar calendar view="monthly" set="compact" %}
+```
+
+`view` and `set` are optional. The tag needs `request` in the context and
+renders nothing when the visitor may not view the calendar. Navigation
+inside the grid keeps the set.
+
+### Template sets
+
+Every piece of the UI is a package template with a short name, its file
+name: `monthly_grid`, `monthly_day`, `monthly_day_events`, `header_section`,
+`event_detail`, `modal_form`, `form_field`, … A **template set** replaces
+some of them for the calendars that use it, and only those:
+
+1. Register it: `CALENDAR_TEMPLATE_SETS = {"renaud": "Renaud"}`.
+2. Put the replacements in any template directory, under
+   `htmx_calendar/sets/renaud/<name>.html`. A template the set does not hold
+   falls back to the package's.
+3. Choose the set per calendar (the calendar's "template set" field), per
+   project (`CALENDAR_RULES` or `CALENDAR_DEFAULTS`), or per embed
+   (`{% render_calendar calendar set="renaud" %}`, or `?set=renaud` on a
+   grid URL).
+
+A set file can also change a single part of a package template by
+extending it:
+
+```django
+{# htmx_calendar/sets/renaud/monthly_day_events.html #}
+{% extends "htmx_calendar/components/monthly_day_events.html" %}
+{% block event_line %}<span class="dot"></span>{{ e.title }}{% endblock event_line %}
+```
+
+Blocks available: `event_line` and `cell_body` (month cells),
+`header_left` and `header_right` (grid header), `form_footer` (event form).
+
+Inside package templates, components are pulled in with
+`{% cal_include "<name>" %}`, which follows the calendar's set; use it in
+your set files too. A template you put at a package path itself (e.g.
+`htmx_calendar/components/monthly_day.html`, in a template directory that
+comes before `htmx_calendar`) still overrides it for every calendar.
 
 ### Styling
 
@@ -262,7 +297,7 @@ option the first value found wins:
 |---|---|---|
 | `views` | Views offered: `monthly`, `weekly`, `daily`, `yearly` | all four |
 | `default_view` | Where `/cal/<calendar slug>/` leads | `monthly` |
-| `template_set` | A registered template set (used from a later release) | none |
+| `template_set` | A registered template set (section 6) | none |
 | `label_providers` | Label sources (used from a later release) | `categories` |
 
 The view switcher lists only the offered views and disappears when there is

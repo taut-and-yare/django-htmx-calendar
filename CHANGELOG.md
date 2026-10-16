@@ -27,8 +27,8 @@ All notable changes to this project are documented here.
 
 ### Added
 
-- Per-calendar options (`views`, `default_view`, and `template_set` and
-  `label_providers` for later releases), resolved through the embed, the
+- Per-calendar options (`views`, `default_view`, `template_set`, and
+  `label_providers` for a later release), resolved through the embed, the
   calendar's field, `CALENDAR_RULES`, `CALENDAR_DEFAULTS` and the package
   defaults. Editable in the Django admin and the Wagtail snippet.
 - A calendar can offer a subset of views; `<calendar slug>/` redirects to its
@@ -38,6 +38,15 @@ All notable changes to this project are documented here.
 - `Event.created_by`, recorded when an event is added through the form.
 - `{% calendar_can %}` takes an optional `event`.
 - System checks for the `CALENDAR_*` settings.
+- **Template sets**: a set replaces some package templates for the calendars
+  that use it, chosen per calendar, per project or per embed; a set file can
+  extend a package template and replace one block (`event_line`,
+  `cell_body`, `header_left`, `header_right`, `form_footer`).
+- `{% cal_include "<name>" %}`, which package templates now use for their
+  components.
+- `{% render_calendar calendar [view=…] [set=…] %}` renders a calendar
+  inline. A request's `set` parameter (registered sets only) selects the set
+  for that request, and HTMX navigation inside an embed keeps it.
 
 ### Upgrading (multi_site)
 
@@ -65,10 +74,18 @@ All notable changes to this project are documented here.
    `{% if e.status != "published" %}data-cal-status="{{ e.status }}"{% endif %}`
    to each event element in those overrides (adapt the variable name to the
    loop), as the package's own grids do.
-5. To offer month and day only on renaud, set the calendar's views in the
+5. renaud's template overrides sit at the package paths, so they apply to
+   every site of multi_site, naturalistes included. Move each of them from
+   `templates/htmx_calendar/components/<name>.html` (or
+   `templates/htmx_calendar/<name>.html`) to
+   `templates/htmx_calendar/sets/renaud/<name>.html`, add
+   `CALENDAR_TEMPLATE_SETS = {"renaud": "Renaud"}`, and choose that set for
+   renaud's calendar in the Wagtail snippet (or return
+   `{"template_set": "renaud"}` for renaud's site from `CALENDAR_RULES`).
+6. To offer month and day only on renaud, set the calendar's views in the
    Wagtail snippet, or return `{"views": ["monthly", "daily"]}` for renaud's
    site from `CALENDAR_RULES`.
-6. Run `migrate`.
+7. Run `migrate`.
 
 
 ## [0.4.0] — unreleased
