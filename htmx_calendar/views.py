@@ -11,6 +11,7 @@ from django.shortcuts import get_object_or_404
 from django.shortcuts import redirect
 from django.shortcuts import render
 from django.template.loader import select_template
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext_lazy as _
@@ -146,14 +147,17 @@ def yearly_view(
 @calendar_permission_required(ACTION_VIEW)
 @require_GET
 def calendar_root(
-    request: HttpRequest,  # noqa: ARG001
+    request: HttpRequest,
     calendar_slug: str,  # noqa: ARG001
     *,
     calendar: Calendar,
 ) -> HttpResponse:
-    """Redirect to the calendar's default view."""
+    """Redirect to the calendar's default view, keeping the query string."""
     view = calendar_options(calendar).default_view
-    return redirect(f"htmx_calendar:{view}", calendar_slug=calendar.slug)
+    target = reverse(f"htmx_calendar:{view}", kwargs={"calendar_slug": calendar.slug})
+    if request.GET:
+        target += "?" + request.GET.urlencode()
+    return redirect(target)
 
 
 @calendar_permission_required(ACTION_ADD_EVENT)

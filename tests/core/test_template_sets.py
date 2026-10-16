@@ -140,3 +140,54 @@ def test_set_can_replace_one_block_of_a_package_template(
     assert "<span data-test-event-line>Alpha</span>" in body
     assert "<span data-test-event-line>Weekly</span>" in body
     assert "data-is-in-current-month" in body
+
+
+@pytest.mark.django_db
+def test_calendar_root_redirect_keeps_the_set(client, calendar):
+    root = reverse("htmx_calendar:calendar", kwargs={"calendar_slug": calendar.slug})
+
+    response = client.get(root + "?set=labelset")
+
+    assert response.status_code == 302
+    assert response["Location"] == _monthly(calendar) + "?set=labelset"
+
+
+@pytest.mark.django_db
+def test_calendar_root_redirect_without_query_has_none(client, calendar):
+    root = reverse("htmx_calendar:calendar", kwargs={"calendar_slug": calendar.slug})
+
+    response = client.get(root)
+
+    assert response["Location"] == _monthly(calendar)
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("mode", ["monthly", "weekly", "daily", "yearly"])
+def test_every_grid_repeats_the_embedded_set(client, calendar, mode):
+    url = reverse(f"htmx_calendar:{mode}", kwargs={"calendar_slug": calendar.slug})
+
+    body = client.get(url + "?set=labelset", **FRAGMENT).content.decode()
+
+    assert _vals("labelset") in body
+
+
+@pytest.mark.django_db
+def test_edit_form_repeats_the_embedded_set(client, calendar, staff_user, event_factory):
+    client.force_login(staff_user)
+    event = linked_event(event_factory, calendar, title="Fair")
+    url = event_url("edit_event", calendar, event) + "?set=labelset"
+
+    body = client.get(url).content.decode()
+
+    assert _vals("labelset") in body
+
+
+@pytest.mark.django_db
+def test_invalid_form_post_repeats_the_embedded_set(client, calendar, staff_user):
+    client.force_login(staff_user)
+    url = reverse("htmx_calendar:add_event", kwargs={"calendar_slug": calendar.slug})
+
+    response = client.post(url, data={"set": "labelset"})
+
+    assert response.status_code == 200
+    assert _vals("labelset") in response.content.decode()
