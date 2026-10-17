@@ -77,3 +77,21 @@ def test_checks_are_registered_with_django(settings):
     settings.CALENDAR_DEFAULTS = {"views": ["hourly"]}
 
     assert "htmx_calendar.E003" in _ids(checks.run_checks())
+
+
+def test_label_provider_that_cannot_be_imported(settings):
+    settings.CALENDAR_LABEL_PROVIDERS = {"tags": "htmx_calendar.nowhere.TagProvider"}
+
+    assert _ids(check_calendar_settings()) == ["htmx_calendar.E004"]
+
+
+def test_label_provider_that_is_not_a_provider(settings):
+    settings.CALENDAR_LABEL_PROVIDERS = {"tags": "htmx_calendar.options.CalendarOptions"}
+
+    assert _ids(check_calendar_settings()) == ["htmx_calendar.E004"]
+
+
+def test_valid_label_provider(settings):
+    settings.CALENDAR_LABEL_PROVIDERS = {"initials": "tests.core.labels.InitialProvider"}
+
+    assert check_calendar_settings() == []

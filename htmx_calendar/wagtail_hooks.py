@@ -1,7 +1,7 @@
 """Optional Wagtail integration for htmx_calendar.
 
-This module registers Calendar as a Wagtail snippet with a custom viewset
-that filters calendars by the current request site.
+This module registers Calendar and EventCategory as Wagtail snippets with
+custom viewsets that filter them by the current request site.
 
 Only loaded if Wagtail is installed.
 """
@@ -14,6 +14,7 @@ try:
     from wagtail.snippets.views.snippets import SnippetViewSet
 
     from .models import Calendar
+    from .models import EventCategory
 
     class CalendarSnippetViewSet(SnippetViewSet):
         """Snippet viewset for Calendar, filtered by request site."""
@@ -34,6 +35,25 @@ try:
             return Calendar.objects.filter(site=request.site)
 
     register_snippet(CalendarSnippetViewSet)
+
+    class EventCategorySnippetViewSet(SnippetViewSet):
+        """Snippet viewset for EventCategory, filtered by request site."""
+
+        model = EventCategory
+        list_display = ["name", "calendar", "colour", "order"]
+        panels = [
+            FieldPanel("calendar"),
+            FieldPanel("name"),
+            FieldPanel("slug"),
+            FieldPanel("colour"),
+            FieldPanel("order"),
+        ]
+
+        def get_queryset(self, request):
+            """Return only categories of calendars on the request site."""
+            return EventCategory.objects.filter(calendar__site=request.site)
+
+    register_snippet(EventCategorySnippetViewSet)
 
     @hooks.register("register_permissions")
     def register_event_permissions():

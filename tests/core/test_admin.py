@@ -5,6 +5,7 @@ from django.contrib.auth.models import AnonymousUser
 
 from htmx_calendar.admin import CalendarAdmin
 from htmx_calendar.models import Calendar
+from htmx_calendar.models import EventCategory
 
 
 @pytest.fixture
@@ -61,3 +62,9 @@ def test_admin_form_saves_the_options(form_class, site):
     assert calendar.template_set == "renaud"
     assert calendar.views == ["monthly", "daily"]
     assert calendar.default_view == "daily"
+
+
+def test_categories_are_in_the_admin():
+    model_admin = admin.site._registry[EventCategory]  # noqa: SLF001
+
+    assert list(model_admin.list_display) == ["name", "calendar", "colour", "order"]

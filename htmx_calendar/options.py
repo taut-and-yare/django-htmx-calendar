@@ -57,7 +57,18 @@ def template_set_choices():
 
 
 def label_provider_choices():
-    return [(name, name) for name in registered_label_providers()]
+    return [
+        (name, _provider_verbose_name(name, path))
+        for name, path in registered_label_providers().items()
+    ]
+
+
+def _provider_verbose_name(name, path):
+    try:
+        provider = import_from_setting(path)
+    except (ImportError, AttributeError, ValueError):
+        return name
+    return getattr(provider, "verbose_name", "") or name
 
 
 def view_choices():

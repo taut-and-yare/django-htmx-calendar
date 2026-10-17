@@ -5,6 +5,7 @@ from django.core.checks import Error
 from django.core.checks import Warning  # noqa: A004
 from django.core.checks import register
 
+from .labels import LabelProvider
 from .options import OPTION_NAMES
 from .options import import_from_setting
 from .options import is_valid_option
@@ -80,6 +81,31 @@ def _check_defaults():
     return errors
 
 
+def _check_label_providers():
+    errors = []
+    for name, path in getattr(settings, "CALENDAR_LABEL_PROVIDERS", {}).items():
+        try:
+            provider = import_from_setting(path)
+        except IMPORT_ERRORS as exc:
+            errors.append(
+                Error(
+                    f"CALENDAR_LABEL_PROVIDERS[{name!r}] {path!r} cannot be "
+                    f"imported: {exc}",
+                    id="htmx_calendar.E004",
+                ),
+            )
+            continue
+        if not (isinstance(provider, type) and issubclass(provider, LabelProvider)):
+            errors.append(
+                Error(
+                    f"CALENDAR_LABEL_PROVIDERS[{name!r}] {path!r} is not a "
+                    "LabelProvider subclass.",
+                    id="htmx_calendar.E004",
+                ),
+            )
+    return errors
+
+
 def _check_leftovers():
     leftovers = sorted(name for name in dir(settings) if name.startswith("CALENDRIER_"))
     if not leftovers:
@@ -96,4 +122,10 @@ def _check_leftovers():
 
 @register()
 def check_calendar_settings(app_configs=None, **kwargs):  # noqa: ARG001
-    return [*_check_policy(), *_check_rules(), *_check_defaults(), *_check_leftovers()]
+    return [
+        *_check_policy(),
+        *_check_rules(),
+        *_check_defaults(),
+        *_check_label_providers(),
+        *_check_leftovers(),
+    ]

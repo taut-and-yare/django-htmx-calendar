@@ -5,6 +5,7 @@ import pytest
 from htmx_calendar.options import PACKAGE_DEFAULTS
 from htmx_calendar.options import CalendarOptions
 from htmx_calendar.options import calendar_options
+from htmx_calendar.options import label_provider_choices
 
 RULES = "tests.core.test_options.month_and_day_rule"
 EMPTY_RULES = "tests.core.test_options.empty_rule"
@@ -125,3 +126,15 @@ def test_options_are_stored_on_the_calendar(calendar):
         views=("monthly",),
         default_view="monthly",
     )
+
+
+def test_provider_menu_shows_verbose_names(settings):
+    settings.CALENDAR_LABEL_PROVIDERS = {"initials": "tests.core.labels.InitialProvider"}
+
+    assert label_provider_choices() == [("categories", "Categories"), ("initials", "Initials")]
+
+
+def test_provider_menu_falls_back_to_the_name(settings):
+    settings.CALENDAR_LABEL_PROVIDERS = {"tags": "htmx_calendar.nowhere.TagProvider"}
+
+    assert ("tags", "tags") in label_provider_choices()

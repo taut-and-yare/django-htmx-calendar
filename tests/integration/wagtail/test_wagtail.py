@@ -5,8 +5,10 @@ from wagtail import hooks
 from wagtail.admin.panels import ObjectList
 
 from htmx_calendar.models import Calendar
+from htmx_calendar.models import EventCategory
 from htmx_calendar.wagtail_blocks import CalendarChooserBlock
 from htmx_calendar.wagtail_hooks import CalendarSnippetViewSet
+from htmx_calendar.wagtail_hooks import EventCategorySnippetViewSet
 
 
 @pytest.mark.django_db
@@ -52,3 +54,17 @@ def test_group_permissions_screen_lists_the_event_permissions():
         "delete_event",
         "publish_event",
     } <= codenames
+
+
+@pytest.mark.django_db
+def test_category_snippets_are_filtered_by_site(site, calendar, rf):
+    other_site = Site.objects.create(domain="wagtail-other.com", name="WagtailOther")
+    other = Calendar.objects.create(site=other_site, name="Other Cal", slug="other-cal")
+    concert = EventCategory.objects.create(calendar=calendar, name="Concert")
+    EventCategory.objects.create(calendar=other, name="Fair")
+    request = rf.get("/")
+    request.site = site
+
+    queryset = EventCategorySnippetViewSet().get_queryset(request)
+
+    assert list(queryset) == [concert]
