@@ -301,6 +301,8 @@ class EventCategory(models.Model):
 
     class Meta:
         ordering = ["order", "name"]
+        verbose_name = _("event category")
+        verbose_name_plural = _("event categories")
         constraints = [
             models.UniqueConstraint(
                 fields=["calendar", "slug"],
@@ -310,6 +312,12 @@ class EventCategory(models.Model):
 
     def __str__(self):
         return f"{self.name} in calendar: {self.calendar.name}"
+
+    def clean(self):
+        # Model validation runs before save(), so fill a blank slug here for
+        # the unique (calendar, slug) check to see the real value.
+        if not self.slug:
+            self.slug = slugify(self.name)
 
     def save(self, *args, **kwargs):
         if not self.slug:

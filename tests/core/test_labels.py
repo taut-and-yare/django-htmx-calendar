@@ -1,5 +1,6 @@
 import pytest
 from django.core.exceptions import ValidationError
+from django.utils import translation
 
 from htmx_calendar.labels import CategoryProvider
 from htmx_calendar.labels import Label
@@ -233,3 +234,20 @@ def test_labels_by_event_merge_providers_in_order(initials_calendar, three_event
     )
 
     assert [label.key for label in found[alpha.pk]] == ["category:concert", "initial:A"]
+
+
+def test_event_category_verbose_names():
+    assert EventCategory._meta.verbose_name == "event category"
+    assert EventCategory._meta.verbose_name_plural == "event categories"
+
+
+@pytest.mark.django_db
+def test_category_legend_group_is_translated_to_french(calendar, concert):
+    with translation.override("fr"):
+        assert CategoryProvider().labels(calendar)[0].group == "Catégorie"
+
+
+@pytest.mark.django_db
+def test_a_duplicate_category_name_fails_validation(calendar, concert):
+    with pytest.raises(ValidationError):
+        EventCategory(calendar=calendar, name="Concert").full_clean()
