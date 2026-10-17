@@ -313,7 +313,7 @@ option the first value found wins:
 | `views` | Views offered: `monthly`, `weekly`, `daily`, `yearly` | all four |
 | `default_view` | Where `/cal/<calendar slug>/` leads | `monthly` |
 | `template_set` | A registered template set (section 6) | none |
-| `label_providers` | Label sources (used from a later release) | `categories` |
+| `label_providers` | Label providers, in order (section 8) | `categories` |
 
 The view switcher lists only the offered views and disappears when there is
 one; other views answer 404.
@@ -334,13 +334,82 @@ def rules(calendar):
     return {}
 ```
 
-## 8. django CMS
+## 8. Labels
+
+Events can carry **labels** (categories, tags, …). The calendar colours an
+event by its first coloured label, lists an event's labels in its summary,
+and, above the grid, shows a legend whose checkboxes filter the grid. The
+legend appears only when the calendar has labels.
+
+Filtering happens on the server: choosing labels re-fetches the grid shown
+with `label=<key>` repeated, and navigating keeps the selection. Labels of
+one group (e.g. two categories) combine with OR; labels of different groups
+(a category and a tag) with AND.
+
+### Categories
+
+The built-in `categories` provider is on by default. Categories belong to a
+calendar: create them in the Django admin or the Wagtail "Event categories"
+snippets, with an optional colour (`#rrggbb`) and an order. Editors choose
+an event's categories in the event form.
+
+### Your own labels
+
+A label provider supplies a calendar's labels from anywhere, for example a
+tag model in your own app:
+
+```python
+from htmx_calendar.labels import Label, LabelProvider
+
+from myapp.models import EventTag
+
+
+class TagProvider(LabelProvider):
+    verbose_name = "Tags"
+
+    def _label(self, tag):
+        return Label(key=f"tag:{tag.slug}", name=tag.name, colour=tag.colour, group="Tag")
+
+    def labels(self, calendar):
+        return [self._label(t) for t in EventTag.objects.filter(site=calendar.site)]
+
+    def labels_for_events(self, calendar, event_ids):
+        found = {}
+        links = EventTag.events.through.objects.filter(event_id__in=event_ids)
+        for link in links.select_related("eventtag"):
+            found.setdefault(link.event_id, []).append(self._label(link.eventtag))
+        return found
+
+    def filter_events(self, calendar, events, keys):
+        slugs = [k.removeprefix("tag:") for k in keys if k.startswith("tag:")]
+        return events.filter(eventtag__slug__in=slugs).distinct()
+```
+
+Register it, then list it in a calendar's label providers (section 7):
+
+```python
+CALENDAR_LABEL_PROVIDERS = {"tags": "myapp.labels.TagProvider"}
+```
+
+`labels_for_events` must use a fixed number of queries, whatever the number
+of events. To let editors set the labels in the event form, also implement
+`form_field(calendar)`, `initial(calendar, event)` and
+`save(calendar, event, value)`; the field appears as `labels_<name>`.
+
+### Styling
+
+Event elements carry `data-cal-labels="<keys>"` and, when a label has a
+colour, the CSS variable `--cal-event-colour`. The package stylesheet draws
+a bar on the event's leading edge and a swatch in the legend; override
+`[data-cal-labels]` and `[data-cal-label]` to change them.
+
+## 9. django CMS
 
 The django CMS plugin is not maintained at present and is not tested. It was
 last tested with 0.3.1. The code is still in the package (`cms_plugins.py`,
 the `cms` extra).
 
-## 9. Wagtail integration
+## 10. Wagtail integration
 
 ```bash
 pip install "django-htmx-calendar[wagtail]"
@@ -372,7 +441,7 @@ class MyCalendarViewSet(CalendarSnippetViewSet):
 site. The render-time `calendar_permission_required` check is the final
 safety net for cross-site data.
 
-## 10. Development
+## 11. Development
 
 ```bash
 make dev            # first-time setup: create .venv (Python 3.12+), migrate and seed the sandboxes
@@ -384,7 +453,7 @@ make test-matrix    # every supported Python/Django/Wagtail combination, through
 
 Run `make help` for the full list of targets.
 
-## 11. Settings reference
+## 12. Settings reference
 
 | Setting | Type | Default | Description |
 |---|---|---|---|

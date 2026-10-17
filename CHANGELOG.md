@@ -25,13 +25,17 @@ All notable changes to this project are documented here.
 - **The frozen django CMS plugin shows no view switcher**: it does not pass the calendar's options to the grid, so its embedded calendar offers no view switching and ignores the calendar's `views`. It also skips the `view` check, so a private calendar embedded through it is visible to everyone.
 - **`htmx_calendar.views.get_template_for_mode` is removed.** Templates are chosen with `htmx_calendar.templating.template_names(name, template_set)`.
 - **The grid context no longer contains `all_modes`.** Template overrides that loop over it should loop over `cal_options.views` (the offered views).
+- `Occurrence.categories` is removed; `Occurrence.labels` (a tuple of
+  `htmx_calendar.labels.Label`) replaces it. Template overrides that read
+  `e.categories` should read `e.labels`.
+- Categories sort by their new `order`, then name.
 
 ### Added
 
-- Per-calendar options (`views`, `default_view`, `template_set`, and
-  `label_providers` for a later release), resolved through the embed, the
-  calendar's field, `CALENDAR_RULES`, `CALENDAR_DEFAULTS` and the package
-  defaults. Editable in the Django admin and the Wagtail snippet.
+- Per-calendar options (`views`, `default_view`, `template_set` and
+  `label_providers`), resolved through the embed, the calendar's field,
+  `CALENDAR_RULES`, `CALENDAR_DEFAULTS` and the package defaults. Editable in
+  the Django admin and the Wagtail snippet.
 - A calendar can offer a subset of views; `<calendar slug>/` redirects to its
   default view.
 - `DefaultPolicy` and `ModelPermissionsPolicy`, and a "Can publish events"
@@ -48,6 +52,14 @@ All notable changes to this project are documented here.
 - `{% render_calendar calendar [view=…] [set=…] %}` renders a calendar
   inline. A request's `set` parameter (registered sets only) selects the set
   for that request, and HTMX navigation inside an embed keeps it.
+- **Labels**: events are coloured by their first coloured label, the event
+  summary lists its labels, and a legend above the grid filters it (OR
+  within a group, AND across groups, on the server through HTMX). Labels
+  come from providers registered in `CALENDAR_LABEL_PROVIDERS`; the
+  built-in `categories` provider uses `EventCategory`, which gains `colour`
+  and `order` and is editable in the Django admin, as a Wagtail snippet and
+  in the event form.
+- A system check (`htmx_calendar.E004`) for `CALENDAR_LABEL_PROVIDERS`.
 
 ### Upgrading (multi_site)
 
