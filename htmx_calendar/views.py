@@ -46,7 +46,14 @@ def _render_grid(request, calendar, mode, **date_kwargs):
     options = cal_context["cal_options"]
     if mode not in options.views:
         raise Http404
-    ctx = grid_context(request, calendar, mode, cal_context, **date_kwargs)
+    ctx = grid_context(
+        request,
+        calendar,
+        mode,
+        cal_context,
+        label_keys=request.GET.getlist("label"),
+        **date_kwargs,
+    )
     if request.headers.get("HX-Request") == "true":
         names = template_names(f"{mode}_grid", options.template_set)
     else:

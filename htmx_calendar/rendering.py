@@ -2,6 +2,11 @@
 
 import json
 
+from django.urls import reverse
+
+from .labels import calendar_labels
+from .labels import calendar_providers
+from .labels import group_labels
 from .options import calendar_options
 from .options import registered_template_sets
 from .permissions import visible_statuses
@@ -16,6 +21,22 @@ CONTEXT_BUILDERS = {
     "monthly": get_monthly_context,
     "yearly": get_yearly_context,
 }
+
+GRID_URL_ARGUMENTS = {
+    "daily": ("year", "month", "day"),
+    "weekly": ("year", "week"),
+    "monthly": ("year", "month"),
+    "yearly": ("year",),
+}
+
+
+def grid_url(calendar, mode, ctx):
+    """Return the URL of the grid ``ctx`` shows, for the label filter."""
+    kwargs = {name: ctx[name] for name in GRID_URL_ARGUMENTS[mode]}
+    return reverse(
+        f"htmx_calendar:{mode}",
+        kwargs={"calendar_slug": calendar.slug, **kwargs},
+    )
 
 
 def embed_from_request(request):
@@ -42,15 +63,24 @@ def embed_context(calendar, embed):
     return {"cal_options": options, "cal_embed_vals": vals}
 
 
-def grid_context(request, calendar, mode, cal_context, **date_kwargs):
+def grid_context(request, calendar, mode, cal_context, label_keys=(), **date_kwargs):
     """Return the full context for one of the four grids.
 
-    ``cal_context`` is what :func:`embed_context` returned for ``calendar``.
+    ``cal_context`` is what :func:`embed_context` returned for ``calendar``;
+    ``label_keys`` are the selected labels (a request's ``label`` values).
     """
+    providers = calendar_providers(calendar, cal_context["cal_options"])
     ctx = CONTEXT_BUILDERS[mode](
         calendar,
         statuses=visible_statuses(request.user, calendar),
+        label_keys=list(label_keys),
+        providers=providers,
         **date_kwargs,
     )
     ctx.update(cal_context)
+    labels = calendar_labels(calendar, providers)
+    offered = {label.key for label in labels}
+    ctx["cal_label_groups"] = group_labels(labels)
+    ctx["cal_selected_labels"] = {key for key in label_keys if key in offered}
+    ctx["cal_grid_url"] = grid_url(calendar, mode, ctx)
     return ctx

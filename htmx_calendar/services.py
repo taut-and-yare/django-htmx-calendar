@@ -5,7 +5,7 @@ This module is intentionally framework-agnostic (pure Django + django-recurrence
 Core ideas:
 - Events define a recurrence pattern (django-recurrence) anchored by `Event.dtstart`.
 - Calendars contain events via `EventInCalendar` memberships, which carry per-calendar
-  status and categories.
+  status and categories (shown as labels).
 - Specific generated instances can be cancelled or adjusted via
   `EventOccurrenceOverride`.
 
@@ -35,7 +35,6 @@ cleanly separated and reusable across views, APIs, or other integrations.
 """
 
 from collections.abc import Iterable
-from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 from datetime import datetime
@@ -52,6 +51,10 @@ from .calendar_utils import build_weekly_grid
 from .calendar_utils import build_yearly_grid
 from .calendar_utils import enrich_context_with_events
 from .forms import AddEventForm
+from .labels import Label
+from .labels import calendar_providers
+from .labels import labels_by_event
+from .labels import narrow_events
 from .models import Calendar
 from .models import Event
 from .models import EventInCalendar
@@ -66,9 +69,11 @@ class Occurrence:
         event: The source Event.
         membership: The EventInCalendar membership that scoped this occurrence.
         start/end: Concrete aware datetimes for this instance.
-        status/categories: Presentation/workflow data from the membership.
+        status: Workflow status from the membership.
         title/location: Convenience display fields after applying overrides.
         override: The override applied to this occurrence, if any.
+        labels: The event's labels in this calendar, from the calendar's label
+            providers, in provider order.
     """
 
     event: Event
@@ -77,12 +82,25 @@ class Occurrence:
     end: datetime
 
     status: str
-    categories: Sequence
 
     title: str
     location: str
 
     override: EventOccurrenceOverride | None = None
+    labels: tuple[Label, ...] = ()
+
+    @property
+    def label_keys(self):
+        """The labels' keys, space-separated, for ``data-cal-labels``."""
+        return " ".join(label.key for label in self.labels)
+
+    @property
+    def colour(self):
+        """The first valid ``#rrggbb`` colour among the labels, or None."""
+        return next(
+            (label.css_colour for label in self.labels if label.css_colour),
+            None,
+        )
 
 
 def bounds_from_day_range(start_day, end_day_exclusive) -> tuple[datetime, datetime]:
@@ -205,6 +223,7 @@ def occurrences_for_membership_between(
     end: datetime,
     *,
     overrides_map: dict[tuple[int, datetime], EventOccurrenceOverride] | None = None,
+    labels: tuple[Label, ...] = (),
 ) -> list[Occurrence]:
     """Return occurrences for a single EventInCalendar membership within [start, end).
 
@@ -228,8 +247,6 @@ def occurrences_for_membership_between(
     if not starts and overrides_map is None:
         # No recurrence hits and no override information.
         return []
-
-    cats = tuple(membership.categories.all())
 
     out: list[Occurrence] = []
     for occ_start in sorted(starts):
@@ -257,7 +274,7 @@ def occurrences_for_membership_between(
                 start=actual_start,
                 end=actual_end,
                 status=membership.status,
-                categories=cats,
+                labels=labels,
                 title=_display_title(event, ov),
                 location=_display_location(event, ov),
                 override=ov,
@@ -273,6 +290,8 @@ def occurrences_for_calendar_between(
     end: datetime,
     *,
     include_statuses: set[str] | None = None,
+    label_keys: list[str] | None = None,
+    providers: list | None = None,
 ) -> list[Occurrence]:
     """Return all occurrences for a calendar within [start, end).
 
@@ -281,19 +300,27 @@ def occurrences_for_calendar_between(
         start/end: Aware datetimes defining the window.
         include_statuses: If provided, only memberships with these statuses are
             included.
+        label_keys: If provided, only events carrying the selected labels: OR
+            within a label group, AND across groups. Keys the calendar's
+            providers do not offer are ignored.
+        providers: The label providers to use; defaults to the calendar's.
 
     Returns:
-        List of Occurrence objects sorted by start.
+        List of Occurrence objects sorted by start, each with its labels.
     """
+    if providers is None:
+        providers = calendar_providers(calendar)
 
-    memberships = (
-        calendar.event_memberships.select_related("event")
-        .prefetch_related("categories")
-        .all()
-    )
+    memberships = calendar.event_memberships.select_related("event").all()
 
     if include_statuses is not None:
         memberships = memberships.filter(status__in=include_statuses)
+
+    if label_keys:
+        events = Event.objects.filter(calendar_memberships__calendar=calendar)
+        memberships = memberships.filter(
+            event__in=narrow_events(calendar, providers, label_keys, events),
+        )
 
     membership_list = list(memberships)
     if not membership_list:
@@ -302,6 +329,7 @@ def occurrences_for_calendar_between(
     event_ids = {m.event_id for m in membership_list}
     overrides = _overrides_for_events_between(event_ids, start, end)
     ov_map = _overrides_map(overrides)
+    labels = labels_by_event(calendar, providers, event_ids)
 
     out: list[Occurrence] = []
     for m in membership_list:
@@ -311,6 +339,7 @@ def occurrences_for_calendar_between(
                 start,
                 end,
                 overrides_map=ov_map,
+                labels=labels.get(m.event_id, ()),
             ),
         )
 
@@ -323,6 +352,8 @@ def get_monthly_context(
     year: int | None = None,
     month: int | None = None,
     statuses: set[str] | None = None,
+    label_keys: list[str] | None = None,
+    providers: list | None = None,
 ) -> dict:
     """Build the full render context for a monthly calendar display.
 
@@ -345,6 +376,8 @@ def get_monthly_context(
             if statuses is not None
             else {EventInCalendar.Status.PUBLISHED}
         ),
+        label_keys=label_keys,
+        providers=providers,
     )
     enrich_context_with_events(ctx, occurrences, mode="monthly")
 
@@ -370,6 +403,8 @@ def get_yearly_context(
     calendar: Calendar,
     year: int | None = None,
     statuses: set[str] | None = None,
+    label_keys: list[str] | None = None,
+    providers: list | None = None,
 ) -> dict:
     """Build the full render context for a yearly calendar display.
 
@@ -391,6 +426,8 @@ def get_yearly_context(
             if statuses is not None
             else {EventInCalendar.Status.PUBLISHED}
         ),
+        label_keys=label_keys,
+        providers=providers,
     )
     enrich_context_with_events(ctx, occurrences, mode="yearly")
 
@@ -413,6 +450,8 @@ def get_daily_context(
     month: int | None = None,
     day: int | None = None,
     statuses: set[str] | None = None,
+    label_keys: list[str] | None = None,
+    providers: list | None = None,
 ) -> dict:
     """Build the full render context for a daily calendar display.
 
@@ -435,6 +474,8 @@ def get_daily_context(
             if statuses is not None
             else {EventInCalendar.Status.PUBLISHED}
         ),
+        label_keys=label_keys,
+        providers=providers,
     )
     enrich_context_with_events(ctx, occurrences, mode="daily")
 
@@ -464,6 +505,8 @@ def get_weekly_context(
     year: int | None = None,
     week: int | None = None,
     statuses: set[str] | None = None,
+    label_keys: list[str] | None = None,
+    providers: list | None = None,
 ) -> dict:
     """Build the full render context for a weekly calendar display.
 
@@ -486,6 +529,8 @@ def get_weekly_context(
             if statuses is not None
             else {EventInCalendar.Status.PUBLISHED}
         ),
+        label_keys=label_keys,
+        providers=providers,
     )
     enrich_context_with_events(ctx, occurrences, mode="weekly")
 

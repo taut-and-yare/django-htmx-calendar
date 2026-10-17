@@ -8,6 +8,7 @@ from django.utils import timezone
 from recurrence import Recurrence
 from recurrence import Rule
 
+from htmx_calendar.labels import Label
 from htmx_calendar.models import Calendar
 from htmx_calendar.models import EventCategory
 from htmx_calendar.models import EventInCalendar
@@ -64,7 +65,9 @@ def test_occurrences_one_off_event_attaches_categories_and_duration(
     assert occ.start == start_dt
     assert occ.end == start_dt + timedelta(minutes=90)
     assert occ.status == EventInCalendar.Status.PUBLISHED
-    assert set(occ.categories) == {cat}
+    assert occ.labels == (
+        Label(key="category:concert", name="Concert", colour=None, group="Category"),
+    )
     assert occ.title == "Concert"
     assert occ.location == "Main hall"
 
