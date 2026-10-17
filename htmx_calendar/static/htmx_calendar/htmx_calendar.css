@@ -97,7 +97,8 @@
   font-weight: 600;
 }
 
-[data-cal-event-form] [data-cal-field-type="radio"] label {
+[data-cal-event-form] [data-cal-field-type="radio"] label,
+[data-cal-event-form] [data-cal-field-type="checkboxes"] label {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;

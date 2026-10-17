@@ -19,4 +19,7 @@
   {% cal_include "form_field" field=form.location %}
   {% cal_include "form_field" field=form.description %}
   {% cal_include "form_field" field=form.photo %}
+  {% for field in form.label_fields %}
+    {% cal_include "form_field" field=field %}
+  {% endfor %}
 </div>

@@ -5,6 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from recurrence import Recurrence
 from recurrence.forms import RecurrenceField as RecurrenceFormField
 
+from .labels import calendar_providers
 from .models import Calendar
 from .models import Event
 from .models import EventInCalendar
@@ -20,6 +21,8 @@ class AddEventForm(forms.ModelForm):
     - Event.recurrences uses the submitted rules, or a single RDATE at dtstart
       when none are given (a one-off event)
     - The event is linked to the calendar via EventInCalendar
+    - Label providers that offer a form field add it as ``labels_<provider name>``;
+      saving calls the provider's ``save``
 
     The form is laid out by ``htmx_calendar/components/event_form_fields.html``.
     """
@@ -70,6 +73,21 @@ class AddEventForm(forms.ModelForm):
     def __init__(self, *args, calendar: Calendar, **kwargs):
         super().__init__(*args, **kwargs)
         self.calendar = calendar
+        self.label_providers = {}
+        for provider in calendar_providers(calendar):
+            field = provider.form_field(calendar)
+            if field is None:
+                continue
+            name = f"labels_{provider.name}"
+            self.fields[name] = field
+            self.label_providers[name] = provider
+            if self.instance.pk is not None:
+                self.initial[name] = provider.initial(calendar, self.instance)
+
+    @property
+    def label_fields(self):
+        """The label providers' bound fields, in provider order."""
+        return [self[name] for name in self.label_providers]
 
     def clean_dtstart(self):
         dt = self.cleaned_data["dtstart"]
@@ -106,5 +124,7 @@ class AddEventForm(forms.ModelForm):
                 calendar=self.calendar,
                 defaults={"status": status} if status else {},
             )
+            for name, provider in self.label_providers.items():
+                provider.save(self.calendar, instance, self.cleaned_data.get(name))
 
         return instance
