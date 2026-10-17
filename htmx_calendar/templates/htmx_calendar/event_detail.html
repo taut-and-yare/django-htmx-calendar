@@ -34,6 +34,13 @@
       {% endif %}
     </p>
     {% if event.location %}<p>{{ event.location }}</p>{% endif %}
+    {% if event_labels %}
+      <ul data-cal-event-labels class="flex flex-wrap gap-3">
+        {% for label in event_labels %}
+          <li data-cal-label="{{ label.key }}"{% if label.css_colour %} style="--cal-event-colour: {{ label.css_colour }}"{% endif %}>{{ label.name }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
     {% if event.description %}
       <div>{{ event.description|linebreaks }}</div>
     {% endif %}

@@ -20,6 +20,8 @@ from django.views.decorators.http import require_http_methods
 from django.views.decorators.http import require_POST
 
 from .forms import AddEventForm
+from .labels import calendar_providers
+from .labels import labels_by_event
 from .models import Calendar
 from .models import Event
 from .models import EventInCalendar
@@ -329,6 +331,7 @@ def event_detail_view(
     end = start + timedelta(minutes=event.duration)
 
     cal_context = embed_context(calendar, embed_from_request(request))
+    providers = calendar_providers(calendar, cal_context["cal_options"])
     return render(
         request,
         template_names("event_detail", cal_context["cal_options"].template_set),
@@ -339,6 +342,10 @@ def event_detail_view(
             "start": start,
             "end": end,
             "can_edit": can(request.user, ACTION_EDIT_EVENT, calendar, event),
+            "event_labels": labels_by_event(calendar, providers, [event.pk]).get(
+                event.pk,
+                (),
+            ),
         },
     )
 

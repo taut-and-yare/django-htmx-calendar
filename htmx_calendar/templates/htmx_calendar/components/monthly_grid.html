@@ -2,6 +2,7 @@
 <div id="{{ calendar.slug }}-monthly-grid"
      hx-get="{% url 'htmx_calendar:monthly' calendar_slug=calendar.slug year=year month=month %}"
      hx-trigger="calendar:{{ calendar.slug }}:changed from:body"
+     hx-include="#{{ calendar.slug }}-label-filter"
      {% if cal_embed_vals %}hx-vals="{{ cal_embed_vals }}"{% endif %}
      hx-swap="outerHTML"
      class="lg:flex lg:h-full lg:flex-col">
