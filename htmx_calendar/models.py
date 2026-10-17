@@ -14,6 +14,7 @@ Key concepts:
 from django.conf import settings
 from django.contrib.sites.models import Site as DjangoSite
 from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
 from django.db import models
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
@@ -287,8 +288,19 @@ class EventCategory(models.Model):
     )
     name = models.CharField(max_length=255)
     slug = models.SlugField(max_length=50, blank=True)
+    colour = models.CharField(
+        _("colour"),
+        max_length=7,
+        blank=True,
+        validators=[
+            RegexValidator(r"^#[0-9a-fA-F]{6}\Z", _("Enter a colour as #rrggbb.")),
+        ],
+        help_text=_("Optional, as #rrggbb."),
+    )
+    order = models.IntegerField(_("order"), default=0)
 
     class Meta:
+        ordering = ["order", "name"]
         constraints = [
             models.UniqueConstraint(
                 fields=["calendar", "slug"],
