@@ -7,7 +7,9 @@ is not set. Subclass ``CalendarPolicy`` and override what you need.
 from functools import cache
 
 from django.conf import settings
+from django.contrib.auth.models import Group
 from django.core.signals import setting_changed
+from django.db.models import Q
 
 from .actions import ACTION_ADD_EVENT
 from .actions import ACTION_APPROVE_EVENT
@@ -15,6 +17,7 @@ from .actions import ACTION_DELETE_EVENT
 from .actions import ACTION_EDIT_EVENT
 from .actions import ACTION_PUBLISH_EVENT
 from .actions import ACTION_VIEW
+from .models import Event
 from .models import EventInCalendar
 from .options import import_from_setting
 
@@ -43,6 +46,27 @@ class CalendarPolicy:
         if self.can(user, ACTION_EDIT_EVENT, calendar):
             return set(EventInCalendar.Status.values)
         return {EventInCalendar.Status.PUBLISHED}
+
+    def visible_memberships(self, user, calendar, memberships):
+        """Narrow ``memberships`` (``EventInCalendar`` rows of ``calendar``) to
+        those ``user`` may see.
+
+        Keeps the statuses of ``visible_statuses``; unless ``user`` may edit
+        the calendar's events, keeps only events whose own audience admits
+        ``user``. Viewing the calendar itself (``can(user, "view", calendar)``)
+        is checked by the views and tags. Override it for any other rule; it
+        must return a queryset of ``memberships``.
+        """
+        memberships = memberships.filter(
+            status__in=self.visible_statuses(user, calendar),
+        )
+        if self.can(user, ACTION_EDIT_EVENT, calendar):
+            return memberships
+        return memberships.filter(event__in=audience_events(user))
+
+    def audience_groups(self, calendar):  # noqa: ARG002
+        """Return the groups the event form may offer for ``calendar``."""
+        return Group.objects.all()
 
 
 class DefaultPolicy(CalendarPolicy):
@@ -75,6 +99,18 @@ class ModelPermissionsPolicy(CalendarPolicy):
             return True
         permission = self.PERMISSIONS.get(action)
         return bool(permission and user.has_perm(permission))
+
+
+def audience_events(user):
+    """Return the events whose own audience admits ``user``, as a subquery."""
+    admitted = Q(audience=Event.Audience.CALENDAR)
+    if getattr(user, "is_authenticated", False):
+        admitted |= Q(audience=Event.Audience.AUTHENTICATED)
+        admitted |= Q(
+            audience=Event.Audience.GROUPS,
+            audience_groups__in=user.groups.all(),
+        )
+    return Event.objects.filter(admitted).values("pk")
 
 
 @cache

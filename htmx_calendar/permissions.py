@@ -30,9 +30,11 @@ __all__ = [
     "ACTION_PUBLISH_EVENT",
     "ACTION_VIEW",
     "WRITE_ACTIONS",
+    "audience_groups",
     "calendar_permission_required",
     "can",
     "refuse",
+    "visible_memberships",
     "visible_statuses",
 ]
 
@@ -45,6 +47,16 @@ def can(user, action, calendar, event=None):
 def visible_statuses(user, calendar):
     """Return the membership statuses ``user`` may see on ``calendar``."""
     return get_policy().visible_statuses(user, calendar)
+
+
+def visible_memberships(user, calendar, memberships):
+    """Return the memberships of ``calendar`` that ``user`` may see."""
+    return get_policy().visible_memberships(user, calendar, memberships)
+
+
+def audience_groups(calendar):
+    """Return the groups the event form may offer for ``calendar``."""
+    return get_policy().audience_groups(calendar)
 
 
 def refuse(request):

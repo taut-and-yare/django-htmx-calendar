@@ -2,9 +2,12 @@
 
 from copy import copy
 
+from django.contrib.auth.models import Group
+
 from htmx_calendar.permissions import ACTION_ADD_EVENT
 from htmx_calendar.permissions import ACTION_VIEW
 from htmx_calendar.policy import CalendarPolicy
+from htmx_calendar.policy import DefaultPolicy
 
 
 class GrantAllPolicy(CalendarPolicy):
@@ -44,3 +47,26 @@ class RecordingPolicy(CalendarPolicy):
         # Copy: deleting the event clears its pk, which would break equality.
         RecordingPolicy.calls.append((action, copy(event)))
         return True
+
+
+class HideAllPolicy(DefaultPolicy):
+    """Shows no event to anyone."""
+
+    def visible_memberships(self, user, calendar, memberships):
+        return memberships.none()
+
+
+class CalendarGroupsPolicy(DefaultPolicy):
+    """Offers only the groups named after the calendar: "<slug>-…"."""
+
+    def audience_groups(self, calendar):
+        return Group.objects.filter(name__startswith=f"{calendar.slug}-")
+
+
+class PrivateSlugPolicy(DefaultPolicy):
+    """Calendars whose slug starts with "private" are for logged-in users."""
+
+    def can(self, user, action, calendar, event=None):
+        if action == ACTION_VIEW and calendar.slug.startswith("private"):
+            return user.is_authenticated
+        return super().can(user, action, calendar, event)

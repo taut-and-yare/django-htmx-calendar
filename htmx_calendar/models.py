@@ -94,6 +94,11 @@ class Event(models.Model):
     Events can be linked to multiple calendars via EventInCalendar memberships.
     """
 
+    class Audience(models.TextChoices):
+        CALENDAR = "", _("Same as the calendar")
+        AUTHENTICATED = "authenticated", _("Logged-in users")
+        GROUPS = "groups", _("Chosen groups")
+
     site = models.ForeignKey(
         DjangoSite,
         on_delete=models.CASCADE,
@@ -125,6 +130,20 @@ class Event(models.Model):
     location = models.CharField(max_length=255, verbose_name=_("Location"), blank=True)
     description = models.TextField(verbose_name=_("Description"), blank=True)
     photo = models.ImageField(upload_to="events/", blank=True)
+    audience = models.CharField(
+        _("who can see this event"),
+        max_length=16,
+        blank=True,
+        default=Audience.CALENDAR,
+        choices=Audience.choices,
+    )
+    audience_groups = models.ManyToManyField(
+        "auth.Group",
+        blank=True,
+        related_name="+",
+        verbose_name=_("groups"),
+        help_text=_("Used when only chosen groups may see the event."),
+    )
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,
