@@ -156,3 +156,9 @@ li[data-cal-labels] {
   background: var(--cal-event-colour, #9ca3af);
   vertical-align: middle;
 }
+
+/* Events with an audience of their own, as editors see them. */
+[data-cal-audience] {
+  outline: 1px dashed currentColor;
+  outline-offset: -2px;
+}

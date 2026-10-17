@@ -47,6 +47,7 @@
                         {% for ev in cluster.events %}
                           <a href="#"
                              {% if ev.occ.status != "published" %}data-cal-status="{{ ev.occ.status }}"{% endif %}
+                             {% if cal_can_edit and ev.occ.event.audience %}data-cal-audience="{{ ev.occ.event.audience }}"{% endif %}
                              {% if ev.occ.labels %}data-cal-labels="{{ ev.occ.label_keys }}"{% endif %}
                              hx-get="{% url 'htmx_calendar:event_detail' calendar_slug=calendar.slug event_pk=ev.occ.event.pk %}?start={{ ev.occ.start|date:'c'|urlencode }}"
                              hx-target="#dialog"
@@ -78,6 +79,7 @@
                                width: calc(100% / {{ seg.lane_count }})">
                       <a href="#"
                          {% if seg.occ.status != "published" %}data-cal-status="{{ seg.occ.status }}"{% endif %}
+                         {% if cal_can_edit and seg.occ.event.audience %}data-cal-audience="{{ seg.occ.event.audience }}"{% endif %}
                          {% if seg.occ.labels %}data-cal-labels="{{ seg.occ.label_keys }}"{% endif %}
                          {% if seg.occ.colour %}style="--cal-event-colour: {{ seg.occ.colour }}"{% endif %}
                          hx-get="{% url 'htmx_calendar:event_detail' calendar_slug=calendar.slug event_pk=seg.occ.event.pk %}?start={{ seg.occ.start|date:'c'|urlencode }}"

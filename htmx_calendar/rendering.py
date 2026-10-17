@@ -9,6 +9,8 @@ from .labels import group_labels
 from .labels import used_labels
 from .options import calendar_options
 from .options import registered_template_sets
+from .permissions import ACTION_EDIT_EVENT
+from .permissions import can
 from .permissions import visible_memberships
 from .services import get_daily_context
 from .services import get_monthly_context
@@ -90,4 +92,5 @@ def grid_context(request, calendar, mode, cal_context, label_keys=(), **date_kwa
     ctx["cal_label_groups"] = group_labels(labels)
     ctx["cal_selected_labels"] = {key for key in label_keys if key in offered}
     ctx["cal_grid_url"] = grid_url(calendar, mode, ctx)
+    ctx["cal_can_edit"] = can(request.user, ACTION_EDIT_EVENT, calendar)
     return ctx

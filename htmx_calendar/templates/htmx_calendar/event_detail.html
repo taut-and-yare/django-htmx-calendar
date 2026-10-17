@@ -41,6 +41,12 @@
         {% endfor %}
       </ul>
     {% endif %}
+    {% if can_edit and event.audience %}
+      <p data-cal-event-audience>
+        {% trans "Visible to:" %}
+        {% if event.audience == "authenticated" %}{% trans "logged-in users" %}{% else %}{{ event.audience_groups.all|join:", " }}{% endif %}
+      </p>
+    {% endif %}
     {% if event.description %}
       <div>{{ event.description|linebreaks }}</div>
     {% endif %}

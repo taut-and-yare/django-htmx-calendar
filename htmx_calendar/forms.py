@@ -10,6 +10,7 @@ from .labels import calendar_providers
 from .models import Calendar
 from .models import Event
 from .models import EventInCalendar
+from .permissions import audience_groups
 
 EVENT_TYPE_ONE_OFF = "one_off"
 EVENT_TYPE_RECURRENT = "recurrent"
@@ -24,6 +25,9 @@ class AddEventForm(forms.ModelForm):
     - The event is linked to the calendar via EventInCalendar
     - Label providers that offer a form field add it as ``labels_<provider name>``;
       saving calls the provider's ``save``
+    - The audience: "Chosen groups" and its group checkboxes appear only when the
+      policy's ``audience_groups`` offers a group; groups the form does not offer
+      are kept, and a form posted without the field keeps the event's audience
 
     The form is laid out by ``htmx_calendar/components/event_form_fields.html``.
     """
@@ -65,7 +69,9 @@ class AddEventForm(forms.ModelForm):
             "location",
             "description",
             "photo",
+            "audience",
         ]
+        widgets = {"audience": forms.RadioSelect}
 
     @property
     def media(self):
@@ -84,11 +90,51 @@ class AddEventForm(forms.ModelForm):
             self.label_providers[name] = provider
             if self.instance.pk is not None:
                 self.initial[name] = provider.initial(calendar, self.instance)
+        offered_groups = audience_groups(calendar)
+        groups_offered = offered_groups.exists()
+        self.fields["audience"].required = False
+        self.fields["audience"].choices = [
+            (value, label)
+            for value, label in Event.Audience.choices
+            if value != Event.Audience.GROUPS or groups_offered
+        ]
+        if groups_offered:
+            self.fields["audience_groups"] = forms.ModelMultipleChoiceField(
+                queryset=offered_groups,
+                required=False,
+                widget=forms.CheckboxSelectMultiple,
+                label=_("Groups"),
+            )
+            if self.instance.pk is not None:
+                self.initial["audience_groups"] = list(
+                    self.instance.audience_groups.values_list("pk", flat=True),
+                )
 
     @property
     def label_fields(self):
         """The label providers' bound fields, in provider order."""
         return [self[name] for name in self.label_providers]
+
+    @property
+    def audience_groups_field(self):
+        """The bound group checkboxes, or None when no group is offered."""
+        if "audience_groups" in self.fields:
+            return self["audience_groups"]
+        return None
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if cleaned_data.get("audience") == Event.Audience.GROUPS:
+            if not cleaned_data.get("audience_groups") and not self._kept_groups():
+                self.add_error("audience_groups", _("Choose at least one group."))
+        return cleaned_data
+
+    def _kept_groups(self):
+        """The event's groups the form does not offer; saving keeps them."""
+        if self.instance.pk is None or "audience_groups" not in self.fields:
+            return []
+        offered = self.fields["audience_groups"].queryset
+        return list(self.instance.audience_groups.exclude(pk__in=offered))
 
     def clean_dtstart(self):
         dt = self.cleaned_data["dtstart"]
@@ -132,6 +178,10 @@ class AddEventForm(forms.ModelForm):
                     calendar=self.calendar,
                     defaults={"status": status} if status else {},
                 )
+                if self.cleaned_data.get("audience") == Event.Audience.GROUPS:
+                    instance.audience_groups.set(
+                        [*self._kept_groups(), *self.cleaned_data["audience_groups"]],
+                    )
                 for name, provider in self.label_providers.items():
                     if name in shown:
                         provider.save(self.calendar, instance, self.cleaned_data.get(name))

@@ -14,7 +14,8 @@ class CalendarAdmin(admin.ModelAdmin):
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
     list_display = ("title", "site")
-    list_filter = ("site",)
+    list_filter = ("site", "audience")
+    filter_horizontal = ("audience_groups",)
 
 
 @admin.register(EventCategory)

@@ -52,6 +52,7 @@
 
   function initEventForm(form) {
     var recurrentEl = form.querySelector('[data-cal-show-if-recurrent]');
+    var groupsEl = form.querySelector('[data-cal-show-if-groups]');
     var unavailEls = form.querySelectorAll('[data-cal-hide-if-unavail]');
     var titleInput = form.querySelector('[name=title]');
     // Translated server-side; the literal is only a fallback for a form
@@ -65,6 +66,9 @@
       var isUnavail = unavailCb && unavailCb.checked;
 
       if (recurrentEl) recurrentEl.style.display = isRecurrent ? '' : 'none';
+      var audienceChecked = form.querySelector('[name=audience]:checked');
+      var isGroups = audienceChecked && audienceChecked.value === 'groups';
+      if (groupsEl) groupsEl.style.display = isGroups ? '' : 'none';
       unavailEls.forEach(function (el) { el.style.display = isUnavail ? 'none' : ''; });
 
       if (titleInput) {
@@ -77,7 +81,7 @@
     }
 
     form.addEventListener('change', function (e) {
-      if (e.target.name === 'event_type' || e.target.name === 'unavailability') update();
+      if (e.target.name === 'event_type' || e.target.name === 'unavailability' || e.target.name === 'audience') update();
     });
 
     update();
