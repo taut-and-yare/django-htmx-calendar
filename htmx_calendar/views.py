@@ -34,7 +34,7 @@ from .permissions import ACTION_VIEW
 from .permissions import calendar_permission_required
 from .permissions import can
 from .permissions import refuse
-from .permissions import visible_statuses
+from .permissions import visible_memberships
 from .rendering import embed_context
 from .rendering import embed_from_request
 from .rendering import grid_context
@@ -229,6 +229,17 @@ def add_event_view(
     )
 
 
+def _ensure_visible(request, calendar, membership):
+    """Answer 404 unless ``request.user`` may see ``membership``'s event."""
+    shown = visible_memberships(
+        request.user,
+        calendar,
+        EventInCalendar.objects.filter(pk=membership.pk),
+    )
+    if not shown.exists():
+        raise Http404
+
+
 @calendar_permission_required(ACTION_VIEW)
 @require_http_methods(["GET", "POST"])
 def edit_event_view(
@@ -242,8 +253,7 @@ def edit_event_view(
     event = get_object_or_404(Event, pk=event_pk, site=request.site)
     # Verify the event belongs to this calendar.
     membership = get_object_or_404(EventInCalendar, event=event, calendar=calendar)
-    if membership.status not in visible_statuses(request.user, calendar):
-        raise Http404
+    _ensure_visible(request, calendar, membership)
     can_edit = can(request.user, ACTION_EDIT_EVENT, calendar, event)
 
     if request.method == "POST":
@@ -320,12 +330,11 @@ def event_detail_view(
 
     ``?start=<iso datetime>`` names the occurrence that was clicked, so a
     recurring event shows that occurrence's date rather than its first one.
-    Events whose status the user may not see answer 404.
+    Events the user may not see (status or audience) answer 404.
     """
     event = get_object_or_404(Event, pk=event_pk, site=request.site)
     membership = get_object_or_404(EventInCalendar, event=event, calendar=calendar)
-    if membership.status not in visible_statuses(request.user, calendar):
-        raise Http404
+    _ensure_visible(request, calendar, membership)
 
     start = _parse_occurrence_start(request.GET.get("start")) or event.dtstart
     end = start + timedelta(minutes=event.duration)

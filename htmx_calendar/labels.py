@@ -172,6 +172,18 @@ def calendar_labels(calendar, providers):
     return [label for provider in providers for label in provider.labels(calendar)]
 
 
+def used_labels(calendar, providers, event_ids):
+    """Return the labels at least one of ``event_ids`` carries, in provider order."""
+    used = {
+        label.key
+        for labels in labels_by_event(calendar, providers, event_ids).values()
+        for label in labels
+    }
+    return [
+        label for label in calendar_labels(calendar, providers) if label.key in used
+    ]
+
+
 def group_labels(labels):
     """Return ``[(group, [label, …]), …]``, groups in order of first appearance."""
     groups = {}

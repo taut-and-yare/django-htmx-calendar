@@ -30,7 +30,6 @@ def _occurrences(calendar, label_keys=None):
         calendar,
         start,
         end,
-        include_statuses={EventInCalendar.Status.PUBLISHED},
         label_keys=label_keys,
     )
 

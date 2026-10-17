@@ -55,7 +55,6 @@ def test_occurrences_one_off_event_attaches_categories_and_duration(
         cal,
         window_start,
         window_end,
-        include_statuses={EventInCalendar.Status.PUBLISHED},
     )
 
     assert len(occs) == 1
@@ -102,7 +101,6 @@ def test_occurrences_filter_by_membership_status(django_site1, event_factory):
         cal,
         window_start,
         window_end,
-        include_statuses={EventInCalendar.Status.PUBLISHED},
     )
     assert occs_public == []
 
@@ -110,10 +108,12 @@ def test_occurrences_filter_by_membership_status(django_site1, event_factory):
         cal,
         window_start,
         window_end,
-        include_statuses={
-            EventInCalendar.Status.PENDING,
-            EventInCalendar.Status.PUBLISHED,
-        },
+        memberships=cal.event_memberships.filter(
+            status__in=[
+                EventInCalendar.Status.PENDING,
+                EventInCalendar.Status.PUBLISHED,
+            ],
+        ),
     )
     assert len(occs_admin) == 1
     assert occs_admin[0].status == EventInCalendar.Status.PENDING
@@ -155,7 +155,6 @@ def test_occurrences_override_cancel_removes_instance(django_site1, event_factor
         cal,
         window_start,
         window_end,
-        include_statuses={EventInCalendar.Status.PUBLISHED},
     )
 
     assert occs == []
@@ -204,7 +203,6 @@ def test_occurrences_override_move_into_window_includes_occurrence(
         cal,
         window_start,
         window_end,
-        include_statuses={EventInCalendar.Status.PUBLISHED},
     )
 
     assert len(occs) == 1
@@ -250,7 +248,6 @@ def test_occurrences_override_duration_changes_end(django_site1, event_factory):
         cal,
         window_start,
         window_end,
-        include_statuses={EventInCalendar.Status.PUBLISHED},
     )
 
     assert len(occs) == 1
@@ -294,7 +291,6 @@ def test_occurrences_override_title_and_location(django_site1, event_factory):
         cal,
         window_start,
         window_end,
-        include_statuses={EventInCalendar.Status.PUBLISHED},
     )
 
     assert len(occs) == 1
@@ -342,7 +338,6 @@ def test_occurrences_override_move_outside_window_excludes_occurrence(
         cal,
         window_start,
         window_end,
-        include_statuses={EventInCalendar.Status.PUBLISHED},
     )
 
     assert occs == []

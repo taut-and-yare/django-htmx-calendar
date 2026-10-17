@@ -10,7 +10,7 @@ Core ideas:
   `EventOccurrenceOverride`.
 
 Public entry points:
-- occurrences_for_calendar_between(calendar, start, end, include_statuses)
+- occurrences_for_calendar_between(calendar, start, end, memberships=…)
 - occurrences_for_membership_between(membership, start, end)
 - bounds_from_context(context)
 
@@ -25,7 +25,9 @@ Typical usage (e.g. in a view):
         calendar,
         start,
         end,
-        include_statuses={EventInCalendar.Status.PUBLISHED},
+        memberships=visible_memberships(
+            user, calendar, calendar.event_memberships.all()
+        ),
     )
 
     enrich_context_with_events(ctx, occurrences)
@@ -284,12 +286,21 @@ def occurrences_for_membership_between(
     return out
 
 
+def public_memberships(calendar):
+    """Return the memberships anyone may see: published events without an
+    audience of their own."""
+    return calendar.event_memberships.filter(
+        status=EventInCalendar.Status.PUBLISHED,
+        event__audience=Event.Audience.CALENDAR,
+    )
+
+
 def occurrences_for_calendar_between(
     calendar: Calendar,
     start: datetime,
     end: datetime,
     *,
-    include_statuses: set[str] | None = None,
+    memberships=None,
     label_keys: list[str] | None = None,
     providers: list | None = None,
 ) -> list[Occurrence]:
@@ -298,8 +309,10 @@ def occurrences_for_calendar_between(
     Args:
         calendar: Calendar to expand.
         start/end: Aware datetimes defining the window.
-        include_statuses: If provided, only memberships with these statuses are
-            included.
+        memberships: The calendar's memberships to expand, already narrowed to
+            what the viewer may see (see
+            ``htmx_calendar.permissions.visible_memberships``). Defaults to
+            published events without an audience of their own.
         label_keys: If provided, only events carrying the selected labels: OR
             within a label group, AND across groups. Keys the calendar's
             providers do not offer are ignored.
@@ -311,10 +324,9 @@ def occurrences_for_calendar_between(
     if providers is None:
         providers = calendar_providers(calendar)
 
-    memberships = calendar.event_memberships.select_related("event").all()
-
-    if include_statuses is not None:
-        memberships = memberships.filter(status__in=include_statuses)
+    if memberships is None:
+        memberships = public_memberships(calendar)
+    memberships = memberships.select_related("event")
 
     if label_keys:
         events = Event.objects.filter(calendar_memberships__calendar=calendar)
@@ -351,7 +363,7 @@ def get_monthly_context(
     calendar: Calendar,
     year: int | None = None,
     month: int | None = None,
-    statuses: set[str] | None = None,
+    memberships=None,
     label_keys: list[str] | None = None,
     providers: list | None = None,
 ) -> dict:
@@ -371,11 +383,7 @@ def get_monthly_context(
         calendar,
         start,
         end,
-        include_statuses=(
-            set(statuses)
-            if statuses is not None
-            else {EventInCalendar.Status.PUBLISHED}
-        ),
+        memberships=memberships,
         label_keys=label_keys,
         providers=providers,
     )
@@ -402,7 +410,7 @@ def get_monthly_context(
 def get_yearly_context(
     calendar: Calendar,
     year: int | None = None,
-    statuses: set[str] | None = None,
+    memberships=None,
     label_keys: list[str] | None = None,
     providers: list | None = None,
 ) -> dict:
@@ -421,11 +429,7 @@ def get_yearly_context(
         calendar,
         start,
         end,
-        include_statuses=(
-            set(statuses)
-            if statuses is not None
-            else {EventInCalendar.Status.PUBLISHED}
-        ),
+        memberships=memberships,
         label_keys=label_keys,
         providers=providers,
     )
@@ -449,7 +453,7 @@ def get_daily_context(
     year: int | None = None,
     month: int | None = None,
     day: int | None = None,
-    statuses: set[str] | None = None,
+    memberships=None,
     label_keys: list[str] | None = None,
     providers: list | None = None,
 ) -> dict:
@@ -469,11 +473,7 @@ def get_daily_context(
         calendar,
         start,
         end,
-        include_statuses=(
-            set(statuses)
-            if statuses is not None
-            else {EventInCalendar.Status.PUBLISHED}
-        ),
+        memberships=memberships,
         label_keys=label_keys,
         providers=providers,
     )
@@ -504,7 +504,7 @@ def get_weekly_context(
     calendar: Calendar,
     year: int | None = None,
     week: int | None = None,
-    statuses: set[str] | None = None,
+    memberships=None,
     label_keys: list[str] | None = None,
     providers: list | None = None,
 ) -> dict:
@@ -524,11 +524,7 @@ def get_weekly_context(
         calendar,
         start,
         end,
-        include_statuses=(
-            set(statuses)
-            if statuses is not None
-            else {EventInCalendar.Status.PUBLISHED}
-        ),
+        memberships=memberships,
         label_keys=label_keys,
         providers=providers,
     )
