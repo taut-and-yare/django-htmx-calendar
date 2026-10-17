@@ -32,9 +32,21 @@ All notable changes to this project are documented here.
 - `occurrences_for_membership_between` no longer reads the membership's
   categories; it takes the occurrence labels as `labels=`
   (`occurrences_for_calendar_between` passes them).
+- The grid builders (`get_monthly_context` and the others) take
+  `memberships=` (the calendar's memberships the viewer may see) instead of
+  `statuses=`, and `occurrences_for_calendar_between` takes `memberships=`
+  instead of `include_statuses=`. Without it they show published events
+  without an audience of their own.
+- The legend lists only labels carried by at least one event the visitor
+  can see, so categories no event uses no longer appear.
 
 ### Added
 
+- **Event audiences**: an event is as visible as its calendar unless it has
+  an audience of its own — logged-in users, or chosen groups — set in the
+  event form or the admin. Outside its audience an event leaves no trace.
+  Policies gain `visible_memberships(user, calendar, memberships)` and
+  `audience_groups(calendar)`, both with defaults.
 - Per-calendar options (`views`, `default_view`, `template_set` and
   `label_providers`), resolved through the embed, the calendar's field,
   `CALENDAR_RULES`, `CALENDAR_DEFAULTS` and the package defaults. Editable in
@@ -115,7 +127,10 @@ All notable changes to this project are documented here.
 7. To offer month and day only on renaud, set the calendar's views in the
    Wagtail snippet, or return `{"views": ["monthly", "daily"]}` for renaud's
    site from `CALENDAR_RULES`.
-8. Run `migrate`.
+8. If the sites use groups for event audiences, override
+   `audience_groups(calendar)` in their policy so each site's form offers
+   only its own groups.
+9. Run `migrate`.
 
 
 ## [0.4.0] — unreleased

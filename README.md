@@ -173,6 +173,37 @@ In templates:
 A visitor refused `view` is sent to the login page; a logged-in user gets
 403.
 
+### Who can see an event
+
+By default an event is exactly as visible as its calendar. An event can be
+given an audience of its own in the event form or the admin, which narrows
+that: **Logged-in users**, or **Chosen groups** (logged-in users in at least
+one of the event's groups). Users who may edit the calendar see every event,
+with restricted ones marked. Outside its audience an event leaves no trace:
+it is not in the grids, the "+N more" counts or the legend, and its URLs
+answer 404.
+
+The policy decides, with two methods you can override:
+
+- `visible_memberships(user, calendar, memberships)` receives a queryset of
+  the calendar's `EventInCalendar` rows and returns those `user` may see.
+  The default applies `visible_statuses` and the audience rule above; return
+  a narrowed queryset for any other rule.
+- `audience_groups(calendar)` returns the groups the event form offers
+  ("Chosen groups" appears only when it returns at least one). The default
+  is every group; on a project with several sites, return each site's own:
+
+```python
+from django.contrib.auth.models import Group
+
+from htmx_calendar.policy import DefaultPolicy
+
+
+class SitePolicy(DefaultPolicy):
+    def audience_groups(self, calendar):
+        return Group.objects.filter(name__startswith=f"{calendar.site.domain}:")
+```
+
 ## 6. Template customisation
 
 Set your project's base template:
@@ -350,7 +381,8 @@ def rules(calendar):
 Events can carry **labels** (categories, tags, …). The calendar colours an
 event by its first coloured label, lists an event's labels in its summary,
 and, above the grid, shows a legend whose checkboxes filter the grid. The
-legend appears only when the calendar has labels.
+legend appears only when the calendar has labels. It lists only labels
+carried by at least one event the visitor can see.
 
 Filtering happens on the server: choosing labels re-fetches the grid shown
 with `label=<key>` repeated, and navigating keeps the selection. Labels of
