@@ -216,6 +216,7 @@ def test_a_selected_hidden_label_is_dropped(client, categorised):
     response = _grid(client, categorised, query="?label=category:board")
 
     assert response.context["cal_selected_labels"] == set()
+    assert "Outing" in response.content.decode()
 
 
 @pytest.mark.django_db

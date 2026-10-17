@@ -77,16 +77,16 @@ def grid_context(request, calendar, mode, cal_context, label_keys=(), **date_kwa
         calendar,
         calendar.event_memberships.all(),
     )
+    labels = used_labels(calendar, providers, visible.values("event_id"))
+    offered = {label.key for label in labels}
     ctx = CONTEXT_BUILDERS[mode](
         calendar,
         memberships=visible,
-        label_keys=list(label_keys),
+        label_keys=[key for key in label_keys if key in offered],
         providers=providers,
         **date_kwargs,
     )
     ctx.update(cal_context)
-    labels = used_labels(calendar, providers, visible.values("event_id"))
-    offered = {label.key for label in labels}
     ctx["cal_label_groups"] = group_labels(labels)
     ctx["cal_selected_labels"] = {key for key in label_keys if key in offered}
     ctx["cal_grid_url"] = grid_url(calendar, mode, ctx)
