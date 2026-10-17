@@ -29,6 +29,9 @@ All notable changes to this project are documented here.
   `htmx_calendar.labels.Label`) replaces it. Template overrides that read
   `e.categories` should read `e.labels`.
 - Categories sort by their new `order`, then name.
+- `occurrences_for_membership_between` no longer reads the membership's
+  categories; it takes the occurrence labels as `labels=`
+  (`occurrences_for_calendar_between` passes them).
 
 ### Added
 
@@ -60,6 +63,8 @@ All notable changes to this project are documented here.
   and `order` and is editable in the Django admin, as a Wagtail snippet and
   in the event form.
 - A system check (`htmx_calendar.E004`) for `CALENDAR_LABEL_PROVIDERS`.
+- French translations for the new strings (labels, categories, the calendar
+  options and the "Can publish events" permission).
 
 ### Upgrading (multi_site)
 
@@ -100,10 +105,17 @@ All notable changes to this project are documented here.
    and add `{% load cal_tags %}`, so they pick up the set's other files.
    Without this, an include by path resolves to the package's file and
    renaud silently loses its own header.
-6. To offer month and day only on renaud, set the calendar's views in the
+6. renaud's own overrides of the grids and the header render none of the
+   label markup. To show categories on renaud, add
+   `data-cal-labels`/`--cal-event-colour` on the event elements and the
+   `{% if cal_label_groups %}hx-include="…"{% endif %}` line on the grid
+   roots as the package's grids do (or extend the package templates and
+   replace blocks instead of copying them). renaud's event form gains a
+   "Categories" field as soon as its calendar has categories.
+7. To offer month and day only on renaud, set the calendar's views in the
    Wagtail snippet, or return `{"views": ["monthly", "daily"]}` for renaud's
    site from `CALENDAR_RULES`.
-7. Run `migrate`.
+8. Run `migrate`.
 
 
 ## [0.4.0] — unreleased

@@ -255,7 +255,18 @@ It is what makes every HTMX request sent from inside an embedded calendar
 repeat the embed's set. Extending the package template and replacing a block
 keeps it automatically. It relies on htmx attribute inheritance, htmx's
 default; a host that sets `htmx.config.disableInheritance` must add
-`hx-inherit="hx-vals"` on those elements.
+`hx-inherit="hx-vals hx-include"` on those elements.
+
+The four grid roots also keep this line, which keeps the selected labels
+during navigation:
+
+```django
+{% if cal_label_groups %}hx-include="#{{ calendar.slug }}-{{ view_mode }}-grid [data-cal-label-filter]"{% endif %}
+```
+
+A replacement of `event_form_fields` keeps the
+`{% for field in form.label_fields %}` loop with its `labels_shown` hidden
+marker; without it, editors cannot set labels, and labels are left as they are.
 
 Inside package templates, components are pulled in with
 `{% cal_include "<name>" %}`, which follows the calendar's set; use it in
