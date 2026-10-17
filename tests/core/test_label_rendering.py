@@ -96,7 +96,23 @@ def test_navigation_keeps_the_selected_labels(client, calendar, show, mode):
     body = _grid(client, calendar, mode)
 
     root = re.search(r'<div id="[^"]+-grid"[^>]*>', body).group(0)
-    assert f'hx-include="#{calendar.slug}-label-filter"' in root
+    assert f'hx-include="#{calendar.slug}-{mode}-grid [data-cal-label-filter]"' in root
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("mode", ["monthly", "weekly", "daily", "yearly"])
+def test_no_hx_include_without_labels(client, calendar, mode):
+    body = _grid(client, calendar, mode)
+
+    root = re.search(r'<div id="[^"]+-grid"[^>]*>', body).group(0)
+    assert "hx-include" not in root
+
+
+@pytest.mark.django_db
+def test_legend_checkboxes_have_ids_so_focus_survives_a_swap(client, calendar, show):
+    body = _grid(client, calendar, "monthly")
+
+    assert f'id="{calendar.slug}-monthly-label-1-1"' in body
 
 
 @pytest.mark.django_db

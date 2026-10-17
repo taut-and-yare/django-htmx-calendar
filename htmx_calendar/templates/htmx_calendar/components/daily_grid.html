@@ -2,7 +2,7 @@
 <div id="{{ calendar.slug }}-daily-grid"
      hx-get="{% url 'htmx_calendar:daily' calendar_slug=calendar.slug year=year month=month day=day %}"
      hx-trigger="calendar:{{ calendar.slug }}:changed from:body"
-     hx-include="#{{ calendar.slug }}-label-filter"
+     {% if cal_label_groups %}hx-include="#{{ calendar.slug }}-{{ view_mode }}-grid [data-cal-label-filter]"{% endif %}
      {% if cal_embed_vals %}hx-vals="{{ cal_embed_vals }}"{% endif %}
      hx-swap="outerHTML"
      class="flex h-full flex-col">

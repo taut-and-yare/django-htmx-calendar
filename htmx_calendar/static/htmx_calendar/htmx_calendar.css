@@ -141,6 +141,10 @@
   box-shadow: inset 3px 0 0 var(--cal-event-colour, transparent);
 }
 
+li[data-cal-labels] {
+  padding-inline-start: 0.375rem;
+}
+
 /* A label's swatch, in the legend and the event summary. */
 [data-cal-label]::before {
   content: "";

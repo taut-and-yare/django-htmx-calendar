@@ -12,7 +12,7 @@
       <legend class="float-left mr-1 font-semibold text-gray-900">{{ group }}</legend>
       {% for label in labels %}
         <label class="inline-flex items-center gap-1.5">
-          <input type="checkbox" name="label" value="{{ label.key }}"{% if label.key in cal_selected_labels %} checked{% endif %}>
+          <input type="checkbox" id="{{ calendar.slug }}-{{ view_mode }}-label-{{ forloop.parentloop.counter }}-{{ forloop.counter }}" name="label" value="{{ label.key }}"{% if label.key in cal_selected_labels %} checked{% endif %}>
           <span data-cal-label="{{ label.key }}"{% if label.css_colour %} style="--cal-event-colour: {{ label.css_colour }}"{% endif %}>{{ label.name }}</span>
         </label>
       {% endfor %}
