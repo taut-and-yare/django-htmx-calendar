@@ -78,3 +78,25 @@ class NoteProvider(LabelProvider):
 
     def save(self, calendar, event, value):
         NoteProvider.saved.append((calendar.pk, event.pk, value))
+
+
+class FailingProvider(LabelProvider):
+    """Offers a form field whose save always fails."""
+
+    verbose_name = "Failing"
+
+    def labels(self, calendar):
+        return []
+
+    def labels_for_events(self, calendar, event_ids):
+        return {}
+
+    def filter_events(self, calendar, events, keys):
+        return events
+
+    def form_field(self, calendar):
+        return forms.CharField(required=False, label="Failing")
+
+    def save(self, calendar, event, value):
+        msg = "provider failed"
+        raise RuntimeError(msg)

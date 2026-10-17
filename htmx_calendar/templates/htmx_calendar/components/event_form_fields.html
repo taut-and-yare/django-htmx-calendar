@@ -20,6 +20,7 @@
   {% cal_include "form_field" field=form.description %}
   {% cal_include "form_field" field=form.photo %}
   {% for field in form.label_fields %}
+    <input type="hidden" name="labels_shown" value="{{ field.name }}">
     {% cal_include "form_field" field=field %}
   {% endfor %}
 </div>

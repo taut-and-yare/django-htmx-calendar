@@ -2,8 +2,6 @@ from datetime import date
 from datetime import datetime
 
 import pytest
-from django.db import connection
-from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
@@ -113,17 +111,25 @@ def test_unknown_keys_do_not_filter(day):
 
 
 @pytest.mark.django_db
-def test_label_queries_do_not_grow_with_events(day, concert, talk, event_factory):
-    with CaptureQueriesContext(connection) as few:
-        _titles(day, [])
+@pytest.mark.parametrize("keys", [[], ["category:concert"]])
+def test_label_queries_do_not_grow_with_events(
+    day,
+    concert,
+    talk,
+    event_factory,
+    django_assert_max_num_queries,
+    keys,
+):
+    with django_assert_max_num_queries(50) as few:
+        _titles(day, keys)
     _event(event_factory, day, "Bravo", 15, concert)
     _event(event_factory, day, "Cello", 16, talk)
     _event(event_factory, day, "Delta", 17, concert)
 
-    with CaptureQueriesContext(connection) as many:
-        _titles(day, [])
+    with django_assert_max_num_queries(50) as many:
+        _titles(day, keys)
 
-    assert len(many) == len(few)
+    assert len(many.captured_queries) == len(few.captured_queries)
 
 
 @pytest.mark.django_db

@@ -1,4 +1,5 @@
 from django import forms
+from django.db import transaction
 from django.forms import Media
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -100,6 +101,11 @@ class AddEventForm(forms.ModelForm):
 
         ``status`` only applies when the membership is created, and
         ``created_by`` only when the event is; editing keeps both.
+
+        Label fields are saved only with ``commit=True``, and only for the
+        fields the form template marked as shown with ``labels_shown`` (the
+        package's template does), so an override that leaves them out keeps
+        the labels. Everything is saved in one transaction.
         """
         instance = super().save(commit=False)
         if instance.pk is None and created_by is not None:
@@ -118,13 +124,23 @@ class AddEventForm(forms.ModelForm):
             instance.recurrences = Recurrence(rdates=[dtstart])
 
         if commit:
-            instance.save()
-            EventInCalendar.objects.get_or_create(
-                event=instance,
-                calendar=self.calendar,
-                defaults={"status": status} if status else {},
-            )
-            for name, provider in self.label_providers.items():
-                provider.save(self.calendar, instance, self.cleaned_data.get(name))
+            shown = self._shown_label_fields()
+            with transaction.atomic():
+                instance.save()
+                EventInCalendar.objects.get_or_create(
+                    event=instance,
+                    calendar=self.calendar,
+                    defaults={"status": status} if status else {},
+                )
+                for name, provider in self.label_providers.items():
+                    if name in shown:
+                        provider.save(self.calendar, instance, self.cleaned_data.get(name))
 
         return instance
+
+    def _shown_label_fields(self):
+        """The label field names the submitted form said it displayed."""
+        if hasattr(self.data, "getlist"):
+            return set(self.data.getlist("labels_shown"))
+        shown = self.data.get("labels_shown", [])
+        return {shown} if isinstance(shown, str) else set(shown)

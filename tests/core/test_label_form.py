@@ -5,6 +5,7 @@ from django.urls import reverse
 
 from htmx_calendar.forms import AddEventForm
 from htmx_calendar.models import Calendar
+from htmx_calendar.models import Event
 from htmx_calendar.models import EventCategory
 from htmx_calendar.models import EventInCalendar
 from tests.core.helpers import event_url
@@ -55,7 +56,7 @@ def test_adding_an_event_saves_its_categories(client, staff_user, calendar, conc
     post_add_event(
         client,
         calendar,
-        {**one_off_data("Show"), "labels_categories": [concert.pk]},
+        {**one_off_data("Show"), "labels_categories": [concert.pk], "labels_shown": ["labels_categories"]},
     )
 
     membership = EventInCalendar.objects.get(calendar=calendar, event__title="Show")
@@ -71,7 +72,7 @@ def test_a_category_of_another_calendar_is_refused(client, staff_user, calendar,
     response = post_add_event(
         client,
         calendar,
-        {**one_off_data("Show"), "labels_categories": [fair.pk]},
+        {**one_off_data("Show"), "labels_categories": [fair.pk], "labels_shown": ["labels_categories"]},
     )
 
     assert response.status_code == HTTPStatus.OK
@@ -104,7 +105,7 @@ def test_editing_an_event_replaces_its_categories(
 
     client.post(
         event_url("edit_event", calendar, event),
-        data={**one_off_data("Show"), "labels_categories": [concert.pk]},
+        data={**one_off_data("Show"), "labels_categories": [concert.pk], "labels_shown": ["labels_categories"]},
     )
 
     assert list(membership.categories.all()) == [concert]
@@ -135,7 +136,76 @@ def test_a_host_provider_edits_through_its_interface(
 
     client.post(
         event_url("edit_event", note_calendar, event),
-        data={**one_off_data("Show"), "labels_notes": "hello"},
+        data={**one_off_data("Show"), "labels_notes": "hello", "labels_shown": ["labels_notes"]},
     )
 
     assert NoteProvider.saved == [(note_calendar.pk, event.pk, "hello")]
+
+
+@pytest.mark.django_db
+def test_the_form_marks_the_label_fields_it_shows(client, staff_user, calendar, concert):
+    client.force_login(staff_user)
+    url = reverse("htmx_calendar:add_event", kwargs={"calendar_slug": calendar.slug})
+
+    body = client.get(url).content.decode()
+
+    assert 'name="labels_shown" value="labels_categories"' in body
+
+
+@pytest.mark.django_db
+def test_clearing_all_categories_empties_them(
+    client,
+    staff_user,
+    calendar,
+    concert,
+    event_factory,
+):
+    event = linked_event(event_factory, calendar, title="Show")
+    membership = EventInCalendar.objects.get(calendar=calendar, event=event)
+    membership.categories.add(concert)
+    client.force_login(staff_user)
+
+    client.post(
+        event_url("edit_event", calendar, event),
+        data={**one_off_data("Show"), "labels_shown": ["labels_categories"]},
+    )
+
+    assert list(membership.categories.all()) == []
+
+
+@pytest.mark.django_db
+def test_a_form_without_the_label_fields_keeps_the_categories(
+    client,
+    staff_user,
+    calendar,
+    concert,
+    event_factory,
+):
+    event = linked_event(event_factory, calendar, title="Show")
+    membership = EventInCalendar.objects.get(calendar=calendar, event=event)
+    membership.categories.add(concert)
+    client.force_login(staff_user)
+
+    client.post(
+        event_url("edit_event", calendar, event),
+        data=one_off_data("Show"),
+    )
+
+    assert list(membership.categories.all()) == [concert]
+
+
+@pytest.mark.django_db
+def test_a_failing_provider_saves_nothing(client, staff_user, calendar, settings):
+    settings.CALENDAR_LABEL_PROVIDERS = {"failing": "tests.core.labels.FailingProvider"}
+    calendar.label_providers = ["failing"]
+    calendar.save()
+    client.force_login(staff_user)
+
+    with pytest.raises(RuntimeError, match="provider failed"):
+        post_add_event(
+            client,
+            calendar,
+            {**one_off_data("Doomed"), "labels_shown": ["labels_failing"]},
+        )
+
+    assert not Event.objects.filter(title="Doomed").exists()
