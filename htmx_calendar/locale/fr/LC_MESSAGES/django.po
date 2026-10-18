@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-htmx-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-18 08:34+0000\n"
+"POT-Creation-Date: 2026-10-18 09:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -352,6 +352,45 @@ msgstr "Annuler"
 msgid "Save"
 msgstr "Enregistrer"
 
-#: views.py:295
+#: views.py:296
 msgid "Edit event"
 msgstr "Modifier l’événement"
+
+#: wagtail_mixins.py:50
+msgid "calendar"
+msgstr "calendrier"
+
+#: wagtail_mixins.py:52
+msgid "event start"
+msgstr "début de l’événement"
+
+#: wagtail_mixins.py:54
+msgid "event end"
+msgstr "fin de l’événement"
+
+#: wagtail_mixins.py:57
+msgid "Optional; one hour after the start by default."
+msgstr "Facultatif ; une heure après le début par défaut."
+
+#: wagtail_mixins.py:59
+msgid "event location"
+msgstr "lieu de l’événement"
+
+#: wagtail_mixins.py:74
+msgid "Calendar"
+msgstr "Calendrier"
+
+#: wagtail_mixins.py:90
+msgid ""
+"Set both a calendar and a start to put this page in a calendar, or neither."
+msgstr ""
+"Indiquez à la fois un calendrier et un début pour placer cette page dans un "
+"calendrier, ou aucun des deux."
+
+#: wagtail_mixins.py:97
+msgid "The end must be after the start."
+msgstr "La fin doit être après le début."
+
+#: wagtail_mixins.py:101
+msgid "An event can last at most 22 days."
+msgstr "Un événement dure au plus 22 jours."

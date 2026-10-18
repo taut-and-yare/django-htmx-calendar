@@ -12,4 +12,7 @@ INSTALLED_APPS = INSTALLED_APPS + [
     "wagtail.sites",
     "wagtail.users",
     "wagtail.embeds",
+    "tests.wagtailapp",
 ]
+
+ROOT_URLCONF = "tests.urls_wagtail"
