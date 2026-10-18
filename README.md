@@ -455,13 +455,82 @@ colour, the CSS variable `--cal-event-colour`. The package stylesheet draws
 a bar on the event's leading edge and a swatch in the legend; override
 `[data-cal-labels]` and `[data-cal-label]` to change them.
 
-## 9. django CMS
+## 9. Events from other apps
+
+Another app can put its own objects in a calendar (a blog post that is also
+an event, …), with no calendar UI. The app owns the data and calls the
+package from its own code; the calendar follows.
+
+```python
+from htmx_calendar.api import remove_event, save_event
+
+save_event(
+    post,
+    calendars=[calendar],
+    title=post.title,
+    start=post.event_start,
+    duration=90,            # minutes
+    location=post.place,
+)
+remove_event(post)          # when the post is withdrawn or deleted
+```
+
+- Each event remembers its source: calling `save_event` again updates the
+  same event, in exactly the calendars given (all of one site).
+  `event_for(source)` finds it.
+- Events made this way are **published** in their calendars (publishing the
+  source is the approval), have no description, and are **read-only in the
+  calendar**: their summary has a "Read more" link to the source and, for
+  editors, an Edit link to the source's editor; the calendar's own edit and
+  delete refuse them. Edits made to them in the Django admin are overwritten
+  at the next `save_event`. An event whose source no longer exists can be
+  deleted from the calendar.
+- `categories=[slugs]` sets their categories (`None`, the default, leaves
+  them); `audience=` and `audience_groups=` set who can see them (section 5).
+  A label provider over your own tags labels them with no extra code.
+- The source names its links with two optional methods:
+  `get_calendar_event_url(request)` (else `get_absolute_url()` is used) and
+  `get_calendar_event_edit_url(request)`.
+
+### Wagtail pages
+
+```python
+from wagtail.models import Page
+
+from htmx_calendar.wagtail_mixins import CalendarEventPageMixin
+
+
+class BlogPage(CalendarEventPageMixin, Page):
+    content_panels = [
+        *Page.content_panels,
+        *CalendarEventPageMixin.calendar_event_panels,
+    ]
+```
+
+The mixin adds a "Calendar" panel (calendar, start, end, place; make a
+migration). A page with a calendar and a start is in that calendar while it
+is live: publishing (including scheduled publishing and workflow approval)
+adds or updates its event, unpublishing and deleting remove it, and drafts
+never reach the calendar. The page's privacy setting gives the event's
+audience (logged-in users, groups; a password-protected page is visible to
+editors only). Override `get_calendar_event_data()` to change what is sent,
+e.g. to map tags to categories. Page aliases get no event of their own (the
+original's event stands for both).
+
+Some Wagtail operations change a page without going through its `save()`:
+scheduled expiry, the admin's bulk unpublish, privacy changes, moving a page
+under a restricted section, and bulk updates. Run
+`manage.py sync_calendar_events` regularly to re-sync every page that uses
+the mixin, in the same cron as Wagtail's `publish_scheduled`; it is safe to
+run at any time.
+
+## 10. django CMS
 
 The django CMS plugin is not maintained at present and is not tested. It was
 last tested with 0.3.1. The code is still in the package (`cms_plugins.py`,
 the `cms` extra).
 
-## 10. Wagtail integration
+## 11. Wagtail integration
 
 ```bash
 pip install "django-htmx-calendar[wagtail]"
@@ -493,7 +562,7 @@ class MyCalendarViewSet(CalendarSnippetViewSet):
 site. The render-time `calendar_permission_required` check is the final
 safety net for cross-site data.
 
-## 11. Development
+## 12. Development
 
 ```bash
 make dev            # first-time setup: create .venv (Python 3.12+), migrate and seed the sandboxes
@@ -505,7 +574,7 @@ make test-matrix    # every supported Python/Django/Wagtail combination, through
 
 Run `make help` for the full list of targets.
 
-## 12. Settings reference
+## 13. Settings reference
 
 | Setting | Type | Default | Description |
 |---|---|---|---|
