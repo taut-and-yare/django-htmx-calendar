@@ -96,6 +96,14 @@ def test_calendars_of_two_sites_are_refused(calendar, other_site, article):
 
 
 @pytest.mark.django_db
+def test_an_unsaved_source_is_refused(calendar):
+    with pytest.raises(ValueError, match="saved source"):
+        save_event(Article(title="Unsaved"), calendars=[calendar], title="Fair", start=_start())
+
+    assert not Event.objects.exists()
+
+
+@pytest.mark.django_db
 def test_no_calendar_is_refused(article):
     with pytest.raises(ValueError, match="one site"):
         save_event(article, calendars=[], title="Fair", start=_start())

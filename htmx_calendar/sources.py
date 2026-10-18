@@ -1,5 +1,6 @@
 """Links from an event made through ``htmx_calendar.api`` to its source."""
 
+from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
 
 
@@ -11,7 +12,7 @@ def existing_source(event):
     """
     if not event.source_type_id:
         return None
-    model = event.source_type.model_class()
+    model = ContentType.objects.get_for_id(event.source_type_id).model_class()
     if model is None:
         return None
     try:

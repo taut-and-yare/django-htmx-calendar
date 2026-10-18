@@ -21,10 +21,19 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         if CalendarEventPageMixin is None:
-            msg = "sync_calendar_events needs Wagtail."
+            msg = "sync_calendar_events needs Wagtail in INSTALLED_APPS."
             raise CommandError(msg)
         count = 0
+        failures = 0
         for page in Page.objects.type(CalendarEventPageMixin).specific().iterator():
-            page.sync_calendar_event()
-            count += 1
+            try:
+                page.sync_calendar_event()
+            except Exception as exc:  # noqa: BLE001 - one bad page must not stop the rest
+                failures += 1
+                self.stderr.write(f"Page {page.pk} ({page.title}): {exc}")
+            else:
+                count += 1
         self.stdout.write(f"Synced {count} pages.")
+        if failures:
+            msg = f"{failures} pages could not be synced."
+            raise CommandError(msg)

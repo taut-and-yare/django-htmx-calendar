@@ -4,6 +4,11 @@ Each event made here remembers its source (a blog post, …): calling
 ``save_event`` again updates the same event, ``remove_event`` deletes it.
 Events made here are published in their calendars and edited only at their
 source.
+
+An event is keyed by its source's **concrete model** and pk, so call
+``save_event`` / ``remove_event`` / ``event_for`` with the same (specific)
+class every time: a Wagtail page's specific instance, not a base ``Page``.
+Every ``save_event`` re-publishes the event's memberships in ``calendars``.
 """
 
 from django.contrib.contenttypes.models import ContentType
@@ -50,6 +55,9 @@ def save_event(  # noqa: PLR0913
     to one site. ``categories``: ``None`` keeps the event's categories, a
     list of slugs sets them in each calendar (unknown slugs are ignored).
     """
+    if source.pk is None:
+        msg = "save_event needs a saved source."
+        raise ValueError(msg)
     calendars = list(calendars)
     sites = {calendar.site_id for calendar in calendars}
     if len(sites) != 1:

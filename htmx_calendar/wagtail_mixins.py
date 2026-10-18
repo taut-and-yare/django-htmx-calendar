@@ -166,7 +166,7 @@ class CalendarEventPageMixin(models.Model):
         return Event.Audience.AUTHENTICATED, []
 
     def get_calendar_event_url(self, request):
-        return self.get_url(request)
+        return self.get_url(request) if self.live else ""
 
     def get_calendar_event_edit_url(self, request):  # noqa: ARG002
         try:

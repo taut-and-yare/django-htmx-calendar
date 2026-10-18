@@ -60,6 +60,14 @@
             onclick="window.dispatchEvent(new CustomEvent('close-modal'))">
       {% trans "Close" %}
     </button>
+    {% if can_delete and source_missing %}
+      <button type="button"
+              hx-post="{% url 'htmx_calendar:delete_event' calendar_slug=calendar.slug event_pk=event.pk %}"
+              hx-confirm="{% trans 'Delete this event?' %}"
+              class="rounded-md px-3 py-2 text-sm font-semibold text-red-600 ring-1 ring-inset ring-red-300 hover:bg-red-50">
+        {% trans "Delete" %}
+      </button>
+    {% endif %}
     {% if can_edit %}
       {% if event.source_type_id %}
         {% if source_edit_url %}

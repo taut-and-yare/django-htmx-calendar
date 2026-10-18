@@ -350,8 +350,11 @@ def event_detail_view(
             "start": start,
             "end": end,
             "can_edit": can(request.user, ACTION_EDIT_EVENT, calendar, event),
+            "can_delete": can(request.user, ACTION_DELETE_EVENT, calendar, event),
             "source_url": source_url,
             "source_edit_url": source_edit_url,
+            "source_missing": bool(event.source_type_id)
+            and existing_source(event) is None,
             "event_labels": labels_by_event(calendar, providers, [event.pk]).get(
                 event.pk,
                 (),

@@ -77,6 +77,24 @@ def test_editors_get_the_source_edit_link(client, staff_user, calendar, notice):
 
 
 @pytest.mark.django_db
+def test_the_summary_of_an_orphan_offers_delete_to_editors(
+    client,
+    staff_user,
+    calendar,
+    notice,
+):
+    event = _sync(notice, calendar)
+    client.force_login(staff_user)
+    delete_url = event_url("delete_event", calendar, event)
+
+    assert delete_url not in _summary(client, calendar, event)
+
+    notice.delete()
+
+    assert delete_url in _summary(client, calendar, event)
+
+
+@pytest.mark.django_db
 def test_visitors_get_no_edit_link(client, calendar, notice):
     body = _summary(client, calendar, _sync(notice, calendar))
 

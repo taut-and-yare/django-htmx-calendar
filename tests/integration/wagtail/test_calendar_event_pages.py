@@ -3,6 +3,7 @@ from datetime import timedelta
 import pytest
 from django.contrib.auth.models import Group
 from django.core.exceptions import ValidationError
+from django.core.management import CommandError
 from django.core.management import call_command
 from django.utils import timezone
 from wagtail.actions.publish_page_revision import PublishPageRevisionAction
@@ -293,8 +294,43 @@ def test_the_command_removes_an_expired_posts_event(home, calendar, start):
     call_command("publish_scheduled")
 
     assert not BlogPage.objects.get(pk=post.pk).live
+    assert event_for(post) is not None
     call_command("sync_calendar_events")
     assert event_for(post) is None
+
+
+@pytest.mark.django_db
+def test_an_unpublished_post_gives_no_read_more_link(client, home, calendar, start):
+    post = _published(home, calendar, start)
+    Page.objects.filter(pk=post.pk).update(live=False)
+
+    body = client.get(event_url("event_detail", calendar, event_for(post))).content.decode()
+
+    assert f'href="{post.url}"' not in body
+    assert "Read more" not in body
+
+
+@pytest.mark.django_db
+def test_the_command_goes_on_after_a_failing_page(home, calendar, start, monkeypatch):
+    broken = _published(home, calendar, start, slug="broken")
+    broken.title = "Broken"
+    broken.save()
+    fine = _published(home, calendar, start, slug="fine")
+    Event.objects.all().delete()
+    original = BlogPage.get_calendar_event_data
+
+    def fail_for_broken(self):
+        if self.title == "Broken":
+            raise RuntimeError("boom")
+        return original(self)
+
+    monkeypatch.setattr(BlogPage, "get_calendar_event_data", fail_for_broken)
+
+    with pytest.raises(CommandError, match="1 pages could not be synced"):
+        call_command("sync_calendar_events")
+
+    assert event_for(fine) is not None
+    assert event_for(broken) is None
 
 
 @pytest.mark.django_db
