@@ -281,3 +281,91 @@ def test_valid_event_fields_pass(calendar, start):
     post = BlogPage(title="Fair", event_calendar=calendar, event_start=start)
 
     post.clean_calendar_event()
+
+
+@pytest.mark.django_db
+def test_the_command_removes_an_expired_posts_event(home, calendar, start):
+    post = _published(home, calendar, start)
+    BlogPage.objects.filter(pk=post.pk).update(
+        expire_at=timezone.now() - timedelta(minutes=1),
+    )
+
+    call_command("publish_scheduled")
+
+    assert not BlogPage.objects.get(pk=post.pk).live
+    call_command("sync_calendar_events")
+    assert event_for(post) is None
+
+
+@pytest.mark.django_db
+def test_an_alias_does_not_get_its_own_event(home, calendar, start):
+    post = _published(home, calendar, start)
+
+    post.create_alias(update_slug="fair-alias")
+
+    assert Event.objects.count() == 1
+    UnpublishPageAction(post).execute(skip_permission_checks=True)
+    assert not Event.objects.exists()
+
+
+@pytest.mark.django_db
+def test_a_failing_sync_does_not_half_publish(home, calendar, start, monkeypatch):
+    post = _draft(home, calendar, start)
+
+    def fail(self):
+        raise RuntimeError
+
+    monkeypatch.setattr(BlogPage, "get_calendar_event_data", fail)
+
+    with pytest.raises(RuntimeError):
+        post.save_revision().publish()
+
+    assert not BlogPage.objects.get(pk=post.pk).live
+    assert not Event.objects.exists()
+
+
+@pytest.mark.django_db
+def test_the_command_twice_keeps_one_event_per_post(home, calendar, start):
+    _published(home, calendar, start)
+
+    call_command("sync_calendar_events")
+    call_command("sync_calendar_events")
+
+    assert Event.objects.count() == 1
+
+
+@pytest.mark.django_db
+def test_a_restricted_parent_gives_a_logged_in_event(home, calendar, start):
+    index = Page(title="Blog", slug="blog")
+    home.add_child(instance=index)
+    PageViewRestriction.objects.create(page=index, restriction_type=PageViewRestriction.LOGIN)
+
+    post = _published(index, calendar, start)
+
+    assert event_for(post).audience == Event.Audience.AUTHENTICATED
+
+
+@pytest.mark.django_db
+def test_two_group_restrictions_give_the_common_groups(home, calendar, start):
+    members = Group.objects.create(name="Members")
+    staff = Group.objects.create(name="Staff")
+    other = Group.objects.create(name="Other")
+    index = Page(title="Blog", slug="blog")
+    home.add_child(instance=index)
+    parent_restriction = PageViewRestriction.objects.create(
+        page=index,
+        restriction_type=PageViewRestriction.GROUPS,
+    )
+    parent_restriction.groups.set([members, staff])
+    post = _draft(index, calendar, start)
+    restriction = PageViewRestriction.objects.create(
+        page=post,
+        restriction_type=PageViewRestriction.GROUPS,
+    )
+    restriction.groups.set([members, other])
+
+    post.save_revision().publish()
+
+    event = event_for(post)
+    assert event.audience == Event.Audience.GROUPS
+    assert list(event.audience_groups.all()) == [members]

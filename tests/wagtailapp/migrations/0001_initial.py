@@ -10,7 +10,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ('htmx_calendar', '0017_event_source'),
-        ('wagtailcore', '0097_baselogentry_uuid_action_timestamp_indexes'),
+        ('wagtailcore', '0094_alter_page_locale'),
     ]
 
     operations = [

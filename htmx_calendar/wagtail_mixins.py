@@ -9,12 +9,17 @@ Import it only in a Wagtail project::
         ]
 
 A page with a calendar and a start is an event of that calendar while it is
-live. Syncing happens in the page's own ``save()``: Wagtail writes a page's
-live content only through full saves (publishing a revision, unpublishing,
-the scheduler), while drafts are saved with ``update_fields`` and never reach
-the calendar. Deleting the page deletes its event (``calendar_events``).
-``manage.py sync_calendar_events`` re-syncs what a save cannot see, such as
-privacy changes.
+live. Syncing happens in the page's own ``save()``, which covers: publishing
+from the admin, a workflow or the scheduler, unpublishing from the page's
+Unpublish view (also "with descendants"), creation and copies. Draft saves of
+a live page pass ``update_fields`` and are skipped; saving a page that is not
+live just removes any event. Deleting the page deletes its event
+(``calendar_events``).
+
+What a save cannot see needs ``manage.py sync_calendar_events``: scheduled
+expiry, the admin's bulk unpublish, privacy changes, moving a page under a
+restricted section, and bulk updates. Run it in the same cron as
+``publish_scheduled``.
 """
 
 from datetime import timedelta
@@ -22,6 +27,7 @@ from datetime import timedelta
 from django.contrib.contenttypes.fields import GenericRelation
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db import transaction
 from django.urls import NoReverseMatch
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
@@ -107,14 +113,20 @@ class CalendarEventPageMixin(models.Model):
         return int((end - self.event_start).total_seconds() // 60)
 
     def save(self, *args, **kwargs):
-        result = super().save(*args, **kwargs)
-        if kwargs.get("update_fields") is None:
-            self.sync_calendar_event()
+        with transaction.atomic():
+            result = super().save(*args, **kwargs)
+            if kwargs.get("update_fields") is None:
+                self.sync_calendar_event()
         return result
 
     def sync_calendar_event(self):
         """Put the page in its calendar while it is live, else take it out."""
-        if self.live and self.event_calendar_id and self.event_start:
+        if (
+            self.live
+            and not self.alias_of_id
+            and self.event_calendar_id
+            and self.event_start
+        ):
             save_event(self, **self.get_calendar_event_data())
         else:
             remove_event(self)
