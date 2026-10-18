@@ -38,6 +38,7 @@ from .rendering import embed_from_request
 from .rendering import grid_context
 from .services import occurrences_for_calendar_between
 from .sources import existing_source
+from .sources import links_for
 from .sources import source_links
 from .templating import template_names
 
@@ -339,7 +340,8 @@ def event_detail_view(
 
     cal_context = embed_context(calendar, embed_from_request(request))
     providers = calendar_providers(calendar, cal_context["cal_options"])
-    source_url, source_edit_url = source_links(event, request)
+    source = existing_source(event)
+    source_url, source_edit_url = links_for(source, request)
     return render(
         request,
         template_names("event_detail", cal_context["cal_options"].template_set),
@@ -353,8 +355,7 @@ def event_detail_view(
             "can_delete": can(request.user, ACTION_DELETE_EVENT, calendar, event),
             "source_url": source_url,
             "source_edit_url": source_edit_url,
-            "source_missing": bool(event.source_type_id)
-            and existing_source(event) is None,
+            "source_missing": bool(event.source_type_id) and source is None,
             "event_labels": labels_by_event(calendar, providers, [event.pk]).get(
                 event.pk,
                 (),

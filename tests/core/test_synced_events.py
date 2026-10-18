@@ -212,3 +212,21 @@ def test_existing_source_is_none_once_the_row_is_deleted(calendar, notice):
     notice.delete()
 
     assert existing_source(Event.objects.get(pk=event.pk)) is None
+
+
+@pytest.mark.django_db
+def test_the_summary_loads_the_source_once(
+    client,
+    staff_user,
+    calendar,
+    notice,
+    django_assert_max_num_queries,
+):
+    event = _sync(notice, calendar)
+    client.force_login(staff_user)
+    _summary(client, calendar, event)  # warm the Site cache
+
+    with django_assert_max_num_queries(50) as captured:
+        _summary(client, calendar, event)
+
+    assert sum("sourceapp_notice" in q["sql"] for q in captured.captured_queries) == 1

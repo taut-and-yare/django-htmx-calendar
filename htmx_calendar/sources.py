@@ -33,7 +33,11 @@ def source_links(event, request):
     The URLs are written into links and redirects as they are, so they must
     come from trusted code.
     """
-    source = existing_source(event)
+    return links_for(existing_source(event), request)
+
+
+def links_for(source, request):
+    """Return ``(url, edit_url)`` of an already loaded ``source`` (None gives no links)."""
     if source is None:
         return "", ""
     if hasattr(source, "get_calendar_event_url"):

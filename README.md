@@ -533,17 +533,23 @@ at any time.
 
 The mixin's calendar field lists every calendar. On a project with several
 sites, override `clean_calendar_event()` to refuse the calendars of other
-sites; the host maps its Wagtail site to its django `Site`:
+sites. This example assumes each django `Site`'s domain is the matching
+Wagtail site's hostname:
 
 ```python
-def clean_calendar_event(self):
-    super().clean_calendar_event()
-    if self.event_calendar and self.event_calendar.site_id != DJANGO_SITE_ID:
-        raise ValidationError({"event_calendar": "Pick a calendar of this site."})
-```
+from django.core.exceptions import ValidationError
+from wagtail.models import Page
 
-Here `DJANGO_SITE_ID` stands for the id of the django `Site` that matches the
-page's Wagtail site.
+from htmx_calendar.wagtail_mixins import CalendarEventPageMixin
+
+
+class BlogPage(CalendarEventPageMixin, Page):
+    def clean_calendar_event(self):
+        super().clean_calendar_event()
+        site = self.get_site()
+        if self.event_calendar and site and self.event_calendar.site.domain != site.hostname:
+            raise ValidationError({"event_calendar": "Choose a calendar of this site."})
+```
 
 ## 10. django CMS
 
