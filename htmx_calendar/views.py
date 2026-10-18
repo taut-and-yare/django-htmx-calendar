@@ -37,6 +37,7 @@ from .rendering import embed_context
 from .rendering import embed_from_request
 from .rendering import grid_context
 from .services import occurrences_for_calendar_between
+from .sources import source_links
 from .templating import template_names
 
 
@@ -227,6 +228,16 @@ def add_event_view(
     )
 
 
+def _edit_synced_event(request, event, can_edit):
+    """A synced event is edited at its source: send editors there, refuse the rest."""
+    _url, edit_url = source_links(event, request)
+    if request.method != "GET" or not can_edit or not edit_url:
+        return HttpResponse(status=403)
+    if request.headers.get("HX-Request") == "true":
+        return HttpResponse(status=204, headers={"HX-Redirect": edit_url})
+    return redirect(edit_url)
+
+
 @calendar_permission_required(ACTION_VIEW)
 @require_http_methods(["GET", "POST"])
 def edit_event_view(
@@ -240,6 +251,8 @@ def edit_event_view(
     membership = visible_membership_or_404(request, calendar, event_pk)
     event = membership.event
     can_edit = can(request.user, ACTION_EDIT_EVENT, calendar, event)
+    if event.source_type_id:
+        return _edit_synced_event(request, event, can_edit)
 
     if request.method == "POST":
         if not can_edit:
@@ -325,6 +338,7 @@ def event_detail_view(
 
     cal_context = embed_context(calendar, embed_from_request(request))
     providers = calendar_providers(calendar, cal_context["cal_options"])
+    source_url, source_edit_url = source_links(event, request)
     return render(
         request,
         template_names("event_detail", cal_context["cal_options"].template_set),
@@ -335,6 +349,8 @@ def event_detail_view(
             "start": start,
             "end": end,
             "can_edit": can(request.user, ACTION_EDIT_EVENT, calendar, event),
+            "source_url": source_url,
+            "source_edit_url": source_edit_url,
             "event_labels": labels_by_event(calendar, providers, [event.pk]).get(
                 event.pk,
                 (),
@@ -352,9 +368,14 @@ def delete_event_view(
     *,
     calendar: Calendar,
 ) -> HttpResponse:
-    """Delete an event from a calendar, if the policy allows it for this event."""
+    """Delete an event from a calendar, if the policy allows it for this event.
+
+    Events made through ``htmx_calendar.api`` are deleted at their source.
+    """
     membership = visible_membership_or_404(request, calendar, event_pk)
     event = membership.event
+    if event.source_type_id:
+        return HttpResponse(status=403)
     if not can(request.user, ACTION_DELETE_EVENT, calendar, event):
         return refuse(request)
     event.delete()
