@@ -8,6 +8,7 @@ from django.utils import timezone
 from htmx_calendar.admin import EventAdmin
 from htmx_calendar.api import save_event
 from htmx_calendar.models import Event
+from htmx_calendar.sources import existing_source
 from tests.core.helpers import event_url
 from tests.sourceapp.models import Article
 from tests.sourceapp.models import Memo
@@ -169,3 +170,27 @@ def test_anonymous_visitors_are_not_sent_to_the_source_editor(client, calendar, 
     response = client.get(event_url("edit_event", calendar, event))
 
     assert response.status_code == HTTPStatus.FORBIDDEN
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("source_id", ["99999999999999999999", "not-a-number"])
+def test_a_source_id_that_does_not_fit_the_key_gives_no_link(
+    client, calendar, notice, source_id
+):
+    event = _sync(notice, calendar)
+    Event.objects.filter(pk=event.pk).update(source_id=source_id)
+
+    response = client.get(event_url("event_detail", calendar, event))
+
+    assert response.status_code == HTTPStatus.OK
+    assert "Read more" not in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_existing_source_is_none_once_the_row_is_deleted(calendar, notice):
+    event = _sync(notice, calendar)
+    assert existing_source(event) == notice
+
+    notice.delete()
+
+    assert existing_source(Event.objects.get(pk=event.pk)) is None

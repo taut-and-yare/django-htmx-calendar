@@ -1,6 +1,6 @@
 """Links from an event made through ``htmx_calendar.api`` to its source."""
 
-from django.core.exceptions import ObjectDoesNotExist
+from django.core.exceptions import ValidationError
 
 
 def existing_source(event):
@@ -15,9 +15,10 @@ def existing_source(event):
     if model is None:
         return None
     try:
-        return model._base_manager.filter(pk=event.source_id).first()  # noqa: SLF001
-    except (ObjectDoesNotExist, ValueError):
+        pk = model._meta.pk.clean(event.source_id, None)  # noqa: SLF001
+    except ValidationError:
         return None
+    return model._base_manager.filter(pk=pk).first()  # noqa: SLF001
 
 
 def source_links(event, request):
