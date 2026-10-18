@@ -12,6 +12,8 @@ Key concepts:
 """
 
 from django.conf import settings
+from django.contrib.contenttypes.fields import GenericForeignKey
+from django.contrib.contenttypes.models import ContentType
 from django.contrib.sites.models import Site as DjangoSite
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
@@ -152,9 +154,26 @@ class Event(models.Model):
         related_name="+",
         verbose_name=_("created by"),
     )
+    source_type = models.ForeignKey(
+        ContentType,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="+",
+        verbose_name=_("source type"),
+    )
+    source_id = models.CharField(_("source id"), max_length=64, blank=True)
+    source = GenericForeignKey("source_type", "source_id")
 
     class Meta:
         permissions = [("publish_event", _("Can publish events"))]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["source_type", "source_id"],
+                condition=models.Q(source_type__isnull=False),
+                name="uniq_event_source",
+            ),
+        ]
 
     def __str__(self):
         return self.title

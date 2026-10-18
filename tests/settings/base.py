@@ -18,6 +18,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "recurrence",
     "htmx_calendar",
+    "tests.sourceapp",
 ]
 
 SITE_ID = 1
