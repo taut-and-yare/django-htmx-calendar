@@ -7,7 +7,6 @@ from datetime import timedelta
 from django.http import Http404
 from django.http import HttpRequest
 from django.http import HttpResponse
-from django.shortcuts import get_object_or_404
 from django.shortcuts import redirect
 from django.shortcuts import render
 from django.template.loader import select_template
@@ -23,7 +22,6 @@ from .forms import AddEventForm
 from .labels import calendar_providers
 from .labels import labels_by_event
 from .models import Calendar
-from .models import Event
 from .models import EventInCalendar
 from .options import calendar_options
 from .permissions import ACTION_ADD_EVENT
@@ -34,7 +32,7 @@ from .permissions import ACTION_VIEW
 from .permissions import calendar_permission_required
 from .permissions import can
 from .permissions import refuse
-from .permissions import visible_memberships
+from .permissions import visible_membership_or_404
 from .rendering import embed_context
 from .rendering import embed_from_request
 from .rendering import grid_context
@@ -229,17 +227,6 @@ def add_event_view(
     )
 
 
-def _ensure_visible(request, calendar, membership):
-    """Answer 404 unless ``request.user`` may see ``membership``'s event."""
-    shown = visible_memberships(
-        request.user,
-        calendar,
-        EventInCalendar.objects.filter(pk=membership.pk),
-    )
-    if not shown.exists():
-        raise Http404
-
-
 @calendar_permission_required(ACTION_VIEW)
 @require_http_methods(["GET", "POST"])
 def edit_event_view(
@@ -250,10 +237,8 @@ def edit_event_view(
     calendar: Calendar,
 ) -> HttpResponse:
     """Edit an existing event linked to a calendar."""
-    event = get_object_or_404(Event, pk=event_pk, site=request.site)
-    # Verify the event belongs to this calendar.
-    membership = get_object_or_404(EventInCalendar, event=event, calendar=calendar)
-    _ensure_visible(request, calendar, membership)
+    membership = visible_membership_or_404(request, calendar, event_pk)
+    event = membership.event
     can_edit = can(request.user, ACTION_EDIT_EVENT, calendar, event)
 
     if request.method == "POST":
@@ -332,9 +317,8 @@ def event_detail_view(
     recurring event shows that occurrence's date rather than its first one.
     Events the user may not see (status or audience) answer 404.
     """
-    event = get_object_or_404(Event, pk=event_pk, site=request.site)
-    membership = get_object_or_404(EventInCalendar, event=event, calendar=calendar)
-    _ensure_visible(request, calendar, membership)
+    membership = visible_membership_or_404(request, calendar, event_pk)
+    event = membership.event
 
     start = _parse_occurrence_start(request.GET.get("start")) or event.dtstart
     end = start + timedelta(minutes=event.duration)
@@ -369,9 +353,8 @@ def delete_event_view(
     calendar: Calendar,
 ) -> HttpResponse:
     """Delete an event from a calendar, if the policy allows it for this event."""
-    event = get_object_or_404(Event, pk=event_pk, site=request.site)
-    membership = get_object_or_404(EventInCalendar, event=event, calendar=calendar)
-    _ensure_visible(request, calendar, membership)
+    membership = visible_membership_or_404(request, calendar, event_pk)
+    event = membership.event
     if not can(request.user, ACTION_DELETE_EVENT, calendar, event):
         return refuse(request)
     event.delete()

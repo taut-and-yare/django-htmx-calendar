@@ -34,6 +34,7 @@ __all__ = [
     "calendar_permission_required",
     "can",
     "refuse",
+    "visible_membership_or_404",
     "visible_memberships",
     "visible_statuses",
 ]
@@ -52,6 +53,21 @@ def visible_statuses(user, calendar):
 def visible_memberships(user, calendar, memberships):
     """Return the memberships of ``calendar`` that ``user`` may see."""
     return get_policy().visible_memberships(user, calendar, memberships)
+
+
+def visible_membership_or_404(request, calendar, event_pk):
+    """Return the membership of event ``event_pk`` in ``calendar``, with its
+    event loaded, if ``request.user`` may see it; raise ``Http404`` otherwise.
+
+    Missing and hidden events answer alike. One query with the built-in
+    policies: the policy narrows the lookup itself.
+    """
+    memberships = calendar.event_memberships.filter(
+        event_id=event_pk,
+        event__site=request.site,
+    )
+    visible = visible_memberships(request.user, calendar, memberships)
+    return get_object_or_404(visible.select_related("event"))
 
 
 def audience_groups(calendar):

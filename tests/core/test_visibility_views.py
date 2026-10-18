@@ -3,6 +3,7 @@ from http import HTTPStatus
 
 import pytest
 from django.contrib.auth.models import AnonymousUser
+from django.http import Http404
 from django.template import Context
 from django.template import Template
 from django.urls import reverse
@@ -12,6 +13,7 @@ from htmx_calendar.models import Calendar
 from htmx_calendar.models import Event
 from htmx_calendar.models import EventCategory
 from htmx_calendar.models import EventInCalendar
+from htmx_calendar.permissions import visible_membership_or_404
 from htmx_calendar.services import get_monthly_context
 from tests.core.helpers import event_url
 from tests.core.helpers import linked_event
@@ -297,3 +299,53 @@ def test_deleting_a_hidden_event_answers_404(client, calendar, event_factory):
 
     assert response.status_code == HTTPStatus.NOT_FOUND
     assert Event.objects.filter(pk=event.pk).exists()
+
+
+def _request(rf, calendar, user):
+    request = rf.get("/")
+    request.user = user
+    request.site = calendar.site
+    return request
+
+
+@pytest.mark.django_db
+def test_a_visible_event_is_found_in_one_query(
+    rf,
+    calendar,
+    event_factory,
+    regular_user,
+    django_assert_num_queries,
+):
+    event = linked_event(
+        event_factory,
+        calendar,
+        title="Talk",
+        audience=Event.Audience.AUTHENTICATED,
+    )
+    request = _request(rf, calendar, regular_user)
+
+    with django_assert_num_queries(1):
+        membership = visible_membership_or_404(request, calendar, event.pk)
+        title = membership.event.title
+
+    assert title == "Talk"
+
+
+@pytest.mark.django_db
+def test_hidden_and_missing_events_both_answer_404_in_one_query(
+    rf,
+    calendar,
+    event_factory,
+    django_assert_num_queries,
+):
+    event = linked_event(
+        event_factory,
+        calendar,
+        title="Talk",
+        audience=Event.Audience.AUTHENTICATED,
+    )
+    request = _request(rf, calendar, AnonymousUser())
+
+    for event_pk in (event.pk, event.pk + 1000):
+        with django_assert_num_queries(1), pytest.raises(Http404):
+            visible_membership_or_404(request, calendar, event_pk)
