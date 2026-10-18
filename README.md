@@ -532,23 +532,31 @@ the mixin, in the same cron **after** `publish_scheduled`; it is safe to run
 at any time.
 
 The mixin's calendar field lists every calendar. On a project with several
-sites, override `clean_calendar_event()` to refuse the calendars of other
-sites. This example assumes each django `Site`'s domain is the matching
-Wagtail site's hostname:
+sites, give the page a form that offers only the calendars of the page's site
+(on creation, of its parent's site). This example assumes each django `Site`'s
+domain is the matching Wagtail site's hostname:
 
 ```python
-from django.core.exceptions import ValidationError
+from wagtail.admin.forms import WagtailAdminPageForm
 from wagtail.models import Page
 
+from htmx_calendar.models import Calendar
 from htmx_calendar.wagtail_mixins import CalendarEventPageMixin
 
 
+class BlogPageForm(WagtailAdminPageForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        page = self.instance if self.instance.pk else self.parent_page
+        site = page.get_site() if page else None
+        if site and "event_calendar" in self.fields:
+            self.fields["event_calendar"].queryset = Calendar.objects.filter(
+                site__domain=site.hostname,
+            )
+
+
 class BlogPage(CalendarEventPageMixin, Page):
-    def clean_calendar_event(self):
-        super().clean_calendar_event()
-        site = self.get_site()
-        if self.event_calendar and site and self.event_calendar.site.domain != site.hostname:
-            raise ValidationError({"event_calendar": "Choose a calendar of this site."})
+    base_form_class = BlogPageForm
 ```
 
 ## 10. django CMS
