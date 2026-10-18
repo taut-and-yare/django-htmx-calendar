@@ -290,6 +290,10 @@ keeps it automatically. It relies on htmx attribute inheritance, htmx's
 default; a host that sets `htmx.config.disableInheritance` must add
 `hx-inherit="hx-vals hx-include"` on those elements.
 
+A set replacing `event_detail` whole should also keep the links to an event's
+source and the Delete button of an orphan event: the context variables
+`source_url`, `source_edit_url`, `source_missing` and `can_delete`.
+
 The four grid roots also keep this line, which keeps the selected labels
 during navigation:
 
@@ -483,8 +487,11 @@ remove_event(post)          # when the post is withdrawn or deleted
   calendar**: their summary has a "Read more" link to the source and, for
   editors, an Edit link to the source's editor; the calendar's own edit and
   delete refuse them. Edits made to them in the Django admin are overwritten
-  at the next `save_event`. An event whose source no longer exists can be
-  deleted from the calendar.
+  at the next `save_event`. An event whose source no longer exists (an
+  orphan) can be deleted from its summary, by those who may delete events.
+- The source key is the source's concrete model and pk: remove events with the
+  same class you saved them with. Saves made by host code with
+  `update_fields` are not synced (by design: Wagtail uses them for drafts).
 - `categories=[slugs]` sets their categories (`None`, the default, leaves
   them); `audience=` and `audience_groups=` set who can see them (section 5).
   A label provider over your own tags labels them with no extra code.
@@ -521,8 +528,22 @@ Some Wagtail operations change a page without going through its `save()`:
 scheduled expiry, the admin's bulk unpublish, privacy changes, moving a page
 under a restricted section, and bulk updates. Run
 `manage.py sync_calendar_events` regularly to re-sync every page that uses
-the mixin, in the same cron as Wagtail's `publish_scheduled`; it is safe to
-run at any time.
+the mixin, in the same cron **after** `publish_scheduled`; it is safe to run
+at any time.
+
+The mixin's calendar field lists every calendar. On a project with several
+sites, override `clean_calendar_event()` to refuse the calendars of other
+sites; the host maps its Wagtail site to its django `Site`:
+
+```python
+def clean_calendar_event(self):
+    super().clean_calendar_event()
+    if self.event_calendar and self.event_calendar.site_id != DJANGO_SITE_ID:
+        raise ValidationError({"event_calendar": "Pick a calendar of this site."})
+```
+
+Here `DJANGO_SITE_ID` stands for the id of the django `Site` that matches the
+page's Wagtail site.
 
 ## 10. django CMS
 

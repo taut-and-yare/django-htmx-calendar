@@ -86,7 +86,8 @@ A source may define:
   "Visible to" line, as today; no description; a "Read more" link to the
   source's URL (a full page load, not loaded into the modal); for users who
   may edit, "Edit" links to the source's edit URL. When the source no longer
-  exists, the links are omitted.
+  exists, the links are omitted, and users who may delete events get a Delete
+  button: an orphan synced event can be deleted from its summary.
 - **Edit view:** for a synced event, a GET from a user who may edit
   redirects to the source's edit URL (an `HX-Redirect` for HTMX requests), or
   answers 403 when the source has none; a POST answers 403.
@@ -131,7 +132,8 @@ class BlogPage(CalendarEventPageMixin, Page):
   scheduler goes through the same actions — while drafts are saved with
   `update_fields` (`save_revision`), so drafts never reach the calendar.
   Covers the Publish and Unpublish buttons, workflow approval, scheduled
-  publishing and expiry, page creation, and moving a page.
+  publishing, and page creation. It does not see scheduled expiry or moving
+  a page (see 3.6).
 - **`sync_calendar_event()`:** if the page is live and has a calendar and a
   start, `save_event(self, **self.get_calendar_event_data())`; otherwise
   `remove_event(self)`.
@@ -149,10 +151,13 @@ class BlogPage(CalendarEventPageMixin, Page):
 ### 3.6 Repair: `manage.py sync_calendar_events`
 
 Runs `sync_calendar_event()` on every page whose class uses the mixin.
-Covers what `save()` cannot see: privacy (view restriction) changes, which
-do not save the page, and bulk changes made with `QuerySet.update()` or raw
-SQL. Safe to run at any time (idempotent); suited to cron. Available only
-when Wagtail is installed.
+Covers what `save()` cannot see: scheduled expiry, the admin's bulk
+unpublish, privacy (view restriction) changes, moves under a restricted
+section, and bulk changes made with `QuerySet.update()` or raw SQL. Run it
+after `publish_scheduled` in the same cron. Safe to run at any time
+(idempotent). Available only when Wagtail is installed. A page that fails to
+sync is reported and the others are still synced; the command then exits
+with an error.
 
 ### 3.7 Labels on synced events
 
@@ -211,7 +216,7 @@ when Wagtail is installed.
 | A host full-saves a live page with unpublished changes in memory | The event follows what was written to the database, which is what visitors see |
 | An editor changes a synced event in the Django admin | Overwritten at the next sync; documented; source fields read-only |
 | A host deletes sources with `QuerySet.update()` or raw SQL | Not covered (no cascade); `remove_event` or the repair command |
-| Two calls race to create the same source's event | The unique constraint; the second call updates |
+| Two calls race to create the same source's event | The unique constraint; the second raises `IntegrityError` (the publish fails and can be retried) |
 
 ## 8. Acceptance criteria
 
@@ -219,7 +224,8 @@ when Wagtail is installed.
       its objects with one call, without calendar UI.
 - [ ] A Wagtail post with the mixin appears in its calendar when published,
       follows its edits when republished, and disappears when unpublished
-      or deleted.
+      or deleted, with `sync_calendar_events` in cron for expiry and bulk
+      unpublish.
 - [ ] A synced event cannot be edited or deleted through the calendar; its
       summary links to the source and, for editors, to the source's editor.
 - [ ] A members-only post gives a members-only event.
