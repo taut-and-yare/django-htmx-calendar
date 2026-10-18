@@ -49,7 +49,9 @@ All notable changes to this project are documented here.
   for editors).
 - `htmx_calendar.wagtail_mixins.CalendarEventPageMixin`: a Wagtail page
   becomes a calendar event while it is live, synced from the page's own
-  `save()`; `manage.py sync_calendar_events` re-syncs after privacy changes.
+  `save()`; `manage.py sync_calendar_events`, run in the same cron as
+  `publish_scheduled`, re-syncs what a save cannot see (scheduled expiry,
+  bulk unpublish, privacy changes, moves, bulk updates).
 - **Event audiences**: an event is as visible as its calendar unless it has
   an audience of its own — logged-in users, or chosen groups — set in the
   event form or the admin. Outside its audience an event leaves no trace.
