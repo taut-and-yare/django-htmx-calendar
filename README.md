@@ -191,7 +191,9 @@ The policy decides, with two methods you can override:
   a narrowed queryset for any other rule.
 - `audience_groups(calendar)` returns the groups the event form offers
   ("Chosen groups" appears only when it returns at least one). The default
-  is every group; on a project with several sites, return each site's own:
+  is every group (on Wagtail that includes its own admin groups,
+  "Moderators" and "Editors", so a Wagtail site will usually override it); on
+  a project with several sites, return each site's own:
 
 ```python
 from django.contrib.auth.models import Group
@@ -298,6 +300,13 @@ during navigation:
 A replacement of `event_form_fields` keeps the
 `{% for field in form.label_fields %}` loop with its `labels_shown` hidden
 marker; without it, editors cannot set labels, and labels are left as they are.
+It also keeps the audience block, inside `{% if can_edit %}`: `form.audience`
+and the `data-cal-show-if-groups` wrapper around `form.audience_groups_field`.
+
+The grids' event elements mark restricted events for editors with
+`{% if cal_can_edit and <event>.audience %}data-cal-audience="{{ <event>.audience }}"{% endif %}`
+(`cal_can_edit` is a context variable); a replacement of a grid keeps it, or
+editors see restricted events looking public.
 
 Inside package templates, components are pulled in with
 `{% cal_include "<name>" %}`, which follows the calendar's set; use it in

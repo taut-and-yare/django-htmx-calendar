@@ -62,6 +62,10 @@ class LabelProvider:
         raise NotImplementedError
 
     def labels_for_events(self, calendar, event_ids):
+        """Return ``{event_id: [Label, ...]}`` for the given events.
+
+        ``event_ids`` is an iterable of event ids, possibly a queryset.
+        """
         raise NotImplementedError
 
     def filter_events(self, calendar, events, keys):

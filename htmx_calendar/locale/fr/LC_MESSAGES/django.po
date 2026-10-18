@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-htmx-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-17 21:39+0000\n"
+"POT-Creation-Date: 2026-10-17 23:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -38,15 +38,15 @@ msgstr "Type d’événement"
 msgid "Groups"
 msgstr "Groupes"
 
-#: forms.py:129
+#: forms.py:133
 msgid "Choose at least one group."
 msgstr "Choisissez au moins un groupe."
 
-#: labels.py:88 labels.py:134
+#: labels.py:92 labels.py:138
 msgid "Categories"
 msgstr "Catégories"
 
-#: labels.py:96
+#: labels.py:100
 msgid "Category"
 msgstr "Catégorie"
 
@@ -306,6 +306,10 @@ msgstr "Visible par :"
 #: templates/htmx_calendar/event_detail.html:47
 msgid "logged-in users"
 msgstr "utilisateurs connectés"
+
+#: templates/htmx_calendar/event_detail.html:47
+msgid "editors only"
+msgstr "les éditeurs uniquement"
 
 #: templates/htmx_calendar/event_detail.html:66
 msgid "Edit"

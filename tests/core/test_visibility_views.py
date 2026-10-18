@@ -263,3 +263,37 @@ def test_grid_queries_do_not_grow_with_events(
         _grid(client, calendar)
 
     assert len(many.captured_queries) == len(few.captured_queries)
+
+
+@pytest.mark.django_db
+def test_a_provider_that_iterates_event_ids_renders(
+    client,
+    calendar,
+    event_factory,
+    settings,
+):
+    settings.CALENDAR_LABEL_PROVIDERS = {"iterating": "tests.core.labels.IteratingProvider"}
+    calendar.label_providers = ["iterating"]
+    calendar.save()
+    _march_10(event_factory, calendar, "Alpha", 9)
+
+    response = _grid(client, calendar)
+
+    assert response.status_code == HTTPStatus.OK
+    assert _legend_keys(response) == ["initial:A"]
+
+
+@pytest.mark.django_db
+def test_deleting_a_hidden_event_answers_404(client, calendar, event_factory):
+    event = _march_10(
+        event_factory,
+        calendar,
+        "Board meeting",
+        10,
+        audience=Event.Audience.AUTHENTICATED,
+    )
+
+    response = client.post(event_url("delete_event", calendar, event))
+
+    assert response.status_code == HTTPStatus.NOT_FOUND
+    assert Event.objects.filter(pk=event.pk).exists()

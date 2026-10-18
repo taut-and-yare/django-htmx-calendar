@@ -103,7 +103,9 @@ All notable changes to this project are documented here.
    and pending events looking published. Add
    `{% if e.status != "published" %}data-cal-status="{{ e.status }}"{% endif %}`
    to each event element in those overrides (adapt the variable name to the
-   loop), as the package's own grids do.
+   loop), as the package's own grids do. Add
+   `{% if cal_can_edit and e.event.audience %}data-cal-audience="{{ e.event.audience }}"{% endif %}`
+   beside it (otherwise its editors see restricted events looking public).
 5. renaud's template overrides sit at the package paths, so they apply to
    every site of multi_site, naturalistes included. Move each of them from
    `templates/htmx_calendar/components/<name>.html` (or

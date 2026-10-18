@@ -79,7 +79,7 @@ def grid_context(request, calendar, mode, cal_context, label_keys=(), **date_kwa
         calendar,
         calendar.event_memberships.all(),
     )
-    labels = used_labels(calendar, providers, visible.values("event_id"))
+    labels = used_labels(calendar, providers, visible.values_list("event_id", flat=True))
     offered = {label.key for label in labels}
     ctx = CONTEXT_BUILDERS[mode](
         calendar,

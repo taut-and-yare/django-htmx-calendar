@@ -43,6 +43,14 @@ class InitialProvider(LabelProvider):
         return events.filter(query)
 
 
+class IteratingProvider(InitialProvider):
+    """Iterates event_ids instead of only using them in a lookup."""
+
+    def labels_for_events(self, calendar, event_ids):
+        ids = [int(event_id) for event_id in event_ids]
+        return super().labels_for_events(calendar, ids)
+
+
 class UnsafeColourProvider(InitialProvider):
     """Returns a colour that is not #rrggbb."""
 

@@ -227,6 +227,106 @@ def test_editors_see_who_can_see_the_event(
     assert "Members" in body
 
 
+@pytest.mark.django_db
+def test_non_editors_do_not_see_the_audience_or_the_groups(client, calendar, members, event_factory):
+    event = linked_event(event_factory, calendar, title="Talk", audience="")
+
+    response = client.get(event_url("edit_event", calendar, event))
+
+    body = response.content.decode()
+    assert response.status_code == HTTPStatus.OK
+    assert 'name="audience"' not in body
+    assert 'name="audience_groups"' not in body
+    assert "Members" not in body
+
+
+@pytest.mark.django_db
+def test_a_member_does_not_see_the_events_groups_in_the_form(
+    client,
+    regular_user,
+    calendar,
+    members,
+    event_factory,
+):
+    regular_user.groups.add(members)
+    event = linked_event(
+        event_factory,
+        calendar,
+        title="Meeting",
+        audience=Event.Audience.GROUPS,
+    )
+    event.audience_groups.add(members)
+    client.force_login(regular_user)
+
+    body = client.get(event_url("edit_event", calendar, event)).content.decode()
+
+    assert 'name="audience"' not in body
+
+
+@pytest.mark.django_db
+def test_a_groups_event_without_groups_says_editors_only(
+    client,
+    staff_user,
+    calendar,
+    event_factory,
+):
+    event = linked_event(
+        event_factory,
+        calendar,
+        title="Meeting",
+        audience=Event.Audience.GROUPS,
+    )
+    client.force_login(staff_user)
+
+    body = client.get(event_url("event_detail", calendar, event)).content.decode()
+
+    assert "editors only" in body
+
+
+@pytest.mark.django_db
+def test_an_invalid_group_shows_one_error(client, staff_user, calendar, members, settings):
+    settings.CALENDAR_POLICY = CALENDAR_GROUPS
+    Group.objects.create(name=f"{calendar.slug}-members")
+    client.force_login(staff_user)
+    data = {
+        **one_off_data("Meeting"),
+        "audience": "groups",
+        "audience_groups": [members.pk],
+    }
+
+    response = post_add_event(client, calendar, data)
+
+    assert response.status_code == HTTPStatus.OK
+    assert "Choose at least one group." not in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_unchecking_the_offered_groups_keeps_the_others(
+    client,
+    staff_user,
+    calendar,
+    members,
+    event_factory,
+    settings,
+):
+    settings.CALENDAR_POLICY = CALENDAR_GROUPS
+    own = Group.objects.create(name=f"{calendar.slug}-members")
+    event = linked_event(
+        event_factory,
+        calendar,
+        title="Meeting",
+        audience=Event.Audience.GROUPS,
+    )
+    event.audience_groups.add(members, own)
+    client.force_login(staff_user)
+    data = {**one_off_data("Meeting"), "audience": "groups"}
+
+    response = client.post(event_url("edit_event", calendar, event), data=data)
+
+    assert response.status_code != HTTPStatus.OK
+    assert set(event.audience_groups.all()) == {members}
+
+
 def test_the_admin_edits_the_audience(rf):
     request = rf.get("/")
     request.user = AnonymousUser()

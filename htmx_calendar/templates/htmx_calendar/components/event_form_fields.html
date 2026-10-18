@@ -24,9 +24,11 @@
     {% cal_include "form_field" field=field %}
   {% endfor %}
 </div>
-{% cal_include "form_field" field=form.audience %}
-{% if form.audience_groups_field %}
-  <div data-cal-show-if-groups style="display:none">
-    {% cal_include "form_field" field=form.audience_groups_field %}
-  </div>
+{% if can_edit %}
+  {% cal_include "form_field" field=form.audience %}
+  {% if form.audience_groups_field %}
+    <div data-cal-show-if-groups style="display:none">
+      {% cal_include "form_field" field=form.audience_groups_field %}
+    </div>
+  {% endif %}
 {% endif %}

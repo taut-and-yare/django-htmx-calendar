@@ -44,7 +44,7 @@
     {% if can_edit and event.audience %}
       <p data-cal-event-audience>
         {% trans "Visible to:" %}
-        {% if event.audience == "authenticated" %}{% trans "logged-in users" %}{% else %}{{ event.audience_groups.all|join:", " }}{% endif %}
+        {% if event.audience == "authenticated" %}{% trans "logged-in users" %}{% else %}{% with groups=event.audience_groups.all %}{% if groups %}{{ groups|join:", " }}{% else %}{% trans "editors only" %}{% endif %}{% endwith %}{% endif %}
       </p>
     {% endif %}
     {% if event.description %}

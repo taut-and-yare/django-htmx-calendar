@@ -370,7 +370,8 @@ def delete_event_view(
 ) -> HttpResponse:
     """Delete an event from a calendar, if the policy allows it for this event."""
     event = get_object_or_404(Event, pk=event_pk, site=request.site)
-    get_object_or_404(EventInCalendar, event=event, calendar=calendar)
+    membership = get_object_or_404(EventInCalendar, event=event, calendar=calendar)
+    _ensure_visible(request, calendar, membership)
     if not can(request.user, ACTION_DELETE_EVENT, calendar, event):
         return refuse(request)
     event.delete()

@@ -125,7 +125,11 @@ class AddEventForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
         if cleaned_data.get("audience") == Event.Audience.GROUPS:
-            if not cleaned_data.get("audience_groups") and not self._kept_groups():
+            if (
+                "audience_groups" not in self.errors
+                and not cleaned_data.get("audience_groups")
+                and not self._kept_groups()
+            ):
                 self.add_error("audience_groups", _("Choose at least one group."))
         return cleaned_data
 
