@@ -2,6 +2,7 @@ from http import HTTPStatus
 
 import pytest
 from django.contrib import admin
+from django.contrib.contenttypes.models import ContentType
 from django.utils import timezone
 
 from htmx_calendar.admin import EventAdmin
@@ -135,3 +136,36 @@ def test_the_admin_shows_the_source_read_only(calendar, notice):
 
     assert {"source_type", "source_id"} <= set(model_admin.readonly_fields)
     assert model_admin.source_label(event) == f"{event.source_type} #{notice.pk}"
+
+
+@pytest.mark.django_db
+def test_a_source_whose_model_is_gone_gives_no_link(client, calendar):
+    event = _sync(Memo.objects.create(title="Fair"), calendar)
+    gone = ContentType.objects.create(app_label="gone", model="gone")
+    Event.objects.filter(pk=event.pk).update(source_type=gone, source_id="1")
+
+    response = client.get(event_url("event_detail", calendar, event))
+
+    assert response.status_code == HTTPStatus.OK
+    assert "Read more" not in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_an_orphan_synced_event_can_be_deleted(client, staff_user, calendar, notice):
+    event = _sync(notice, calendar)
+    notice.delete()
+    client.force_login(staff_user)
+
+    response = client.post(event_url("delete_event", calendar, event))
+
+    assert response.status_code == HTTPStatus.NO_CONTENT
+    assert not Event.objects.filter(pk=event.pk).exists()
+
+
+@pytest.mark.django_db
+def test_anonymous_visitors_are_not_sent_to_the_source_editor(client, calendar, notice):
+    event = _sync(notice, calendar)
+
+    response = client.get(event_url("edit_event", calendar, event))
+
+    assert response.status_code == HTTPStatus.FORBIDDEN

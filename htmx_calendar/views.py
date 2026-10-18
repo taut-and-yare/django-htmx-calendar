@@ -37,6 +37,7 @@ from .rendering import embed_context
 from .rendering import embed_from_request
 from .rendering import grid_context
 from .services import occurrences_for_calendar_between
+from .sources import existing_source
 from .sources import source_links
 from .templating import template_names
 
@@ -370,11 +371,12 @@ def delete_event_view(
 ) -> HttpResponse:
     """Delete an event from a calendar, if the policy allows it for this event.
 
-    Events made through ``htmx_calendar.api`` are deleted at their source.
+    Events made through ``htmx_calendar.api`` are deleted at their source,
+    unless that source no longer exists.
     """
     membership = visible_membership_or_404(request, calendar, event_pk)
     event = membership.event
-    if event.source_type_id:
+    if event.source_type_id and existing_source(event) is not None:
         return HttpResponse(status=403)
     if not can(request.user, ACTION_DELETE_EVENT, calendar, event):
         return refuse(request)

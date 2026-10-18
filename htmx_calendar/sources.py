@@ -1,5 +1,24 @@
 """Links from an event made through ``htmx_calendar.api`` to its source."""
 
+from django.core.exceptions import ObjectDoesNotExist
+
+
+def existing_source(event):
+    """Return ``event``'s source object, or ``None`` when it has none or is gone.
+
+    A source is gone when its row was deleted, its model was removed, or its
+    ``source_id`` no longer fits the model's primary key.
+    """
+    if not event.source_type_id:
+        return None
+    model = event.source_type.model_class()
+    if model is None:
+        return None
+    try:
+        return model._base_manager.filter(pk=event.source_id).first()  # noqa: SLF001
+    except (ObjectDoesNotExist, ValueError):
+        return None
+
 
 def source_links(event, request):
     """Return ``(url, edit_url)`` of ``event``'s source; empty when unknown.
@@ -8,16 +27,17 @@ def source_links(event, request):
     ``get_absolute_url()`` is used, when it has one) and
     ``get_calendar_event_edit_url(request)``. A source that no longer exists
     gives no links.
+
+    The URLs are written into links and redirects as they are, so they must
+    come from trusted code.
     """
-    if not event.source_type_id:
-        return "", ""
-    source = event.source
+    source = existing_source(event)
     if source is None:
         return "", ""
     if hasattr(source, "get_calendar_event_url"):
         url = source.get_calendar_event_url(request) or ""
     elif hasattr(source, "get_absolute_url"):
-        url = source.get_absolute_url()
+        url = source.get_absolute_url() or ""
     else:
         url = ""
     edit_url = ""
