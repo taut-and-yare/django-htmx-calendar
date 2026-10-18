@@ -23,7 +23,7 @@ owns the action (the owner finds signals invisible).
 | 2 | A synced event belongs to its source: it is edited there, never in the calendar | One owner per piece of data |
 | 3 | A synced event copies no description (and no image); its summary links to the source | The source is the content |
 | 4 | Clicking a synced event opens the usual summary, with a "Read more" link and, for editors, an Edit link to the source's editor | One click behaviour in every calendar |
-| 5 | A package API plus a Wagtail page mixin that calls it from the page's own `publish()` / `unpublish()` and a `GenericRelation` for deletes | Explicit, visible in the host's class; no signals; Wagtail hosts write almost nothing |
+| 5 | A package API plus a Wagtail page mixin that calls it from the page's own `save()` and a `GenericRelation` for deletes | Explicit, visible in the host's class; no signals; Wagtail hosts write almost nothing. Not `publish()` / `unpublish()`: Wagtail's admin edit and unpublish views run their actions directly, bypassing those methods, while every path that changes a page's live content ends in a full `save()` of the page |
 | 6 | The source's URLs are asked for at render time, not stored | A renamed or moved source never leaves a stale link |
 | 7 | Synced events are published in their calendars | Publishing the source is the approval |
 | 8 | The mixin derives the audience from the page's privacy setting | A members-only post gives a members-only event |
@@ -122,13 +122,16 @@ class BlogPage(CalendarEventPageMixin, Page):
 - **`calendar_events`:** a `GenericRelation` to `Event` on the source
   fields, so deleting a page (or a parent of it) deletes its event through
   Django's delete cascade.
-- **`publish(revision, …)`:** calls `super().publish(...)`, then re-reads the
-  published page from the database (Wagtail publishes a fresh copy of the
-  revision) and calls its `sync_calendar_event()`. Covers the Publish
-  button, workflow approval and scheduled publishing (all go through
-  `Revision.publish()` → `page.publish()`).
-- **`unpublish(…)`:** calls `super().unpublish(...)`, then `remove_event(self)`.
-  Covers the Unpublish button and scheduled expiry.
+- **`save(*args, **kwargs)`:** calls `super().save(*args, **kwargs)`; when it
+  was a full save (no `update_fields`), calls `self.sync_calendar_event()`.
+  Wagtail writes a page's live content only through full saves — publishing
+  a revision saves the published copy (`PublishRevisionAction`), unpublishing
+  saves the page with `live=False` (`UnpublishPageAction`, also for each
+  descendant when unpublishing with "include descendants"), and the
+  scheduler goes through the same actions — while drafts are saved with
+  `update_fields` (`save_revision`), so drafts never reach the calendar.
+  Covers the Publish and Unpublish buttons, workflow approval, scheduled
+  publishing and expiry, page creation, and moving a page.
 - **`sync_calendar_event()`:** if the page is live and has a calendar and a
   start, `save_event(self, **self.get_calendar_event_data())`; otherwise
   `remove_event(self)`.
@@ -146,11 +149,10 @@ class BlogPage(CalendarEventPageMixin, Page):
 ### 3.6 Repair: `manage.py sync_calendar_events`
 
 Runs `sync_calendar_event()` on every page whose class uses the mixin.
-Covers what the overrides cannot see: unpublishing a parent with "include
-descendants" (Wagtail unpublishes the children without their
-`unpublish()`), and privacy changes made without republishing. Safe to run
-at any time (idempotent); suited to cron. Available only when Wagtail is
-installed.
+Covers what `save()` cannot see: privacy (view restriction) changes, which
+do not save the page, and bulk changes made with `QuerySet.update()` or raw
+SQL. Safe to run at any time (idempotent); suited to cron. Available only
+when Wagtail is installed.
 
 ### 3.7 Labels on synced events
 
@@ -172,12 +174,15 @@ installed.
   a vanished source gives a summary without links; the edit view redirects
   editors (and answers 403 without an edit URL, and to POSTs); delete
   answers 403; the admin shows the source read-only.
-- **Wagtail**, with a test page model using the mixin: publish creates the
-  event; republishing after an edit updates it; clearing the event fields
-  and republishing removes it; unpublish removes it; deleting the page and
-  deleting its parent remove it; scheduled publishing syncs; privacy maps to
-  the audience (login, groups, password); the validation errors; the
-  management command repairs a missed unpublish and a privacy change.
+- **Wagtail**, with a test page model using the mixin: publishing (through
+  `revision.publish()` and through `PublishPageRevisionAction`, as the admin
+  edit view does) creates the event; saving a draft does not change it;
+  republishing after an edit updates it; clearing the event fields and
+  republishing removes it; unpublishing through `UnpublishPageAction`, as
+  the admin does, removes it, also for a descendant unpublished with its
+  parent; deleting the page and deleting its parent remove it; scheduled
+  publishing syncs; privacy maps to the audience (login, groups, password);
+  the validation errors; the management command repairs a privacy change.
 - All on the six tox environments.
 
 ## 5. Docs
@@ -201,8 +206,9 @@ installed.
 
 | Risk | Handling |
 |---|---|
-| A Wagtail path unpublishes or changes privacy without calling the page's methods | The repair command; documented gaps |
-| `publish()` runs on a stale instance | The mixin re-reads the published page before syncing |
+| A Wagtail path changes privacy, or a host bulk-updates pages, without saving them | The repair command; documented gaps |
+| A future Wagtail version changes how it saves pages | The tests drive the real actions the admin uses (publish, unpublish with descendants, scheduler), so a change shows up as a failing test |
+| A host full-saves a live page with unpublished changes in memory | The event follows what was written to the database, which is what visitors see |
 | An editor changes a synced event in the Django admin | Overwritten at the next sync; documented; source fields read-only |
 | A host deletes sources with `QuerySet.update()` or raw SQL | Not covered (no cascade); `remove_event` or the repair command |
 | Two calls race to create the same source's event | The unique constraint; the second call updates |
