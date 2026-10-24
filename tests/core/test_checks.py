@@ -70,7 +70,10 @@ def test_valid_defaults(settings):
 def test_invalid_default_label_display(settings, value):
     settings.CALENDAR_DEFAULTS = {"label_display": value}
 
-    assert _ids(check_calendar_settings()) == ["htmx_calendar.E003"]
+    messages = check_calendar_settings()
+
+    assert _ids(messages) == ["htmx_calendar.E003"]
+    assert "is not valid" in messages[0].msg
 
 
 def test_valid_default_label_display(settings):

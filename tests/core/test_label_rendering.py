@@ -151,7 +151,8 @@ def test_legend_shows_the_labels_without_checkboxes(client, calendar, show, mode
 
     body = _grid(client, calendar, mode)
 
-    assert "data-cal-label-legend" in body
+    legend = re.search(r"<div data-cal-label-legend[^>]*>", body).group(0)
+    assert "data-cal-label-filter" not in legend
     assert ">Category<" in body
     assert 'data-cal-label="category:concert" style="--cal-event-colour: #ff0000"' in body
     assert f'id="{calendar.slug}-label-filter"' not in body
