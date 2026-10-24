@@ -160,6 +160,20 @@ def test_legend_shows_the_labels_without_checkboxes(client, calendar, show, mode
 
 
 @pytest.mark.django_db
+def test_legend_groups_are_named_for_screen_readers(client, calendar, show):
+    calendar.label_display = "legend"
+    calendar.save()
+
+    body = _grid(client, calendar, "weekly")
+
+    heading = f"{calendar.slug}-weekly-legend-group-1"
+    group = re.search(r"<div data-cal-label-group[^>]*>", body).group(0)
+    assert 'role="group"' in group
+    assert f'aria-labelledby="{heading}"' in group
+    assert re.search(rf'<span id="{heading}"[^>]*>Category</span>', body)
+
+
+@pytest.mark.django_db
 def test_legend_without_labels_renders_nothing(client, calendar):
     calendar.label_display = "legend"
     calendar.save()
