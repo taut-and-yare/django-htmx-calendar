@@ -252,8 +252,8 @@ is not offered. Navigation inside the grid keeps the set.
 Every piece of the UI is a package template with a short name, its file
 name: `monthly_grid`, `monthly_day`, `monthly_day_events`, `header_section`,
 `label_legend`, `label_filter`, `event_detail`, `modal_form`, `form_field`,
-… A **template set** replaces
-some of them for the calendars that use it, and only those:
+… A **template set** replaces some of them for the calendars that use it,
+and only those:
 
 1. Register it: `CALENDAR_TEMPLATE_SETS = {"renaud": "Renaud"}`.
 2. Put the replacements in any template directory, under
