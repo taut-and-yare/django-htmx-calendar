@@ -17,13 +17,21 @@ from django.utils.translation import gettext_lazy as _
 logger = logging.getLogger(__name__)
 
 VIEW_NAMES = ("monthly", "weekly", "daily", "yearly")
-OPTION_NAMES = ("template_set", "label_providers", "views", "default_view")
+LABEL_DISPLAYS = ("none", "legend", "filter")
+OPTION_NAMES = (
+    "template_set",
+    "label_providers",
+    "views",
+    "default_view",
+    "label_display",
+)
 BUILTIN_LABEL_PROVIDERS = {"categories": "htmx_calendar.labels.CategoryProvider"}
 PACKAGE_DEFAULTS = {
     "template_set": "",
     "label_providers": ["categories"],
     "views": list(VIEW_NAMES),
     "default_view": "monthly",
+    "label_display": "none",
 }
 
 
@@ -33,6 +41,7 @@ class CalendarOptions:
     label_providers: tuple[str, ...]
     views: tuple[str, ...]
     default_view: str
+    label_display: str
 
 
 def import_from_setting(path):
@@ -80,6 +89,14 @@ def view_choices():
     ]
 
 
+def label_display_choices():
+    return [
+        ("none", _("Nothing")),
+        ("legend", _("Legend")),
+        ("filter", _("Legend with filter")),
+    ]
+
+
 def is_valid_option(name, value):
     """Return whether ``value`` is acceptable for option ``name``."""
     if name == "template_set":
@@ -95,6 +112,8 @@ def is_valid_option(name, value):
         )
     if name == "default_view":
         return value in VIEW_NAMES
+    if name == "label_display":
+        return value in LABEL_DISPLAYS
     return False
 
 
@@ -110,7 +129,7 @@ def _rule_values(calendar):
 
 
 def calendar_options(calendar, embed=None):
-    """Resolve the four options of ``calendar`` through the chain."""
+    """Resolve the five options of ``calendar`` through the chain."""
     layers = [
         ("embed", embed or {}),
         ("calendar", {name: getattr(calendar, name) for name in OPTION_NAMES}),
@@ -143,4 +162,5 @@ def calendar_options(calendar, embed=None):
         label_providers=tuple(resolved["label_providers"]),
         views=views,
         default_view=default_view,
+        label_display=resolved["label_display"],
     )

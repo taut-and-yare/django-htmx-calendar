@@ -57,10 +57,10 @@ All notable changes to this project are documented here.
   event form or the admin. Outside its audience an event leaves no trace.
   Policies gain `visible_memberships(user, calendar, memberships)` and
   `audience_groups(calendar)`, both with defaults.
-- Per-calendar options (`views`, `default_view`, `template_set` and
-  `label_providers`), resolved through the embed, the calendar's field,
-  `CALENDAR_RULES`, `CALENDAR_DEFAULTS` and the package defaults. Editable in
-  the Django admin and the Wagtail snippet.
+- Per-calendar options (`views`, `default_view`, `template_set`,
+  `label_providers` and `label_display`), resolved through the embed, the
+  calendar's field, `CALENDAR_RULES`, `CALENDAR_DEFAULTS` and the package
+  defaults. Editable in the Django admin and the Wagtail snippet.
 - A calendar can offer a subset of views; `<calendar slug>/` redirects to its
   default view.
 - `DefaultPolicy` and `ModelPermissionsPolicy`, and a "Can publish events"

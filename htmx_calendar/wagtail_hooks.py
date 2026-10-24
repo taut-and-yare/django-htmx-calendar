@@ -28,6 +28,7 @@ try:
             FieldPanel("default_view"),
             FieldPanel("template_set"),
             FieldPanel("label_providers"),
+            FieldPanel("label_display"),
         ]
 
         def get_queryset(self, request):

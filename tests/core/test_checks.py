@@ -66,6 +66,19 @@ def test_valid_defaults(settings):
     assert check_calendar_settings() == []
 
 
+@pytest.mark.parametrize("value", ["checkboxes", True])
+def test_invalid_default_label_display(settings, value):
+    settings.CALENDAR_DEFAULTS = {"label_display": value}
+
+    assert _ids(check_calendar_settings()) == ["htmx_calendar.E003"]
+
+
+def test_valid_default_label_display(settings):
+    settings.CALENDAR_DEFAULTS = {"label_display": "filter"}
+
+    assert check_calendar_settings() == []
+
+
 def test_leftover_calendrier_setting_warns(settings):
     settings.CALENDRIER_BASE_TEMPLATE = "base.html"
 

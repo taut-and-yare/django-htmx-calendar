@@ -353,7 +353,7 @@ needs no Tailwind.
 
 ## 7. Options per calendar
 
-Each calendar has four options. Editors set them on the calendar in the
+Each calendar has five options. Editors set them on the calendar in the
 Django admin or the Wagtail snippet; a project can set them in code. For each
 option the first value found wins:
 
@@ -369,6 +369,7 @@ option the first value found wins:
 | `default_view` | Where `/cal/<calendar slug>/` leads | `monthly` |
 | `template_set` | A registered template set (section 6) | none |
 | `label_providers` | Label providers, in order (section 8) | `categories` |
+| `label_display` | Above the grid: nothing (`none`), the colour legend (`legend`), or the legend with its filter (`filter`) (section 8) | `none` |
 
 The view switcher lists only the offered views and disappears when there is
 one; other views answer 404.

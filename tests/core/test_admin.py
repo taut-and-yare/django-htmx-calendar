@@ -41,6 +41,12 @@ def test_admin_edits_label_sources_as_checkboxes(form_class):
     assert "categories" in [value for value, _label in field.choices]
 
 
+def test_admin_offers_the_label_displays(form_class):
+    field = form_class.base_fields["label_display"]
+
+    assert [value for value, _label in field.choices] == ["", "none", "legend", "filter"]
+
+
 @pytest.mark.django_db
 def test_admin_form_saves_the_options(form_class, site):
     form = form_class(
@@ -52,6 +58,7 @@ def test_admin_form_saves_the_options(form_class, site):
             "label_providers": ["categories"],
             "views": ["monthly", "daily"],
             "default_view": "daily",
+            "label_display": "legend",
         },
     )
     assert form.is_valid(), form.errors
@@ -62,6 +69,7 @@ def test_admin_form_saves_the_options(form_class, site):
     assert calendar.template_set == "renaud"
     assert calendar.views == ["monthly", "daily"]
     assert calendar.default_view == "daily"
+    assert calendar.label_display == "legend"
 
 
 def test_categories_are_in_the_admin():

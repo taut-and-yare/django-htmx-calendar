@@ -15,6 +15,7 @@ def _options(template_set=""):
         label_providers=("categories",),
         views=("monthly",),
         default_view="monthly",
+        label_display="none",
     )
 
 

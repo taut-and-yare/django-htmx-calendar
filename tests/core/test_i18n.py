@@ -6,7 +6,9 @@ from django.utils import timezone
 from django.utils import translation
 
 from htmx_calendar.calendar_utils import month_names
+from htmx_calendar.models import Calendar
 from htmx_calendar.models import EventInCalendar
+from htmx_calendar.options import label_display_choices
 from htmx_calendar.services import get_monthly_context
 from tests.core.helpers import linked_event
 
@@ -118,3 +120,12 @@ def test_status_labels_are_french():
     with translation.override("fr"):
         assert str(EventInCalendar.Status.PUBLISHED.label) == "Publié"
         assert str(EventInCalendar.Status.REJECTED.label) == "Rejeté"
+
+
+def test_label_display_strings_are_french():
+    with translation.override("fr"):
+        choices = [(value, str(label)) for value, label in label_display_choices()]
+        verbose_name = str(Calendar._meta.get_field("label_display").verbose_name)  # noqa: SLF001
+
+    assert choices == [("none", "Rien"), ("legend", "Légende"), ("filter", "Légende avec filtre")]
+    assert verbose_name == "étiquettes au-dessus de la grille"

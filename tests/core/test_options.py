@@ -9,6 +9,8 @@ from htmx_calendar.options import label_provider_choices
 
 RULES = "tests.core.test_options.month_and_day_rule"
 EMPTY_RULES = "tests.core.test_options.empty_rule"
+FILTER_RULES = "tests.core.test_options.filter_rule"
+SWITCH_RULES = "tests.core.test_options.switch_rule"
 
 
 def month_and_day_rule(calendar):  # noqa: ARG001
@@ -17,6 +19,14 @@ def month_and_day_rule(calendar):  # noqa: ARG001
 
 def empty_rule(calendar):  # noqa: ARG001
     return None
+
+
+def filter_rule(calendar):  # noqa: ARG001
+    return {"label_display": "filter"}
+
+
+def switch_rule(calendar):  # noqa: ARG001
+    return {"label_display": True}
 
 
 @pytest.fixture
@@ -36,6 +46,7 @@ def test_package_defaults_apply_without_settings(calendar):
         label_providers=("categories",),
         views=("monthly", "weekly", "daily", "yearly"),
         default_view="monthly",
+        label_display="none",
     )
 
 
@@ -117,6 +128,7 @@ def test_options_are_stored_on_the_calendar(calendar):
     calendar.label_providers = ["categories"]
     calendar.views = ["monthly"]
     calendar.default_view = "monthly"
+    calendar.label_display = "legend"
     calendar.save()
     calendar.refresh_from_db()
 
@@ -125,7 +137,32 @@ def test_options_are_stored_on_the_calendar(calendar):
         label_providers=("categories",),
         views=("monthly",),
         default_view="monthly",
+        label_display="legend",
     )
+
+
+@pytest.mark.django_db
+def test_label_display_follows_the_chain(calendar, settings):
+    settings.CALENDAR_DEFAULTS = {"label_display": "legend"}
+    assert calendar_options(calendar).label_display == "legend"
+
+    settings.CALENDAR_RULES = FILTER_RULES
+    assert calendar_options(calendar).label_display == "filter"
+
+    calendar.label_display = "none"
+    assert calendar_options(calendar).label_display == "none"
+
+
+@pytest.mark.django_db
+def test_invalid_label_display_falls_back_with_a_warning(calendar, settings, caplog):
+    settings.CALENDAR_DEFAULTS = {"label_display": "legend"}
+    settings.CALENDAR_RULES = SWITCH_RULES
+
+    with caplog.at_level(logging.WARNING, logger="htmx_calendar.options"):
+        options = calendar_options(calendar)
+
+    assert options.label_display == "legend"
+    assert "label_display True from CALENDAR_RULES" in caplog.text
 
 
 def test_provider_menu_shows_verbose_names(settings):
