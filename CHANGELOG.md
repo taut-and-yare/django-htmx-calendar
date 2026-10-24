@@ -2,10 +2,28 @@
 
 All notable changes to this project are documented here.
 
-## [Unreleased]
+## [0.4.0] — unreleased
 
 ### Breaking
 
+- **Minimum versions are Python 3.12 and Django 5.2.** The supported and
+  tested range is Python 3.12 to 3.14, Django 5.2, 6.0 and 6.1, and Wagtail
+  7.0 to 8.0.
+- **django-cotton is no longer used or required.** Components are plain
+  templates pulled in with `{% include %}`, and they moved from `components/`
+  to `htmx_calendar/components/`.
+- **django-crispy-forms is no longer used or required.** The event form is
+  laid out by `htmx_calendar/components/event_form_fields.html` and styled by
+  the package stylesheet. `AddEventForm` has no `helper` attribute.
+- **The day cell no longer takes slot content.** `monthly_day.html` receives
+  the day as `d` and includes the new `monthly_day_events.html`.
+- Removed two unused templates: `components/calendar_page.html` and
+  `components/day_events.html`.
+- `calendar_utils.WEEKDAYS_ABBR`, `WEEKDAYS`, `MONTHS_ABBR` and `MONTHS` are
+  replaced by `weekday_names(abbreviated=…)` and `month_names(abbreviated=…)`.
+- **django CMS support is frozen.** The plugin stays in the package but is not
+  maintained or tested.
+  `make test-cms`, run by hand on 2026-10-14 with django CMS 5.0.7 (Django 5.2.14, Python 3.11): 2 passed, 0 failed.
 - **Settings use the prefix `CALENDAR_`.** `CALENDRIER_BASE_TEMPLATE` is now
   `CALENDAR_BASE_TEMPLATE`. A startup warning lists any `CALENDRIER_*`
   setting still present.
@@ -88,92 +106,37 @@ All notable changes to this project are documented here.
 - `label_legend`, the legend without its filter, as a component a set can
   replace.
 - A system check (`htmx_calendar.E004`) for `CALENDAR_LABEL_PROVIDERS`.
+- **A day of the month grid opens the day view** when the calendar offers
+  it, on a phone as on a desktop; event links inside a day stop their click.
+  On a phone, a dot marks a day with events. Before, a phone showed no
+  events in the month grid and its day buttons did nothing.
+- `data-cal-unavailable` on a month-grid day holding an unavailable event and
+  on unavailable events in every grid, with `data-cal-day` and
+  `data-cal-day-dot`, so hosts restyle with CSS instead of replacing
+  templates. The package stylesheet tints an unavailable day lightly.
+- The grid header wraps on a narrow screen and has a narrower gutter on a
+  phone, so a set customises it through `header_left` and `header_right`
+  alone.
+- `CALENDAR_EDITABLE_OPTIONS` lists the options editors may set on a
+  calendar (every option by default). The admin and the Wagtail snippet leave
+  the others out, and a value already stored on a calendar for them is not
+  read, so code alone decides them. System check `htmx_calendar.E005`.
 - French translations for the new strings (labels, categories, the calendar
   options and the "Can publish events" permission).
 
-### Upgrading (multi_site)
+### Fixed
 
-1. renaud is on 0.3.1, so apply the 0.4.0 "Upgrading from 0.3.x" steps first
-   (cotton removal, component paths under `htmx_calendar/components/`).
-2. Rename the settings, the context processor and the template blocks above.
-3. Turn `calendrier_permission_check` into a policy, and set
-   `CALENDAR_POLICY` to its path:
+- The modal dialog sat in the top-left corner under Tailwind CSS 4.
+- "+N more", the week label and two status names were not translated.
+- Weekday names were fixed at import time and ignored the request's language.
+- The daily view showed a placeholder month panel titled "January 2022".
+- A new event's duration reset to 0 when the form came back with an error,
+  and an error on the duration had nowhere to appear.
 
-   ```python
-   from htmx_calendar.permissions import ACTION_VIEW
-   from htmx_calendar.policy import CalendarPolicy
+### Changed
 
-
-   class SiteEditorsPolicy(CalendarPolicy):
-       def can(self, user, action, calendar, event=None):
-           if action == ACTION_VIEW:
-               return True
-           return user_can_edit_site(user, calendar.site)
-   ```
-
-4. renaud's own overrides of the monthly and daily grids render events
-   without a status marker, so after the upgrade its editors would see draft
-   and pending events looking published. Add
-   `{% if e.status != "published" %}data-cal-status="{{ e.status }}"{% endif %}`
-   to each event element in those overrides (adapt the variable name to the
-   loop), as the package's own grids do. Add
-   `{% if cal_can_edit and e.event.audience %}data-cal-audience="{{ e.event.audience }}"{% endif %}`
-   beside it (otherwise its editors see restricted events looking public).
-5. renaud's template overrides sit at the package paths, so they apply to
-   every site of multi_site, naturalistes included. Move each of them from
-   `templates/htmx_calendar/components/<name>.html` (or
-   `templates/htmx_calendar/<name>.html`) to
-   `templates/htmx_calendar/sets/renaud/<name>.html`, add
-   `CALENDAR_TEMPLATE_SETS = {"renaud": "Renaud"}`, and choose that set for
-   renaud's calendar in the Wagtail snippet (or return
-   `{"template_set": "renaud"}` for renaud's site from `CALENDAR_RULES`). In the moved files, replace each
-   `{% include "htmx_calendar/components/<name>.html" with a=b %}` by
-   `{% cal_include "<name>" a=b %}` (keyword arguments directly, no `with`)
-   and add `{% load cal_tags %}`, so they pick up the set's other files.
-   Without this, an include by path resolves to the package's file and
-   renaud silently loses its own header.
-6. renaud's own overrides of the grids and the header render none of the
-   label markup. To show categories on renaud, add
-   `data-cal-labels`/`--cal-event-colour` on the event elements and the
-   `{% if cal_label_groups %}hx-include="…"{% endif %}` line on the grid
-   roots as the package's grids do (or extend the package templates and
-   replace blocks instead of copying them). renaud's event form gains a
-   "Categories" field as soon as its calendar has categories. To show a
-   legend or filter above the grid, renaud's header override must include
-   `label_legend` or `label_filter` as the package's `header_section` does,
-   and the calendar's `label_display` must be set (in the Wagtail snippet,
-   or from `CALENDAR_RULES` for renaud's site).
-7. To offer month and day only on renaud, set the calendar's views in the
-   Wagtail snippet, or return `{"views": ["monthly", "daily"]}` for renaud's
-   site from `CALENDAR_RULES`.
-8. If the sites use groups for event audiences, override
-   `audience_groups(calendar)` in their policy so each site's form offers
-   only its own groups.
-9. Run `migrate`.
-
-
-## [0.4.0] — unreleased
-
-### Breaking
-
-- **Minimum versions are Python 3.12 and Django 5.2.** The supported and
-  tested range is Python 3.12 to 3.14, Django 5.2, 6.0 and 6.1, and Wagtail
-  7.0 to 8.0.
-- **django-cotton is no longer used or required.** Components are plain
-  templates pulled in with `{% include %}`, and they moved from `components/`
-  to `htmx_calendar/components/`.
-- **django-crispy-forms is no longer used or required.** The event form is
-  laid out by `htmx_calendar/components/event_form_fields.html` and styled by
-  the package stylesheet. `AddEventForm` has no `helper` attribute.
-- **The day cell no longer takes slot content.** `monthly_day.html` receives
-  the day as `d` and includes the new `monthly_day_events.html`.
-- Removed two unused templates: `components/calendar_page.html` and
-  `components/day_events.html`.
-- `calendar_utils.WEEKDAYS_ABBR`, `WEEKDAYS`, `MONTHS_ABBR` and `MONTHS` are
-  replaced by `weekday_names(abbreviated=…)` and `month_names(abbreviated=…)`.
-- **django CMS support is frozen.** The plugin stays in the package but is not
-  maintained or tested.
-  `make test-cms`, run by hand on 2026-10-14 with django CMS 5.0.7 (Django 5.2.14, Python 3.11): 2 passed, 0 failed.
+- The package is tested in six environments on every push (GitHub Actions).
+- Core and Wagtail tests run without django CMS installed.
 
 ### Upgrading from 0.3.x
 
@@ -205,20 +168,55 @@ All notable changes to this project are documented here.
    `{{ slot }}`.
 5. The event form's markup changed. Tests or styles that target crispy's
    markup need updating; field names, ids and labels are unchanged.
+6. Rename the settings, the context processor and the template blocks listed
+   under Breaking, replace `CALENDRIER_PERMISSION_CHECK` with a
+   `CALENDAR_POLICY` class, and run `migrate`.
 
-### Fixed
+### Upgrading (multi_site)
 
-- The modal dialog sat in the top-left corner under Tailwind CSS 4.
-- "+N more", the week label and two status names were not translated.
-- Weekday names were fixed at import time and ignored the request's language.
-- The daily view showed a placeholder month panel titled "January 2022".
-- A new event's duration reset to 0 when the form came back with an error,
-  and an error on the duration had nowhere to appear.
+1. renaud is on 0.3.1: apply "Upgrading from 0.3.x" above, renames included.
+2. Turn `calendrier_permission_check` into a policy, and set
+   `CALENDAR_POLICY` to its path:
 
-### Changed
+   ```python
+   from htmx_calendar.permissions import ACTION_VIEW
+   from htmx_calendar.policy import CalendarPolicy
 
-- The package is tested in six environments on every push (GitHub Actions).
-- Core and Wagtail tests run without django CMS installed.
+
+   class SiteEditorsPolicy(CalendarPolicy):
+       def can(self, user, action, calendar, event=None):
+           if action == ACTION_VIEW:
+               return True
+           return user_can_edit_site(user, calendar.site)
+   ```
+
+3. renaud's overrides sit at the package paths, so they apply to every site
+   of multi_site, naturalistes included, and the package ignores their old
+   `components/` paths anyway. The month cells now do what renaud's
+   `monthly_grid` and `monthly_day` overrides added (a day opens the day view,
+   a phone dot, unavailability markers), so delete those two. Keep the rest
+   as a set, in `templates/htmx_calendar/sets/renaud/`, registered with
+   `CALENDAR_TEMPLATE_SETS = {"renaud": "Renaud"}`:
+   - `header_section` extends the package's and replaces `header_left` and
+     `header_right`, which keeps the label legend or filter below it;
+   - `daily_grid`, renaud's list, replaced whole, keeps the attributes
+     section 6 of the README lists (`cal_embed_vals`, the label
+     `hx-include`, and the status, audience and label markers).
+   Restyle unavailable days with CSS on `data-cal-unavailable` rather than
+   in templates.
+4. Choose the set and month and day only from `CALENDAR_RULES` for renaud's
+   site (`{"template_set": "renaud", "views": ["monthly", "daily"]}`), and
+   leave both out of `CALENDAR_EDITABLE_OPTIONS`, so the snippet neither
+   offers them to another site's editors nor lets a stored value override
+   the rule.
+5. renaud's event form gains a "Categories" field as soon as its calendar
+   has categories.
+6. Embed renaud's calendar with `{% render_calendar %}` from a calendar the
+   page names, instead of a grid URL with a fixed slug.
+7. If the sites use groups for event audiences, override
+   `audience_groups(calendar)` in their policy so each site's form offers
+   only its own groups.
+8. Run `migrate`.
 
 ## [0.3.1] — 2026-09-14
 

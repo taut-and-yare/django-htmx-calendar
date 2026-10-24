@@ -356,6 +356,30 @@ theme colour named `accent`. A host project needs:
 The event form is the exception: the package stylesheet styles it, and it
 needs no Tailwind.
 
+### The month grid's days
+
+When the calendar offers the day view, a day of the month grid opens it:
+tapped on a phone, clicked or entered on a desktop. Links to events inside a
+day stop their click there. On a phone, where a day has no room for its
+events, a dot marks a day that has some.
+
+These attributes are there for your own CSS, so you can restyle without
+replacing a template:
+
+| Attribute | On |
+|---|---|
+| `data-cal-day` | each day cell (the phone button and the desktop cell) |
+| `data-cal-day-dot` | the phone dot |
+| `data-cal-unavailable` | a day holding an unavailable event, and each unavailable event, in every grid |
+
+The package stylesheet tints an unavailable day lightly, with zero
+specificity, so any rule of yours wins:
+
+```css
+[data-cal-day][data-cal-unavailable] { background-color: #fb7185; color: #fff; }
+[data-cal-day][data-cal-unavailable] [data-cal-day-dot] { background-color: #fff; }
+```
+
 ## 7. Options per calendar
 
 Each calendar has five options. Editors set them on the calendar in the
@@ -395,6 +419,20 @@ def rules(calendar):
         return {"default_view": "daily"}
     return {}
 ```
+
+Because the calendar's own field comes before `CALENDAR_RULES`, an editor can
+override a rule. When an option belongs to code alone, for example a template
+set and the views it was designed for, leave it out of
+`CALENDAR_EDITABLE_OPTIONS`:
+
+```python
+CALENDAR_EDITABLE_OPTIONS = ["label_providers", "label_display"]
+```
+
+The admin and the Wagtail snippet then offer only those options, and the
+calendar's stored value for the others is not read, so `CALENDAR_RULES` and
+`CALENDAR_DEFAULTS` decide them. The embed still comes first. By default
+every option is editable.
 
 ## 8. Labels
 
@@ -627,5 +665,6 @@ Run `make help` for the full list of targets.
 | `CALENDAR_POLICY` | dotted path | `htmx_calendar.policy.DefaultPolicy` | The permission policy class |
 | `CALENDAR_DEFAULTS` | dict | `{}` | Project defaults for the options of section 7 |
 | `CALENDAR_RULES` | dotted path | `None` | Function `(calendar) -> dict` of options |
+| `CALENDAR_EDITABLE_OPTIONS` | list | every option | Options of section 7 that editors may set on a calendar |
 | `CALENDAR_TEMPLATE_SETS` | dict | `{}` | Registered template sets, name → label |
 | `CALENDAR_LABEL_PROVIDERS` | dict | `{}` | Registered label providers, name → class path |
