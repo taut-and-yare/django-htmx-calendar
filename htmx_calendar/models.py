@@ -23,6 +23,8 @@ from django.utils.translation import gettext_lazy as _
 from recurrence.fields import RecurrenceField
 
 from .fields import ChoiceListField
+from .options import PROJECT_DEFAULT_HELP
+from .options import default_view_choices
 from .options import label_display_choices
 from .options import label_provider_choices
 from .options import template_set_choices
@@ -53,18 +55,20 @@ class Calendar(models.Model):
         blank=True,
         default=list,
         choices_source=label_provider_choices,
+        help_text=PROJECT_DEFAULT_HELP,
     )
     views = ChoiceListField(
         _("views offered"),
         blank=True,
         default=list,
         choices_source=view_choices,
+        help_text=PROJECT_DEFAULT_HELP,
     )
     default_view = models.CharField(
         _("default view"),
         max_length=10,
         blank=True,
-        choices=view_choices,
+        choices=default_view_choices,
     )
     label_display = models.CharField(
         _("labels above the grid"),

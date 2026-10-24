@@ -61,8 +61,12 @@ def registered_label_providers():
     }
 
 
+PROJECT_DEFAULT_CHOICE = ("", _("Project default"))
+PROJECT_DEFAULT_HELP = _("Tick none to use the project's default.")
+
+
 def template_set_choices():
-    return [("", _("Package templates")), *registered_template_sets().items()]
+    return [PROJECT_DEFAULT_CHOICE, *registered_template_sets().items()]
 
 
 def label_provider_choices():
@@ -89,8 +93,13 @@ def view_choices():
     ]
 
 
+def default_view_choices():
+    return [PROJECT_DEFAULT_CHOICE, *view_choices()]
+
+
 def label_display_choices():
     return [
+        PROJECT_DEFAULT_CHOICE,
         ("none", _("Nothing")),
         ("legend", _("Legend")),
         ("filter", _("Legend with filter")),

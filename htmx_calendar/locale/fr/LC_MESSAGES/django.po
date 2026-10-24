@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-htmx-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-24 14:37+0000\n"
+"POT-Creation-Date: 2026-10-24 15:18+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -54,179 +54,183 @@ msgstr "Catégories"
 msgid "Category"
 msgstr "Catégorie"
 
-#: models.py:46
+#: models.py:48
 msgid "template set"
 msgstr "jeu de gabarits"
 
-#: models.py:52
+#: models.py:54
 msgid "label sources"
 msgstr "sources d’étiquettes"
 
-#: models.py:58
+#: models.py:61
 msgid "views offered"
 msgstr "vues proposées"
 
-#: models.py:64
+#: models.py:68
 msgid "default view"
 msgstr "vue par défaut"
 
-#: models.py:70
+#: models.py:74
 msgid "labels above the grid"
 msgstr "étiquettes au-dessus de la grille"
 
-#: models.py:107
+#: models.py:111
 msgid "Same as the calendar"
 msgstr "Comme le calendrier"
 
-#: models.py:108
+#: models.py:112
 msgid "Logged-in users"
 msgstr "Utilisateurs connectés"
 
-#: models.py:109
+#: models.py:113
 msgid "Chosen groups"
 msgstr "Groupes choisis"
 
-#: models.py:124
+#: models.py:128
 msgid "Unavailability"
 msgstr "Indisponibilité"
 
-#: models.py:125
+#: models.py:129
 msgid "Check to mark this slot as unavailable."
 msgstr "Cochez pour marquer ce créneau comme indisponible."
 
-#: models.py:129
+#: models.py:133
 msgid "Show time"
 msgstr "Afficher l'heure"
 
-#: models.py:130
+#: models.py:134
 msgid "Show the start time on the monthly calendar."
 msgstr "Afficher l'heure de début sur le calendrier mensuel."
 
-#: models.py:132
+#: models.py:136
 msgid "Title"
 msgstr "Titre"
 
-#: models.py:134
+#: models.py:138
 msgid "Duration"
 msgstr "Durée"
 
-#: models.py:135
+#: models.py:139
 msgid "Duration in minutes."
 msgstr "Durée en minutes."
 
-#: models.py:137
+#: models.py:141
 msgid "Recurrences"
 msgstr "Récurrences"
 
-#: models.py:138
+#: models.py:142
 msgid "Date and time of first occurrence"
 msgstr "Date et heure de la première occurrence"
 
-#: models.py:139
+#: models.py:143
 msgid "Location"
 msgstr "Lieu"
 
-#: models.py:140
+#: models.py:144
 msgid "Description"
 msgstr "Description"
 
-#: models.py:143
+#: models.py:147
 msgid "who can see this event"
 msgstr "qui peut voir cet événement"
 
-#: models.py:153
+#: models.py:157
 msgid "groups"
 msgstr "groupes"
 
-#: models.py:154
+#: models.py:158
 msgid "Used when only chosen groups may see the event."
 msgstr "Utilisé lorsque seuls les groupes choisis peuvent voir l’événement."
 
-#: models.py:162
+#: models.py:166
 msgid "created by"
 msgstr "créé par"
 
-#: models.py:170
+#: models.py:174
 msgid "source type"
 msgstr "type de source"
 
-#: models.py:172
+#: models.py:176
 msgid "source id"
 msgstr "identifiant de la source"
 
-#: models.py:176
+#: models.py:180
 msgid "Can publish events"
 msgstr "Peut publier des événements"
 
-#: models.py:198
+#: models.py:202
 msgid "Draft"
 msgstr "Brouillon"
 
-#: models.py:199
+#: models.py:203
 msgid "Pending validation"
 msgstr "En attente de validation"
 
-#: models.py:200
+#: models.py:204
 msgid "Published"
 msgstr "Publié"
 
-#: models.py:201
+#: models.py:205
 msgid "Rejected"
 msgstr "Rejeté"
 
-#: models.py:337
+#: models.py:341
 msgid "colour"
 msgstr "couleur"
 
-#: models.py:341
+#: models.py:345
 msgid "Enter a colour as #rrggbb."
 msgstr "Saisissez une couleur au format #rrggbb."
 
-#: models.py:343
+#: models.py:347
 msgid "Optional, as #rrggbb."
 msgstr "Facultatif, au format #rrggbb."
 
-#: models.py:345
+#: models.py:349
 msgid "order"
 msgstr "ordre"
 
-#: models.py:349
+#: models.py:353
 msgid "event category"
 msgstr "catégorie d’événement"
 
-#: models.py:350
+#: models.py:354
 msgid "event categories"
 msgstr "catégories d’événements"
 
-#: options.py:65
-msgid "Package templates"
-msgstr "Gabarits du paquet"
+#: options.py:64
+msgid "Project default"
+msgstr "Valeur par défaut du projet"
 
-#: options.py:85
+#: options.py:65
+msgid "Tick none to use the project's default."
+msgstr "Ne cochez rien pour utiliser la valeur par défaut du projet."
+
+#: options.py:89
 msgid "Month"
 msgstr "Mois"
 
-#: options.py:86
+#: options.py:90
 msgid "Week"
 msgstr "Semaine"
 
-#: options.py:87
+#: options.py:91
 msgid "Day"
 msgstr "Jour"
 
-#: options.py:88
+#: options.py:92
 msgid "Year"
 msgstr "Année"
 
-#: options.py:94
+#: options.py:103
 msgid "Nothing"
 msgstr "Rien"
 
-#: options.py:95
+#: options.py:104
 msgid "Legend"
 msgstr "Légende"
 
-#: options.py:96
+#: options.py:105
 msgid "Legend with filter"
 msgstr "Légende avec filtre"
 

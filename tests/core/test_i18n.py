@@ -9,6 +9,7 @@ from htmx_calendar.calendar_utils import month_names
 from htmx_calendar.models import Calendar
 from htmx_calendar.models import EventInCalendar
 from htmx_calendar.options import label_display_choices
+from htmx_calendar.options import template_set_choices
 from htmx_calendar.services import get_monthly_context
 from tests.core.helpers import linked_event
 
@@ -127,5 +128,19 @@ def test_label_display_strings_are_french():
         choices = [(value, str(label)) for value, label in label_display_choices()]
         verbose_name = str(Calendar._meta.get_field("label_display").verbose_name)  # noqa: SLF001
 
-    assert choices == [("none", "Rien"), ("legend", "Légende"), ("filter", "Légende avec filtre")]
+    assert choices == [
+        ("", "Valeur par défaut du projet"),
+        ("none", "Rien"),
+        ("legend", "Légende"),
+        ("filter", "Légende avec filtre"),
+    ]
     assert verbose_name == "étiquettes au-dessus de la grille"
+
+
+def test_project_default_strings_are_french():
+    with translation.override("fr"):
+        blank = str(template_set_choices()[0][1])
+        help_text = str(Calendar._meta.get_field("views").help_text)  # noqa: SLF001
+
+    assert blank == "Valeur par défaut du projet"
+    assert help_text == "Ne cochez rien pour utiliser la valeur par défaut du projet."

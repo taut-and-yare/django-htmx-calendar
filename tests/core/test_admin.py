@@ -47,6 +47,20 @@ def test_admin_offers_the_label_displays(form_class):
     assert [value for value, _label in field.choices] == ["", "none", "legend", "filter"]
 
 
+@pytest.mark.parametrize("name", ["template_set", "default_view", "label_display"])
+def test_menus_offer_the_project_default_first(form_class, name):
+    value, label = list(form_class.base_fields[name].choices)[0]
+
+    assert (value, str(label)) == ("", "Project default")
+
+
+@pytest.mark.parametrize("name", ["views", "label_providers"])
+def test_checkbox_lists_explain_the_project_default(form_class, name):
+    help_text = str(form_class.base_fields[name].help_text)
+
+    assert help_text == "Tick none to use the project's default."
+
+
 @pytest.mark.django_db
 def test_admin_form_saves_the_options(form_class, site):
     form = form_class(

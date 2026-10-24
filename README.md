@@ -363,7 +363,8 @@ Django admin or the Wagtail snippet; a project can set them in code. For each
 option the first value found wins:
 
 1. the embed (a template tag or block that renders the calendar),
-2. the calendar's own field, when not blank,
+2. the calendar's own field, when not blank (editors see blank as "Project
+   default" in a menu, or no box ticked in a list),
 3. `CALENDAR_RULES`, a function `(calendar) -> dict` in your code,
 4. `CALENDAR_DEFAULTS`, a dict in settings,
 5. the package default.

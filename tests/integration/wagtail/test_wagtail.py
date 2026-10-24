@@ -40,7 +40,7 @@ def test_snippet_form_offers_the_calendar_options(settings):
     assert isinstance(fields["views"].widget, forms.CheckboxSelectMultiple)
     assert isinstance(fields["label_providers"].widget, forms.CheckboxSelectMultiple)
     assert "default_view" in fields
-    assert "label_display" in fields
+    assert list(fields["label_display"].choices)[0] == ("", "Project default")
 
 
 @pytest.mark.django_db
