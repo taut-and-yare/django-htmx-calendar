@@ -81,4 +81,4 @@
   </div>
   {% endblock header_right %}
 </header>
-{% if cal_label_groups %}{% cal_include "label_filter" %}{% endif %}
+{% if cal_label_groups %}{% if cal_options.label_display == "filter" %}{% cal_include "label_filter" %}{% else %}{% cal_include "label_legend" %}{% endif %}{% endif %}

@@ -251,7 +251,8 @@ is not offered. Navigation inside the grid keeps the set.
 
 Every piece of the UI is a package template with a short name, its file
 name: `monthly_grid`, `monthly_day`, `monthly_day_events`, `header_section`,
-`event_detail`, `modal_form`, `form_field`, … A **template set** replaces
+`label_legend`, `label_filter`, `event_detail`, `modal_form`, `form_field`,
+… A **template set** replaces
 some of them for the calendars that use it, and only those:
 
 1. Register it: `CALENDAR_TEMPLATE_SETS = {"renaud": "Renaud"}`.
@@ -300,6 +301,10 @@ during navigation:
 ```django
 {% if cal_label_groups %}hx-include="#{{ calendar.slug }}-{{ view_mode }}-grid [data-cal-label-filter]"{% endif %}
 ```
+
+A set replacing `header_section` whole keeps its last line, which includes
+`label_filter` or `label_legend` as the calendar's `label_display` says
+(section 8).
 
 A replacement of `event_form_fields` keeps the
 `{% for field in form.label_fields %}` loop with its `labels_shown` hidden
@@ -393,15 +398,18 @@ def rules(calendar):
 ## 8. Labels
 
 Events can carry **labels** (categories, tags, …). The calendar colours an
-event by its first coloured label, lists an event's labels in its summary,
-and, above the grid, shows a legend whose checkboxes filter the grid. The
-legend appears only when the calendar has labels. It lists only labels
-carried by at least one event the visitor can see.
+event by its first coloured label and lists an event's labels in its
+summary. What appears above the grid is the calendar's `label_display`
+(section 7): nothing by default; with `legend`, the labels and their
+colours; with `filter`, the same legend with checkboxes that filter the
+grid. The legend appears only when the calendar has labels. It lists only
+labels carried by at least one event the visitor can see.
 
-Filtering happens on the server: choosing labels re-fetches the grid shown
-with `label=<key>` repeated, and navigating keeps the selection. Labels of
-one group (e.g. two categories) combine with OR; labels of different groups
-(a category and a tag) with AND.
+With `filter`, filtering happens on the server: choosing labels re-fetches
+the grid shown with `label=<key>` repeated, and navigating keeps the
+selection. Labels of one group (e.g. two categories) combine with OR; labels
+of different groups (a category and a tag) with AND. Without `filter`, a
+request's `label=` values are ignored.
 
 ### Categories
 

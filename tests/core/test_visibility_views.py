@@ -80,6 +80,8 @@ def categorised(calendar, event_factory):
     )
     EventInCalendar.objects.get(calendar=calendar, event=outing).categories.add(nature)
     EventInCalendar.objects.get(calendar=calendar, event=meeting).categories.add(board)
+    calendar.label_display = "filter"
+    calendar.save()
     return calendar
 
 
@@ -276,6 +278,7 @@ def test_a_provider_that_iterates_event_ids_renders(
 ):
     settings.CALENDAR_LABEL_PROVIDERS = {"iterating": "tests.core.labels.IteratingProvider"}
     calendar.label_providers = ["iterating"]
+    calendar.label_display = "legend"
     calendar.save()
     _march_10(event_factory, calendar, "Alpha", 9)
 

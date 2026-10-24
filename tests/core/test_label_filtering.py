@@ -61,6 +61,7 @@ def day(calendar, concert, talk, event_factory, settings):
     """10 March 2026: Alpha (concert), Apple (talk), Beta (concert)."""
     settings.CALENDAR_LABEL_PROVIDERS = INITIALS
     calendar.label_providers = ["categories", "initials"]
+    calendar.label_display = "filter"
     calendar.save()
     _event(event_factory, calendar, "Alpha", 9, concert)
     _event(event_factory, calendar, "Apple", 11, talk)

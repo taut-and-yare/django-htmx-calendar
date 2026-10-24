@@ -1,0 +1,12 @@
+{# Context: cal_label_groups #}
+<div data-cal-label-legend
+     class="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-gray-200 px-6 py-3 text-sm text-gray-700">
+  {% for group, labels in cal_label_groups %}
+    <div data-cal-label-group class="flex flex-wrap items-center gap-3">
+      <span class="mr-1 font-semibold text-gray-900">{{ group }}</span>
+      {% for label in labels %}
+        <span data-cal-label="{{ label.key }}"{% if label.css_colour %} style="--cal-event-colour: {{ label.css_colour }}"{% endif %}>{{ label.name }}</span>
+      {% endfor %}
+    </div>
+  {% endfor %}
+</div>

@@ -78,12 +78,15 @@ All notable changes to this project are documented here.
   inline. A request's `set` parameter (registered sets only) selects the set
   for that request, and HTMX navigation inside an embed keeps it.
 - **Labels**: events are coloured by their first coloured label, the event
-  summary lists its labels, and a legend above the grid filters it (OR
-  within a group, AND across groups, on the server through HTMX). Labels
-  come from providers registered in `CALENDAR_LABEL_PROVIDERS`; the
-  built-in `categories` provider uses `EventCategory`, which gains `colour`
-  and `order` and is editable in the Django admin, as a Wagtail snippet and
-  in the event form.
+  summary lists its labels, and, as each calendar's `label_display` says, a
+  legend above the grid shows their colours or also filters it (OR within a
+  group, AND across groups, on the server through HTMX). Labels come from
+  providers registered in `CALENDAR_LABEL_PROVIDERS`; the built-in
+  `categories` provider uses `EventCategory`, which gains `colour` and
+  `order` and is editable in the Django admin, as a Wagtail snippet and in
+  the event form.
+- `label_legend`, the legend without its filter, as a component a set can
+  replace.
 - A system check (`htmx_calendar.E004`) for `CALENDAR_LABEL_PROVIDERS`.
 - French translations for the new strings (labels, categories, the calendar
   options and the "Can publish events" permission).
@@ -135,7 +138,11 @@ All notable changes to this project are documented here.
    `{% if cal_label_groups %}hx-include="…"{% endif %}` line on the grid
    roots as the package's grids do (or extend the package templates and
    replace blocks instead of copying them). renaud's event form gains a
-   "Categories" field as soon as its calendar has categories.
+   "Categories" field as soon as its calendar has categories. To show a
+   legend or filter above the grid, renaud's header override must include
+   `label_legend` or `label_filter` as the package's `header_section` does,
+   and the calendar's `label_display` must be set (in the Wagtail snippet,
+   or from `CALENDAR_RULES` for renaud's site).
 7. To offer month and day only on renaud, set the calendar's views in the
    Wagtail snippet, or return `{"views": ["monthly", "daily"]}` for renaud's
    site from `CALENDAR_RULES`.

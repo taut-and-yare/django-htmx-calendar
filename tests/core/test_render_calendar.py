@@ -3,11 +3,25 @@ from django.contrib.auth.models import AnonymousUser
 from django.template import Context
 from django.template import Template
 
+from htmx_calendar.models import Calendar
+from htmx_calendar.models import EventCategory
+from htmx_calendar.models import EventInCalendar
+from tests.core.helpers import linked_event
+
 PRIVATE = "tests.core.policies.PrivatePolicy"
 
 
 def _render(source, **context):
     return Template("{% load cal_tags %}" + source).render(Context(context))
+
+
+def _categorised(calendar, event_factory, display):
+    calendar.label_display = display
+    calendar.save()
+    concert = EventCategory.objects.create(calendar=calendar, name="Concert")
+    event = linked_event(event_factory, calendar, title="Show")
+    EventInCalendar.objects.get(calendar=calendar, event=event).categories.add(concert)
+    return calendar
 
 
 @pytest.fixture
@@ -99,3 +113,21 @@ def test_unregistered_set_renders_the_package_grid(page_request, calendar):
 
     assert f'id="{calendar.slug}-monthly-grid"' in html
     assert "hx-vals" not in html
+
+
+@pytest.mark.django_db
+def test_each_embedded_calendar_follows_its_own_choice(page_request, calendar, event_factory):
+    legend = _categorised(calendar, event_factory, "legend")
+    other = Calendar.objects.create(site=calendar.site, name="Other", slug="other")
+    filtered = _categorised(other, event_factory, "filter")
+
+    html = _render(
+        "{% render_calendar legend %}{% render_calendar filtered %}",
+        request=page_request,
+        legend=legend,
+        filtered=filtered,
+    )
+
+    assert html.count("data-cal-label-legend") == 1
+    assert 'id="other-label-filter"' in html
+    assert 'id="test-calendar-label-filter"' not in html

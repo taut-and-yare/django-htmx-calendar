@@ -70,27 +70,35 @@ def grid_context(request, calendar, mode, cal_context, label_keys=(), **date_kwa
 
     ``cal_context`` is what :func:`embed_context` returned for ``calendar``;
     ``label_keys`` are the selected labels (a request's ``label`` values).
-    Only events ``request.user`` may see are shown, and the legend lists only
-    labels those events carry.
+    Only events ``request.user`` may see are shown. The calendar's
+    ``label_display`` says whether a legend is shown (``legend`` or
+    ``filter``), listing only labels those events carry, and whether
+    ``label_keys`` narrow the grid (``filter`` only).
     """
-    providers = calendar_providers(calendar, cal_context["cal_options"])
+    options = cal_context["cal_options"]
+    providers = calendar_providers(calendar, options)
     visible = visible_memberships(
         request.user,
         calendar,
         calendar.event_memberships.all(),
     )
-    labels = used_labels(calendar, providers, visible.values_list("event_id", flat=True))
-    offered = {label.key for label in labels}
+    labels = []
+    if options.label_display != "none":
+        labels = used_labels(calendar, providers, visible.values_list("event_id", flat=True))
+    selected = []
+    if options.label_display == "filter":
+        offered = {label.key for label in labels}
+        selected = [key for key in label_keys if key in offered]
     ctx = CONTEXT_BUILDERS[mode](
         calendar,
         memberships=visible,
-        label_keys=[key for key in label_keys if key in offered],
+        label_keys=selected,
         providers=providers,
         **date_kwargs,
     )
     ctx.update(cal_context)
     ctx["cal_label_groups"] = group_labels(labels)
-    ctx["cal_selected_labels"] = {key for key in label_keys if key in offered}
+    ctx["cal_selected_labels"] = set(selected)
     ctx["cal_grid_url"] = grid_url(calendar, mode, ctx)
     ctx["cal_can_edit"] = can(request.user, ACTION_EDIT_EVENT, calendar)
     return ctx

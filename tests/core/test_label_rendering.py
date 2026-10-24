@@ -48,6 +48,16 @@ def show(calendar, concert, event_factory):
     return event
 
 
+@pytest.fixture
+def filtering(calendar):
+    calendar.label_display = "filter"
+    calendar.save()
+
+
+def _root(body):
+    return re.search(r'<div id="[^"]+-grid"[^>]*>', body).group(0)
+
+
 @pytest.mark.django_db
 @pytest.mark.parametrize("mode", ["monthly", "weekly", "daily"])
 def test_event_elements_carry_labels_and_colour(client, calendar, show, mode):
@@ -63,7 +73,7 @@ def test_no_legend_without_labels(client, calendar):
 
 
 @pytest.mark.django_db
-def test_legend_lists_the_labels(client, calendar, show):
+def test_legend_lists_the_labels(client, calendar, show, filtering):
     body = _grid(client, calendar, "monthly")
 
     assert "data-cal-label-filter" in body
@@ -72,14 +82,14 @@ def test_legend_lists_the_labels(client, calendar, show):
 
 
 @pytest.mark.django_db
-def test_legend_checks_the_selected_labels(client, calendar, show):
+def test_legend_checks_the_selected_labels(client, calendar, show, filtering):
     body = _grid(client, calendar, "monthly", "?label=category:concert")
 
     assert 'value="category:concert" checked' in body
 
 
 @pytest.mark.django_db
-def test_legend_refetches_the_grid_it_belongs_to(client, calendar, show):
+def test_legend_refetches_the_grid_it_belongs_to(client, calendar, show, filtering):
     body = _grid(client, calendar, "weekly")
 
     form = re.search(r"<form[^>]*data-cal-label-filter[^>]*>", body).group(0)
@@ -92,7 +102,7 @@ def test_legend_refetches_the_grid_it_belongs_to(client, calendar, show):
 
 @pytest.mark.django_db
 @pytest.mark.parametrize("mode", ["monthly", "weekly", "daily", "yearly"])
-def test_navigation_keeps_the_selected_labels(client, calendar, show, mode):
+def test_navigation_keeps_the_selected_labels(client, calendar, show, filtering, mode):
     body = _grid(client, calendar, mode)
 
     root = re.search(r'<div id="[^"]+-grid"[^>]*>', body).group(0)
@@ -109,10 +119,106 @@ def test_no_hx_include_without_labels(client, calendar, mode):
 
 
 @pytest.mark.django_db
-def test_legend_checkboxes_have_ids_so_focus_survives_a_swap(client, calendar, show):
+def test_legend_checkboxes_have_ids_so_focus_survives_a_swap(
+    client,
+    calendar,
+    show,
+    filtering,
+):
     body = _grid(client, calendar, "monthly")
 
     assert f'id="{calendar.slug}-monthly-label-1-1"' in body
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("mode", ["monthly", "weekly", "daily", "yearly"])
+def test_nothing_above_the_grid_by_default(client, calendar, show, mode):
+    body = _grid(client, calendar, mode)
+
+    assert f'id="{calendar.slug}-label-filter"' not in body
+    assert "data-cal-label-legend" not in body
+    assert 'data-cal-label="category:concert"' not in body
+    assert "hx-include" not in _root(body)
+    if mode != "yearly":
+        assert 'data-cal-labels="category:concert"' in body
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("mode", ["monthly", "weekly", "daily", "yearly"])
+def test_legend_shows_the_labels_without_checkboxes(client, calendar, show, mode):
+    calendar.label_display = "legend"
+    calendar.save()
+
+    body = _grid(client, calendar, mode)
+
+    assert "data-cal-label-legend" in body
+    assert ">Category<" in body
+    assert 'data-cal-label="category:concert" style="--cal-event-colour: #ff0000"' in body
+    assert f'id="{calendar.slug}-label-filter"' not in body
+    assert 'type="checkbox"' not in body
+
+
+@pytest.mark.django_db
+def test_legend_without_labels_renders_nothing(client, calendar):
+    calendar.label_display = "legend"
+    calendar.save()
+
+    body = _grid(client, calendar, "monthly")
+
+    assert "data-cal-label-legend" not in body
+    assert "hx-include" not in _root(body)
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("display", ["none", "legend"])
+def test_label_in_the_request_only_narrows_with_the_filter(
+    client,
+    calendar,
+    show,
+    event_factory,
+    display,
+):
+    calendar.label_display = display
+    calendar.save()
+    _march_10(event_factory, calendar, "Plain")
+
+    response = client.get(_url(calendar, "monthly") + "?label=category:concert", **FRAGMENT)
+    body = response.content.decode()
+
+    assert "Show" in body
+    assert "Plain" in body
+    assert response.context["cal_selected_labels"] == set()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("display", ["none", "legend", "filter"])
+def test_grid_queries_do_not_grow_with_events_for_each_display(
+    client,
+    calendar,
+    concert,
+    event_factory,
+    django_assert_max_num_queries,
+    display,
+):
+    calendar.label_display = display
+    calendar.save()
+
+    def add(title):
+        event = _march_10(event_factory, calendar, title)
+        EventInCalendar.objects.get(calendar=calendar, event=event).categories.add(concert)
+
+    add("One")
+    add("Two")
+    _grid(client, calendar, "monthly")  # warm the Site cache, which the first request fills
+    with django_assert_max_num_queries(100) as few:
+        _grid(client, calendar, "monthly")
+    for title in ("Three", "Four", "Five", "Six"):
+        add(title)
+
+    with django_assert_max_num_queries(100) as many:
+        _grid(client, calendar, "monthly")
+
+    assert len(many.captured_queries) == len(few.captured_queries)
 
 
 @pytest.mark.django_db
