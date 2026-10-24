@@ -81,6 +81,25 @@ def _check_defaults():
     return errors
 
 
+def _check_editable_options():
+    names = getattr(settings, "CALENDAR_EDITABLE_OPTIONS", OPTION_NAMES)
+    if not isinstance(names, list | tuple | set | frozenset):
+        return [
+            Error(
+                "CALENDAR_EDITABLE_OPTIONS must be a list of option names.",
+                id="htmx_calendar.E005",
+            ),
+        ]
+    return [
+        Error(
+            f"CALENDAR_EDITABLE_OPTIONS has an unknown option {name!r}.",
+            id="htmx_calendar.E005",
+        )
+        for name in names
+        if name not in OPTION_NAMES
+    ]
+
+
 def _check_label_providers():
     errors = []
     for name, path in getattr(settings, "CALENDAR_LABEL_PROVIDERS", {}).items():
@@ -126,6 +145,7 @@ def check_calendar_settings(app_configs=None, **kwargs):  # noqa: ARG001
         *_check_policy(),
         *_check_rules(),
         *_check_defaults(),
+        *_check_editable_options(),
         *_check_label_providers(),
         *_check_leftovers(),
     ]

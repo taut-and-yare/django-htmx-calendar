@@ -10,11 +10,14 @@ try:
     from django.contrib.auth.models import Permission
     from wagtail import hooks
     from wagtail.admin.panels import FieldPanel
+    from wagtail.admin.panels import ObjectList
     from wagtail.snippets.models import register_snippet
     from wagtail.snippets.views.snippets import SnippetViewSet
 
     from .models import Calendar
     from .models import EventCategory
+    from .options import OPTION_NAMES
+    from .options import editable_options
 
     class CalendarSnippetViewSet(SnippetViewSet):
         """Snippet viewset for Calendar, filtered by request site."""
@@ -34,6 +37,16 @@ try:
         def get_queryset(self, request):
             """Return only calendars for the current request site."""
             return Calendar.objects.filter(site=request.site)
+
+        def get_edit_handler(self):
+            """Leave out the options ``CALENDAR_EDITABLE_OPTIONS`` locks."""
+            editable = editable_options()
+            panels = [
+                panel
+                for panel in self.panels
+                if panel.field_name not in OPTION_NAMES or panel.field_name in editable
+            ]
+            return ObjectList(panels).bind_to_model(self.model)
 
     register_snippet(CalendarSnippetViewSet)
 

@@ -86,6 +86,18 @@ def test_admin_form_saves_the_options(form_class, site):
     assert calendar.label_display == "legend"
 
 
+def test_admin_leaves_out_the_locked_options(rf, settings):
+    settings.CALENDAR_EDITABLE_OPTIONS = ["label_display"]
+    request = rf.get("/")
+    request.user = AnonymousUser()
+
+    fields = CalendarAdmin(Calendar, admin.site).get_form(request).base_fields
+
+    assert "label_display" in fields
+    for name in ["template_set", "views", "default_view", "label_providers"]:
+        assert name not in fields
+
+
 def test_categories_are_in_the_admin():
     model_admin = admin.site._registry[EventCategory]  # noqa: SLF001
 

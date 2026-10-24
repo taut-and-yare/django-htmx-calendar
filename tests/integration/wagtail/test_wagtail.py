@@ -43,6 +43,17 @@ def test_snippet_form_offers_the_calendar_options(settings):
     assert list(fields["label_display"].choices)[0] == ("", "Project default")
 
 
+def test_snippet_form_leaves_out_the_locked_options(settings):
+    settings.CALENDAR_EDITABLE_OPTIONS = ["label_display"]
+
+    edit_handler = CalendarSnippetViewSet().get_edit_handler()
+    fields = edit_handler.get_form_class().base_fields
+
+    assert {"name", "slug", "site", "label_display"} <= set(fields)
+    for name in ["template_set", "views", "default_view", "label_providers"]:
+        assert name not in fields
+
+
 @pytest.mark.django_db
 def test_group_permissions_screen_lists_the_event_permissions():
     codenames = set()

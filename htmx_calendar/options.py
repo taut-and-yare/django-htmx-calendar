@@ -4,7 +4,9 @@ Each option is looked up, in order, in: the embed (a template tag, a Wagtail
 block or page, an HTMX request), the calendar's own field, the project rule
 (``CALENDAR_RULES``), the project defaults (``CALENDAR_DEFAULTS``) and the
 package defaults. Blank values defer to the next layer; values naming
-something that is not registered are skipped with a warning.
+something that is not registered are skipped with a warning. The calendar's
+own field is read only for the options editors may set
+(``CALENDAR_EDITABLE_OPTIONS``).
 """
 
 import logging
@@ -48,6 +50,18 @@ def import_from_setting(path):
     """Import the object a dotted path names."""
     module_path, attr = path.rsplit(".", 1)
     return getattr(import_module(module_path), attr)
+
+
+def editable_options():
+    """Return the options editors may set on a calendar, in ``OPTION_NAMES`` order.
+
+    ``CALENDAR_EDITABLE_OPTIONS`` lists them; every option by default. An
+    option it leaves out is decided in code alone, by ``CALENDAR_RULES`` and
+    ``CALENDAR_DEFAULTS``: the admin and the Wagtail snippet do not offer it,
+    and a value already stored on a calendar is not read.
+    """
+    names = getattr(settings, "CALENDAR_EDITABLE_OPTIONS", OPTION_NAMES)
+    return tuple(name for name in OPTION_NAMES if name in names)
 
 
 def registered_template_sets():
@@ -141,7 +155,7 @@ def calendar_options(calendar, embed=None):
     """Resolve the five options of ``calendar`` through the chain."""
     layers = [
         ("embed", embed or {}),
-        ("calendar", {name: getattr(calendar, name) for name in OPTION_NAMES}),
+        ("calendar", {name: getattr(calendar, name) for name in editable_options()}),
         ("CALENDAR_RULES", _rule_values(calendar)),
         ("CALENDAR_DEFAULTS", getattr(settings, "CALENDAR_DEFAULTS", {})),
     ]

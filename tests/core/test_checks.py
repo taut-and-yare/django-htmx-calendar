@@ -111,3 +111,22 @@ def test_valid_label_provider(settings):
     settings.CALENDAR_LABEL_PROVIDERS = {"initials": "tests.core.labels.InitialProvider"}
 
     assert check_calendar_settings() == []
+
+
+def test_editable_options_naming_an_unknown_option(settings):
+    settings.CALENDAR_EDITABLE_OPTIONS = ["views", "colour"]
+
+    assert _ids(check_calendar_settings()) == ["htmx_calendar.E005"]
+
+
+def test_editable_options_given_as_a_string(settings):
+    """A string would match option names by substring."""
+    settings.CALENDAR_EDITABLE_OPTIONS = "views"
+
+    assert _ids(check_calendar_settings()) == ["htmx_calendar.E005"]
+
+
+def test_valid_editable_options(settings):
+    settings.CALENDAR_EDITABLE_OPTIONS = ["label_display"]
+
+    assert check_calendar_settings() == []

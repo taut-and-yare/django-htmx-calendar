@@ -2,9 +2,11 @@ import logging
 
 import pytest
 
+from htmx_calendar.options import OPTION_NAMES
 from htmx_calendar.options import PACKAGE_DEFAULTS
 from htmx_calendar.options import CalendarOptions
 from htmx_calendar.options import calendar_options
+from htmx_calendar.options import editable_options
 from htmx_calendar.options import label_provider_choices
 
 RULES = "tests.core.test_options.month_and_day_rule"
@@ -175,3 +177,39 @@ def test_provider_menu_falls_back_to_the_name(settings):
     settings.CALENDAR_LABEL_PROVIDERS = {"tags": "htmx_calendar.nowhere.TagProvider"}
 
     assert ("tags", "tags") in label_provider_choices()
+
+
+def test_every_option_is_editable_by_default():
+    assert editable_options() == OPTION_NAMES
+
+
+def test_editable_options_keep_the_package_order(settings):
+    settings.CALENDAR_EDITABLE_OPTIONS = ["label_display", "views"]
+
+    assert editable_options() == ("views", "label_display")
+
+
+@pytest.mark.django_db
+def test_a_locked_option_ignores_the_calendar_value(calendar, settings, sets):
+    """A value stored before the option was locked must not beat the rule."""
+    calendar.template_set = "field-set"
+    calendar.views = ["weekly"]
+    calendar.label_display = "legend"
+    settings.CALENDAR_RULES = RULES
+    settings.CALENDAR_EDITABLE_OPTIONS = ["label_display"]
+
+    options = calendar_options(calendar)
+
+    assert options.template_set == "rule-set"
+    assert options.views == ("monthly", "daily")
+    assert options.label_display == "legend"
+
+
+@pytest.mark.django_db
+def test_the_embed_still_beats_a_locked_option(calendar, settings, sets):
+    settings.CALENDAR_RULES = RULES
+    settings.CALENDAR_EDITABLE_OPTIONS = []
+
+    options = calendar_options(calendar, embed={"template_set": "embed-set"})
+
+    assert options.template_set == "embed-set"
