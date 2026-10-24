@@ -157,6 +157,13 @@ li[data-cal-labels] {
   vertical-align: middle;
 }
 
+/* A month-grid day holding an unavailable event. Zero specificity, so any
+   host rule restyles it; unlayered, so it still wins over Tailwind's
+   background utilities on the cell. */
+:where([data-cal-day][data-cal-unavailable]) {
+  background-color: #fef2f2;
+}
+
 /* Events with an audience of their own, as editors see them. */
 [data-cal-audience] {
   outline: 1px dashed currentColor;

@@ -1,7 +1,8 @@
 {% load i18n cal_tags %}
 
 {% calendar_can calendar "add_event" as can_add %}
-<header class="flex flex-none items-center justify-between border-b border-gray-200 px-6 py-4">
+{# Wraps on a narrow screen, so a set's header_left and header_right need no header of their own. #}
+<header class="flex flex-none flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-4 py-4 sm:px-6">
   {% block header_left %}
   {% cal_include "calendar_label" mode=view_mode %}
   {% endblock header_left %}

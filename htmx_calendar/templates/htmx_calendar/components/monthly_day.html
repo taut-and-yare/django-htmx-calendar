@@ -1,17 +1,32 @@
 {% load cal_tags %}
-{# Context: d (one day of the monthly grid), calendar #}
-{# Mobile #}
+{# Context: d (one day of the monthly grid), calendar, cal_options #}
+{# When the calendar offers a day view, a day opens it: tapped on a phone, clicked or entered on a desktop. #}
+{% if "daily" in cal_options.views %}
+  {% url 'htmx_calendar:daily' calendar_slug=calendar.slug year=d.date.year month=d.date.month day=d.date.day as day_url %}
+{% endif %}
+{# Mobile: the day number, and a dot when the day has events. #}
 <button type="button"
-        class="flex lg:hidden h-14 flex-col border-y border-r border-gray-200 px-3 py-4 hover:bg-gray-100 focus:z-10 data-is-in-current-month:bg-white"
+        {% if day_url %}hx-get="{{ day_url }}" hx-target="#{{ calendar.slug }}-monthly-grid" hx-swap="outerHTML"{% endif %}
+        class="flex lg:hidden h-14 flex-col border-y border-r border-gray-200 px-3 py-2 hover:bg-gray-100 focus:z-10 data-is-in-current-month:bg-white"
+        data-cal-day
+        {% if d.has_unavailability %}data-cal-unavailable{% endif %}
         {% if d.is_in_current_month %}data-is-in-current-month{% endif %}
         {% if d.is_today %}data-is-today{% endif %}>
   <time datetime="{{ d.date|date:'Y-m-d' }}"
         class="ml-auto flex size-6 items-center justify-center rounded-full in-data-is-today:bg-accent in-data-is-today:font-semibold in-data-is-today:text-white">
     {{ d.date|date:'j' }}
   </time>
+  {% if d.events %}
+    <span aria-hidden="true"
+          data-cal-day-dot
+          class="mx-auto mt-auto size-1.5 rounded-full bg-accent"></span>
+  {% endif %}
 </button>
-{# Desktop #}
-<div class="hidden lg:block group relative bg-gray-50 px-3 py-2 text-gray-500 data-is-in-current-month:bg-white"
+{# Desktop. The event links inside stop their click from reaching the cell. #}
+<div class="hidden lg:block group relative bg-gray-50 px-3 py-2 text-gray-500 data-is-in-current-month:bg-white{% if day_url %} cursor-pointer hover:bg-gray-100{% endif %}"
+     data-cal-day
+     {% if day_url %}role="button" tabindex="0" hx-get="{{ day_url }}" hx-target="#{{ calendar.slug }}-monthly-grid" hx-swap="outerHTML" hx-trigger="click, keyup[key=='Enter']"{% endif %}
+     {% if d.has_unavailability %}data-cal-unavailable{% endif %}
      {% if d.is_in_current_month %}data-is-in-current-month{% endif %}
      {% if d.is_today %}data-is-today{% endif %}>
   <time datetime="{{ d.date|date:'Y-m-d' }}"

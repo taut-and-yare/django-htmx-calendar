@@ -2,13 +2,14 @@
 {# Context: d (one day of the monthly grid), calendar #}
 <ol class="mt-2 hidden lg:block">
   {% for e in d.events|slice:":2" %}
-    <li{% if e.status != "published" %} data-cal-status="{{ e.status }}"{% endif %}{% if cal_can_edit and e.event.audience %} data-cal-audience="{{ e.event.audience }}"{% endif %}{% if e.labels %} data-cal-labels="{{ e.label_keys }}"{% endif %}{% if e.colour %} style="--cal-event-colour: {{ e.colour }}"{% endif %}>
+    <li{% if e.status != "published" %} data-cal-status="{{ e.status }}"{% endif %}{% if cal_can_edit and e.event.audience %} data-cal-audience="{{ e.event.audience }}"{% endif %}{% if e.labels %} data-cal-labels="{{ e.label_keys }}"{% endif %}{% if e.event.unavailability %} data-cal-unavailable{% endif %}{% if e.colour %} style="--cal-event-colour: {{ e.colour }}"{% endif %}>
       {% block event_line %}
+      {# stopPropagation: the day cell around this link may open the day view. #}
       <a href="#"
          hx-get="{% url 'htmx_calendar:event_detail' calendar_slug=calendar.slug event_pk=e.event.pk %}?start={{ e.start|date:'c'|urlencode }}"
          hx-target="#dialog"
          hx-swap="innerHTML"
-         onclick="window.dispatchEvent(new CustomEvent('open-modal'))"
+         onclick="event.stopPropagation(); window.dispatchEvent(new CustomEvent('open-modal'))"
          class="group flex">
         <p class="flex-auto truncate font-medium {% if e.event.unavailability %}text-red-700 group-hover:text-red-500{% else %}text-gray-900 group-hover:text-accent{% endif %}">
           {{ e.title }}
