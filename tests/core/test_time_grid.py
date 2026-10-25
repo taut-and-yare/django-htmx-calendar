@@ -71,11 +71,44 @@ def test_an_overnight_event_shows_its_real_hours_on_its_second_day(
     calendar,
     event_factory,
 ):
-    linked_event(event_factory, calendar, title="Vigil", dtstart=_at(10, 23), duration=120)
+    linked_event(
+        event_factory,
+        calendar,
+        title="Vigil",
+        dtstart=_at(10, 23),
+        duration=120,
+    )
 
     (block,) = _blocks(_grid(client, calendar, "daily", {**DAY, "day": 11}), "Vigil")
 
     assert "23:00 – 01:00" in _text(block)
+
+
+def _day_columns(body):
+    """Whether each day column of the grid is marked unavailable."""
+    columns = re.findall(r"<div [^>]*data-cal-day[^>]*>", body)
+    return ["data-cal-unavailable" in column for column in columns]
+
+
+@pytest.mark.django_db
+def test_the_week_marks_its_unavailable_day(client, populated_calendar):
+    """``populated_calendar`` has an unavailability on Thursday 12 March."""
+    body = _grid(client, populated_calendar, "weekly", WEEK)
+
+    assert _day_columns(body) == [False, False, False, True, False, False, False]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(("day", "unavailable"), [(12, True), (11, False)])
+def test_the_day_view_marks_an_unavailable_day(
+    client,
+    populated_calendar,
+    day,
+    unavailable,
+):
+    body = _grid(client, populated_calendar, "daily", {**DAY, "day": day})
+
+    assert _day_columns(body) == [unavailable]
 
 
 @pytest.mark.django_db

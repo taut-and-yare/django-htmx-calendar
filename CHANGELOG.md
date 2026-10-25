@@ -125,6 +125,10 @@ All notable changes to this project are documented here.
   the title, then the location. The hours are the occurrence's own, so an
   overnight event reads "23:00 – 01:00" on its second day too (it read
   "00:00"). The event is one component, `timegrid_event`, for both views.
+- **The week and day views tint a day holding an unavailable event**, as the
+  month grid does: a column per day sits behind the hours, with
+  `data-cal-day` and `data-cal-unavailable`. The week view gains lines
+  between its days.
 - **A day's header in the week view opens the day view** when the calendar
   offers it, on a phone as on a desktop.
 - Navigation URLs in the grid context: `prev_url`, `next_url` and

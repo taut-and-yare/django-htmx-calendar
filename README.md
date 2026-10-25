@@ -381,7 +381,7 @@ replacing a template:
 
 | Attribute | On |
 |---|---|
-| `data-cal-day` | each day cell (the month grid's phone button and desktop cell, the year grid's day) |
+| `data-cal-day` | each day cell (the month grid's phone button and desktop cell, the year grid's day, the day columns behind the week and day views' hours) |
 | `data-cal-day-dot` | the dot of a day with events (month grid on a phone, year grid) |
 | `data-cal-unavailable` | a day holding an unavailable event, and each unavailable event, in every grid |
 

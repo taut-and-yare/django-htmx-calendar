@@ -14,6 +14,11 @@
         <div class="grid flex-auto grid-cols-1 grid-rows-1">
           {# Stacked time-grid: background lines/labels + foreground events #}
           <div class="relative col-start-1 col-end-2 row-start-1">
+            {# --- The day column, under the lines: tinted when it holds an unavailable event --- #}
+            <div aria-hidden="true"
+                 class="absolute inset-0 pointer-events-none"
+                 data-cal-day
+                 {% if days.0.has_unavailability %}data-cal-unavailable{% endif %}></div>
             {# --- Horizontal lines + hour labels (background layer) --- #}
             <div class="absolute inset-0 grid pointer-events-none"
                  style="grid-template-rows: {{ timegrid_template_rows }}">
