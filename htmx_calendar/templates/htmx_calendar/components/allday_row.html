@@ -1,0 +1,17 @@
+{% load i18n cal_tags %}
+{# Context: allday_bars (see calendar_utils.day_bars), days, calendar #}
+{# gutter_on_phone: the hours' label column also shows on a phone, as in the day view. #}
+<div data-cal-allday class="flex border-t border-gray-100 bg-white">
+  <div class="{% if gutter_on_phone %}flex{% else %}hidden sm:flex{% endif %} w-14 flex-none justify-end pt-1 pr-2 text-right text-xs/5 text-gray-400">
+    {% trans "All day" %}
+  </div>
+  <ol class="grid min-w-0 flex-auto gap-y-px py-1"
+      style="grid-template-columns: repeat({{ days|length }}, minmax(0, 1fr)); grid-auto-rows: 1.5rem">
+    {% for bar in allday_bars %}
+      <li class="min-w-0 px-px"
+          style="grid-column: {{ bar.column }} / span {{ bar.span }}; grid-row: {{ bar.lane|add:1 }}">
+        {% cal_include "event_bar" %}
+      </li>
+    {% endfor %}
+  </ol>
+</div>

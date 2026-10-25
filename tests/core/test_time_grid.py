@@ -84,6 +84,76 @@ def test_an_overnight_event_shows_its_real_hours_on_its_second_day(
     assert "23:00 – 01:00" in _text(block)
 
 
+def _all_day_row(body):
+    found = re.search(r"<div[^>]*data-cal-allday.*?</ol>", body, re.DOTALL)
+    return found.group(0) if found else None
+
+
+@pytest.mark.django_db
+def test_a_multi_day_event_is_a_bar_in_the_week_s_all_day_row(
+    client,
+    calendar,
+    event_factory,
+):
+    event = linked_event(
+        event_factory,
+        calendar,
+        title="Fair",
+        dtstart=_at(10, 9),
+        duration=50 * 60,
+    )
+
+    body = _grid(client, calendar, "weekly", WEEK)
+    row = _all_day_row(body)
+
+    (bar,) = re.findall(r"<li[^>]*>.*?</li>", row, re.DOTALL)
+    assert "grid-column: 2 / span 3" in bar
+    assert f"/event/{event.pk}/?start=" in bar
+    assert "Fair" in _text(bar)
+    assert "Fair" not in body.replace(row, "")
+
+
+@pytest.mark.django_db
+def test_the_day_view_puts_a_day_long_event_in_its_all_day_row(
+    client,
+    calendar,
+    event_factory,
+):
+    linked_event(
+        event_factory,
+        calendar,
+        title="Fair",
+        dtstart=_at(9, 9),
+        duration=72 * 60,
+    )
+
+    body = _grid(client, calendar, "daily", {**DAY, "day": 11})
+    row = _all_day_row(body)
+
+    assert "Fair" in _text(row)
+    assert "Fair" not in body.replace(row, "")
+
+
+@pytest.mark.django_db
+def test_without_events_of_a_day_or_more_there_is_no_all_day_row(
+    client,
+    calendar,
+    event_factory,
+):
+    linked_event(
+        event_factory,
+        calendar,
+        title="Vigil",
+        dtstart=_at(10, 23),
+        duration=120,
+    )
+
+    body = _grid(client, calendar, "weekly", WEEK)
+
+    assert _all_day_row(body) is None
+    assert len(_blocks(body, "Vigil")) == 2  # noqa: PLR2004  # Tuesday and Wednesday
+
+
 def _day_columns(body):
     """Whether each day column of the grid is marked unavailable."""
     columns = re.findall(r"<div [^>]*data-cal-day[^>]*>", body)

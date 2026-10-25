@@ -309,6 +309,65 @@ def attach_events_to_days(days, occurrences):
     return days
 
 
+# Occurrences of a day or more: bars across days rather than hour blocks
+# or list lines.
+
+A_DAY = timedelta(days=1)
+
+
+def lasts_a_day(occ) -> bool:
+    """Whether ``occ`` lasts 24 hours or more."""
+    return occ.end - occ.start >= A_DAY
+
+
+def _last_local_day(occ) -> date:
+    """The last local day ``occ`` occupies; ending at midnight, the day before."""
+    end = timezone.localtime(occ.end)
+    if end.time() == datetime.min.time():
+        return end.date() - A_DAY
+    return end.date()
+
+
+def day_bars(days):
+    """Lay out the occurrences of a day or more of consecutive ``days`` as bars.
+
+    Expects ``attach_events_to_days`` to have run, so an occurrence sits on
+    every day it occupies. Returns ``(bars, lane_count)``; each bar is a dict:
+
+        occ: the occurrence
+        column, span: its first day among ``days`` (1-based) and its length
+        lane: its row (0-based), so overlapping bars do not cover each other
+        continues_before, continues_after: whether it runs on beyond ``days``
+
+    Bars are ordered by lane, then column.
+    """
+    segments: dict[int, dict] = {}
+    for index, day in enumerate(days):
+        for occ in day.get("events", []):
+            if not lasts_a_day(occ):
+                continue
+            segment = segments.setdefault(id(occ), {"occ": occ, "slot_start": index})
+            segment["slot_end"] = index + 1
+    if not segments:
+        return [], 0
+
+    lane_count = _assign_lanes(list(segments.values()))
+    first, last = days[0]["date"], days[-1]["date"]
+    bars = [
+        {
+            "occ": segment["occ"],
+            "column": segment["slot_start"] + 1,
+            "span": segment["slot_end"] - segment["slot_start"],
+            "lane": segment["lane"],
+            "continues_before": _to_local_date(segment["occ"].start) < first,
+            "continues_after": _last_local_day(segment["occ"]) > last,
+        }
+        for segment in segments.values()
+    ]
+    bars.sort(key=lambda bar: (bar["lane"], bar["column"]))
+    return bars, lane_count
+
+
 # Helpers for time-slotted event grids (weekly/daily views)
 
 
@@ -431,6 +490,8 @@ def add_timegrid_context(  # noqa: PLR0913
 
     Expects `context["days"]` to exist and for occurrences to have already been
     attached onto each day under the "events" key (via `attach_events_to_days`).
+    Occurrences of a day or more go to the all-day row, `context["allday_bars"]`
+    (see `day_bars`), rather than the hours.
 
     Mutates and returns `context`.
     """
@@ -453,6 +514,7 @@ def add_timegrid_context(  # noqa: PLR0913
     visible_start_min = visible_start_hour * 60
     visible_end_min = visible_end_hour * 60
 
+    context["allday_bars"], context["allday_lanes"] = day_bars(days)
     attach_timegrid_segments_to_days(
         days,
         resolution=resolution,
@@ -502,7 +564,8 @@ def attach_timegrid_segments_to_days(  # noqa: C901, PLR0915
     Build render-ready time-grid segments per day.
 
     Requires that attach_events_to_days() has already run, so each day has day["events"]
-    with occurrences attached (possibly spanning multiple days).
+    with occurrences attached (possibly spanning multiple days). Occurrences of a
+    day or more are left out: they are the all-day row's bars.
 
     Produces day["timegrid_events"] list of dicts:
         {"occ", "start", "end", "row_start", "row_span", "lane", "lane_count"}
@@ -537,6 +600,8 @@ def attach_timegrid_segments_to_days(  # noqa: C901, PLR0915
         # 1) clip to this day + convert to slot indices
         segments: list[dict] = []
         for occ in raw:
+            if lasts_a_day(occ):
+                continue
             clipped = _clip_occurrence_to_day(occ, d, tz)
             if not clipped:
                 continue

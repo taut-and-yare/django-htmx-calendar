@@ -1,0 +1,16 @@
+{# Context: bar (an event of a day or more: occ, continues_before, continues_after; see calendar_utils.day_bars), calendar, cal_can_edit #}
+{# A bar running on beyond the days shown has a square end on that side. #}
+{# stopPropagation: the month grid's day under a bar may open the day view. #}
+<a href="#"
+   {% if bar.occ.status != "published" %}data-cal-status="{{ bar.occ.status }}"{% endif %}
+   {% if cal_can_edit and bar.occ.event.audience %}data-cal-audience="{{ bar.occ.event.audience }}"{% endif %}
+   {% if bar.occ.labels %}data-cal-labels="{{ bar.occ.label_keys }}"{% endif %}
+   {% if bar.occ.event.unavailability %}data-cal-unavailable{% endif %}
+   hx-get="{% url 'htmx_calendar:event_detail' calendar_slug=calendar.slug event_pk=bar.occ.event.pk %}?start={{ bar.occ.start|date:'c'|urlencode }}"
+   hx-target="#dialog"
+   hx-swap="innerHTML"
+   onclick="event.stopPropagation(); window.dispatchEvent(new CustomEvent('open-modal'))"
+   class="flex h-full min-w-0 items-center px-2 text-xs/5 font-semibold {% if bar.occ.event.unavailability %}bg-red-50 text-red-700 hover:bg-red-100{% else %}bg-blue-50 text-blue-700 hover:bg-blue-100{% endif %}{% if not bar.continues_before %} rounded-l-md{% endif %}{% if not bar.continues_after %} rounded-r-md{% endif %}"
+   {% if bar.occ.colour %}style="--cal-event-colour: {{ bar.occ.colour }}"{% endif %}>
+  <span class="truncate">{{ bar.occ.title }}</span>
+</a>

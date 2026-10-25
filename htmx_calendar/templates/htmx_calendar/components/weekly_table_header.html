@@ -1,4 +1,5 @@
-{# Context: days (the week), calendar, cal_options #}
+{% load cal_tags %}
+{# Context: days (the week), calendar, cal_options, allday_bars #}
 {# When the calendar offers a day view, a day's header opens it, as a day of the month grid does. #}
 <div class="sticky top-0 z-30 flex-none bg-white shadow-sm ring-1 ring-black/5 sm:pr-8">
   {# Mobile #}
@@ -42,4 +43,6 @@
       </div>
     {% endfor %}
   </div>
+  {# Events of a day or more, in the sticky header so they stay while the hours scroll #}
+  {% if allday_bars %}{% cal_include "allday_row" %}{% endif %}
 </div>

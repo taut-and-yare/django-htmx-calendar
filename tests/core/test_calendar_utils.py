@@ -1,5 +1,6 @@
 from datetime import date
 from datetime import datetime
+from datetime import timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -14,6 +15,7 @@ from htmx_calendar.calendar_utils import build_daily_grid
 from htmx_calendar.calendar_utils import build_monthly_grid
 from htmx_calendar.calendar_utils import build_weekly_grid
 from htmx_calendar.calendar_utils import build_yearly_grid
+from htmx_calendar.calendar_utils import day_bars
 
 
 def test_build_monthly_grid_default():
@@ -262,6 +264,86 @@ def test_add_timegrid_context_out_of_range_raises():
     attach_events_to_days(ctx["days"], [])
     with pytest.raises(ValueError, match="visible_start_hour and visible_end_hour"):
         add_timegrid_context(ctx, visible_start_hour=25, visible_end_hour=26)
+
+
+# ---------------------------------------------------------------------------
+# day_bars: occurrences of a day or more, laid out across consecutive days
+# ---------------------------------------------------------------------------
+
+
+def _occurrence(title, start, hours):
+    tz = timezone.get_current_timezone()
+    begin = timezone.make_aware(start, tz)
+    return SimpleNamespace(title=title, start=begin, end=begin + timedelta(hours=hours))
+
+
+def _week_11(*occurrences):
+    """The days of 9 to 15 March 2026 with ``occurrences`` attached."""
+    days = build_weekly_grid(week=11, year=2026)["days"]
+    attach_events_to_days(days, occurrences)
+    return days
+
+
+def _layout(bars):
+    return [
+        (bar["occ"].title, bar["column"], bar["span"], bar["lane"])
+        for bar in bars
+    ]
+
+
+def test_a_multi_day_event_is_one_bar_across_its_days():
+    days = _week_11(_occurrence("Fair", datetime(2026, 3, 10, 9), 50))  # noqa: DTZ001
+
+    bars, lanes = day_bars(days)
+
+    assert _layout(bars) == [("Fair", 2, 3, 0)]
+    assert lanes == 1
+    assert (bars[0]["continues_before"], bars[0]["continues_after"]) == (False, False)
+
+
+def test_short_events_are_not_bars():
+    days = _week_11(
+        _occurrence("Talk", datetime(2026, 3, 10, 9), 2),  # noqa: DTZ001
+        _occurrence("Night", datetime(2026, 3, 10, 23), 23.5),  # noqa: DTZ001
+    )
+
+    assert day_bars(days) == ([], 0)
+
+
+def test_an_event_of_exactly_one_day_is_a_bar():
+    holiday = _occurrence("Holiday", datetime(2026, 3, 11, 0), 24)  # noqa: DTZ001
+    days = _week_11(holiday)
+
+    bars, _lanes = day_bars(days)
+
+    assert _layout(bars) == [("Holiday", 3, 1, 0)]
+
+
+def test_a_bar_says_it_continues_beyond_the_days_shown():
+    tour = _occurrence("Tour", datetime(2026, 3, 6, 9), 24 * 12)  # noqa: DTZ001
+    days = _week_11(tour)
+
+    (bar,), _lanes = day_bars(days)
+
+    assert (bar["column"], bar["span"]) == (1, 7)
+    assert (bar["continues_before"], bar["continues_after"]) == (True, True)
+
+
+def test_overlapping_bars_take_separate_lanes():
+    days = _week_11(
+        _occurrence("Fair", datetime(2026, 3, 9, 9), 48),  # noqa: DTZ001
+        _occurrence("Camp", datetime(2026, 3, 10, 9), 48),  # noqa: DTZ001
+        _occurrence("Retreat", datetime(2026, 3, 13, 9), 48),  # noqa: DTZ001
+    )
+
+    bars, lanes = day_bars(days)
+
+    assert _layout(bars) == [
+        ("Fair", 1, 3, 0),
+        ("Retreat", 5, 3, 0),
+        ("Camp", 2, 3, 1),
+    ]
+    assert lanes == 2  # noqa: PLR2004
 
 
 # ---------------------------------------------------------------------------

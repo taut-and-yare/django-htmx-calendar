@@ -251,7 +251,8 @@ is not offered. Navigation inside the grid keeps the set.
 
 Every piece of the UI is a package template with a short name, its file
 name: `monthly_grid`, `monthly_day`, `monthly_day_events`, `timegrid_event`
-(an event of the week and day views), `header_section`, `label_legend`,
+(an event of the week and day views' hours), `allday_row` and `event_bar`
+(their row of events lasting a day or more), `header_section`, `label_legend`,
 `label_filter`, `event_detail`, `modal_form`, `form_field`, … A **template
 set** replaces some of them for the calendars that use it,
 and only those:

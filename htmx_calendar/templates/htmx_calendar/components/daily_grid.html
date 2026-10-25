@@ -10,6 +10,12 @@
   {% cal_include "header_section" mode=view_mode %}
   <div class="isolate flex flex-auto overflow-hidden bg-white">
     <div class="flex flex-auto flex-col overflow-auto">
+      {# Events of a day or more, sticky so they stay while the hours scroll #}
+      {% if allday_bars %}
+        <div class="sticky top-0 z-30 flex-none shadow-sm ring-1 ring-black/5">
+          {% cal_include "allday_row" gutter_on_phone=True %}
+        </div>
+      {% endif %}
       <div class="flex w-full flex-auto">
         <div class="w-14 flex-none bg-white ring-1 ring-gray-100"></div>
         <div class="grid flex-auto grid-cols-1 grid-rows-1">

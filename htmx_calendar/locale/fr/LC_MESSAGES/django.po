@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-htmx-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-25 18:14+0000\n"
+"POT-Creation-Date: 2026-10-25 18:27+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -245,6 +245,10 @@ msgstr "Légende"
 msgid "Legend with filter"
 msgstr "Légende avec filtre"
 
+#: templates/htmx_calendar/components/allday_row.html:6
+msgid "All day"
+msgstr "Toute la journée"
+
 #: templates/htmx_calendar/components/duration_field.html:7
 msgid "Unit"
 msgstr "Unité"
@@ -275,7 +279,7 @@ msgid "Create event"
 msgstr "Créer un événement"
 
 #: templates/htmx_calendar/components/header_section.html:72
-#: templates/htmx_calendar/components/today.html:8
+#: templates/htmx_calendar/components/today.html:10
 msgid "Today"
 msgstr "Aujourd’hui"
 
@@ -286,35 +290,35 @@ msgid_plural "+%(counter)s more"
 msgstr[0] "+%(counter)s autre"
 msgstr[1] "+%(counter)s autres"
 
-#: templates/htmx_calendar/components/next.html:8
+#: templates/htmx_calendar/components/next.html:10
 msgid "Next day"
 msgstr "Jour suivant"
 
-#: templates/htmx_calendar/components/next.html:8
+#: templates/htmx_calendar/components/next.html:10
 msgid "Next week"
 msgstr "Semaine suivante"
 
-#: templates/htmx_calendar/components/next.html:8
+#: templates/htmx_calendar/components/next.html:10
 msgid "Next month"
 msgstr "Mois suivant"
 
-#: templates/htmx_calendar/components/next.html:8
+#: templates/htmx_calendar/components/next.html:10
 msgid "Next year"
 msgstr "Année suivante"
 
-#: templates/htmx_calendar/components/prev.html:8
+#: templates/htmx_calendar/components/prev.html:10
 msgid "Previous day"
 msgstr "Jour précédent"
 
-#: templates/htmx_calendar/components/prev.html:8
+#: templates/htmx_calendar/components/prev.html:10
 msgid "Previous week"
 msgstr "Semaine précédente"
 
-#: templates/htmx_calendar/components/prev.html:8
+#: templates/htmx_calendar/components/prev.html:10
 msgid "Previous month"
 msgstr "Mois précédent"
 
-#: templates/htmx_calendar/components/prev.html:8
+#: templates/htmx_calendar/components/prev.html:10
 msgid "Previous year"
 msgstr "Année précédente"
 

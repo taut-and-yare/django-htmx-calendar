@@ -121,6 +121,12 @@ All notable changes to this project are documented here.
   calendar (every option by default). The admin and the Wagtail snippet leave
   the others out, and a value already stored on a calendar for them is not
   read, so code alone decides them. System check `htmx_calendar.E005`.
+- **An all-day row in the week and day views.** An event lasting 24 hours or
+  more is a bar across its days above the hours, which stay for shorter
+  ones (an overnight event among them); the row stays in view while the
+  hours scroll. Overlapping bars take separate lanes, and a bar running on
+  beyond the days shown has a square end. Components `allday_row` and
+  `event_bar`; `calendar_utils.day_bars` lays the bars out.
 - **Week and day events show their hours and location**: "10:00 – 11:30",
   the title, then the location. The hours are the occurrence's own, so an
   overnight event reads "23:00 – 01:00" on its second day too (it read
