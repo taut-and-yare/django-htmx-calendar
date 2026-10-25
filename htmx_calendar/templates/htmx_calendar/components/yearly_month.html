@@ -1,16 +1,46 @@
+{# Context: month (one month of the yearly grid), calendar, cal_options #}
+{% if "monthly" in cal_options.views %}
+  {% url 'htmx_calendar:monthly' calendar_slug=calendar.slug year=month.year month=month.month as month_url %}
+{% endif %}
 <section class="text-center">
-  <h2 class="text-sm font-semibold text-gray-900">{{ month.name }}</h2>
+  <h2 class="text-sm font-semibold text-gray-900">
+    {% if month_url %}
+      <button type="button"
+              hx-get="{{ month_url }}"
+              hx-target="#{{ calendar.slug }}-yearly-grid"
+              hx-swap="outerHTML"
+              class="hover:text-accent">{{ month.name }}</button>
+    {% else %}
+      {{ month.name }}
+    {% endif %}
+  </h2>
   <div class="mt-6 grid grid-cols-7 text-xs/6 text-gray-500">
     {% for weekday in WEEKDAYS_ABBR %}<div>{{ weekday|slice:":1" }}</div>{% endfor %}
   </div>
   <div class="isolate mt-2 grid grid-cols-7 gap-px rounded-lg bg-gray-200 text-sm shadow-sm ring-1 ring-gray-200">
     {% for day in month.days %}
+      {# A day opens the most detailed view offered: the day, its week or its month. #}
+      {% if "daily" in cal_options.views %}
+        {% url 'htmx_calendar:daily' calendar_slug=calendar.slug year=day.date.year month=day.date.month day=day.date.day as day_url %}
+      {% elif "weekly" in cal_options.views %}
+        {% url 'htmx_calendar:weekly' calendar_slug=calendar.slug year=day.date|date:"o" week=day.date|date:"W" as day_url %}
+      {% elif "monthly" in cal_options.views %}
+        {% url 'htmx_calendar:monthly' calendar_slug=calendar.slug year=day.date.year month=day.date.month as day_url %}
+      {% endif %}
+      {# The dot and the tint mark days of this month only: the others are marked in their own month. #}
       <button type="button"
-              class="relative bg-gray-50 py-1.5 text-gray-400 first:rounded-tl-lg last:rounded-br-lg hover:bg-gray-100 focus:z-10 data-is-in-current-month:bg-white data-is-in-current-month:text-gray-900 data-is-in-current-month:hover:bg-gray-100 nth-36:rounded-bl-lg nth-7:rounded-tr-lg"
-              {% if day.is_in_current_month %}data-is-in-current-month{% endif %}>
-        <time datetime="2021-12-27"
-              class="mx-auto flex size-7 items-center justify-center rounded-full data-is-today:bg-indigo-600 data-is-today:font-semibold data-is-today:text-white"
-              {% if day.is_today %}data-is-today{% endif %}>{{ day.date|date:"d" }}</time>
+              {% if day_url %}hx-get="{{ day_url }}" hx-target="#{{ calendar.slug }}-yearly-grid" hx-swap="outerHTML"{% endif %}
+              class="relative bg-gray-50 py-1.5 text-gray-400 first:rounded-tl-lg nth-7:rounded-tr-lg last:rounded-br-lg{% if forloop.revcounter == 7 %} rounded-bl-lg{% endif %} hover:bg-gray-100 focus:z-10 data-is-in-current-month:bg-white data-is-in-current-month:text-gray-900 data-is-in-current-month:hover:bg-gray-100"
+              data-cal-day
+              {% if day.is_in_current_month %}data-is-in-current-month{% if day.has_unavailability %} data-cal-unavailable{% endif %}{% endif %}>
+        <time datetime="{{ day.date|date:'Y-m-d' }}"
+              class="mx-auto flex size-7 items-center justify-center rounded-full data-is-today:bg-accent data-is-today:font-semibold data-is-today:text-white"
+              {% if day.is_today %}data-is-today{% endif %}>{{ day.date|date:"j" }}</time>
+        {% if day.is_in_current_month and day.events %}
+          <span aria-hidden="true"
+                data-cal-day-dot
+                class="absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-accent"></span>
+        {% endif %}
       </button>
     {% endfor %}
   </div>

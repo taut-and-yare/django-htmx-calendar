@@ -356,20 +356,25 @@ theme colour named `accent`. A host project needs:
 The event form is the exception: the package stylesheet styles it, and it
 needs no Tailwind.
 
-### The month grid's days
+### The days of the month and year grids
 
 When the calendar offers the day view, a day of the month grid opens it:
 tapped on a phone, clicked or entered on a desktop. Links to events inside a
 day stop their click there. On a phone, where a day has no room for its
 events, a dot marks a day that has some.
 
+In the year grid, a dot marks each day that has events, and a day opens the
+most detailed view the calendar offers: the day, else its week, else its
+month. A month's name opens the month view. The days a month's grid borrows
+from its neighbours carry no dot or tint: their own month shows them.
+
 These attributes are there for your own CSS, so you can restyle without
 replacing a template:
 
 | Attribute | On |
 |---|---|
-| `data-cal-day` | each day cell (the phone button and the desktop cell) |
-| `data-cal-day-dot` | the phone dot |
+| `data-cal-day` | each day cell (the month grid's phone button and desktop cell, the year grid's day) |
+| `data-cal-day-dot` | the dot of a day with events (month grid on a phone, year grid) |
 | `data-cal-unavailable` | a day holding an unavailable event, and each unavailable event, in every grid |
 
 The package stylesheet tints an unavailable day lightly, with zero
