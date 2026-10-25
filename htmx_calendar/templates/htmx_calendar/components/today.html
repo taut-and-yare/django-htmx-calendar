@@ -1,6 +1,8 @@
 {% load i18n %}
 {# Context: mode (monthly, weekly, daily or yearly), today_url, calendar. On a phone, the menu offers Today. #}
+{# The id is the same in every grid, so htmx gives the button its focus back after the swap. #}
 <button type="button"
+        id="{{ calendar.slug }}-today"
         hx-get="{{ today_url }}"
         hx-target="#{{ calendar.slug }}-{{ mode }}-grid"
         hx-swap="outerHTML"

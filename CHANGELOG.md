@@ -174,6 +174,12 @@ All notable changes to this project are documented here.
 - A phone had no way back to today: the Today button is hidden there. The
   phone menu offers Today, so it is shown even for a calendar with one view
   and a visitor who may not add events.
+- Previous, next and Today lost the keyboard focus on every click: the grid
+  is swapped whole. The buttons have stable ids
+  (`<calendar slug>-prev`, `-next`, `-today`), so htmx gives the focus back.
+- Nothing showed that a grid was loading. A grid root carries
+  `data-cal-grid`, and the package stylesheet dims it while a request sent
+  from it is in flight (not for a link that opens the event summary).
 - The event summary showed the event's title, location and duration even for
   an occurrence an `EventOccurrenceOverride` changes, while the grid showed
   the occurrence's own. It shows the occurrence's, and passes `title` and

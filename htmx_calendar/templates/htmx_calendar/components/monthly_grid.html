@@ -1,5 +1,6 @@
 {% load cal_tags %}
 <div id="{{ calendar.slug }}-monthly-grid"
+     data-cal-grid
      hx-get="{% url 'htmx_calendar:monthly' calendar_slug=calendar.slug year=year month=month %}"
      hx-trigger="calendar:{{ calendar.slug }}:changed from:body"
      {% if cal_label_groups %}hx-include="#{{ calendar.slug }}-{{ view_mode }}-grid [data-cal-label-filter]"{% endif %}

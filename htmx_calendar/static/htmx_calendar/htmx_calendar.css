@@ -164,6 +164,18 @@ li[data-cal-labels] {
   background-color: #fef2f2;
 }
 
+/* A grid fetching the next one. htmx marks the element that sent the request:
+   the grid itself when it refreshes, or a button, a day or the label filter
+   inside it. A link that only opens the event summary leaves the grid alone. */
+[data-cal-grid] {
+  transition: opacity 150ms;
+}
+
+[data-cal-grid].htmx-request,
+[data-cal-grid]:has(.htmx-request:not([hx-target="#dialog"])) {
+  opacity: 0.6;
+}
+
 /* Events with an audience of their own, as editors see them. */
 [data-cal-audience] {
   outline: 1px dashed currentColor;

@@ -303,6 +303,11 @@ during navigation:
 {% if cal_label_groups %}hx-include="#{{ calendar.slug }}-{{ view_mode }}-grid [data-cal-label-filter]"{% endif %}
 ```
 
+and `data-cal-grid`, by which the package stylesheet dims a grid while it
+fetches the next one. A set replacing `prev`, `next` or `today` keeps the
+button's `id` (`{{ calendar.slug }}-prev`, `-next`, `-today`): htmx gives
+the focus back to it after the swap.
+
 A set replacing `header_section` whole keeps its last line, which includes
 `label_filter` or `label_legend` as the calendar's `label_display` says
 (section 8).
@@ -384,6 +389,7 @@ replacing a template:
 | `data-cal-day` | each day cell (the month grid's phone button and desktop cell, the year grid's day, the day columns behind the week and day views' hours) |
 | `data-cal-day-dot` | the dot of a day with events (month grid on a phone, year grid) |
 | `data-cal-unavailable` | a day holding an unavailable event, and each unavailable event, in every grid |
+| `data-cal-grid` | each grid's root; dimmed while it fetches the next grid |
 
 The package stylesheet tints an unavailable day lightly, with zero
 specificity, so any rule of yours wins:

@@ -1,6 +1,7 @@
 {% load cal_tags %}
 
 <div id="{{ calendar.slug }}-weekly-grid"
+     data-cal-grid
      hx-get="{% url 'htmx_calendar:weekly' calendar_slug=calendar.slug year=year week=week %}"
      hx-trigger="calendar:{{ calendar.slug }}:changed from:body"
      {% if cal_label_groups %}hx-include="#{{ calendar.slug }}-{{ view_mode }}-grid [data-cal-label-filter]"{% endif %}

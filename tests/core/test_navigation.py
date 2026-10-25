@@ -198,6 +198,44 @@ def test_without_a_day_view_the_week_days_lead_nowhere(client, calendar):
     assert "/daily/" not in body
 
 
+GRIDS = [
+    ("daily", {"year": 2030, "month": 3, "day": 10}),
+    ("weekly", {"year": 2030, "week": 10}),
+    ("monthly", {"year": 2030, "month": 3}),
+    ("yearly", {"year": 2030}),
+]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(("mode", "date"), GRIDS)
+def test_the_period_buttons_keep_their_ids_from_grid_to_grid(
+    client,
+    calendar,
+    mode,
+    date,
+):
+    """htmx gives focus back to the element with the id that had it."""
+    body = _grid(client, calendar, mode, **date)
+
+    for button, pattern in (("prev", PREVIOUS), ("next", NEXT), ("today", TODAY)):
+        (tag,) = [
+            tag
+            for tag in re.findall(r"<button[^>]*>", body)
+            if f'id="{calendar.slug}-{button}"' in tag
+        ]
+        assert f'hx-get="{pattern.findall(body)[0]}"' in tag, button
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(("mode", "date"), GRIDS)
+def test_the_grid_root_is_marked_for_the_loading_style(client, calendar, mode, date):
+    body = _grid(client, calendar, mode, **date)
+
+    root = re.search(rf'<div id="{calendar.slug}-{mode}-grid"[^>]*>', body).group(0)
+
+    assert "data-cal-grid" in root
+
+
 @pytest.mark.django_db
 def test_the_phone_menu_offers_today(client, calendar):
     """Even a calendar with one view and no editing has the phone menu for it."""
