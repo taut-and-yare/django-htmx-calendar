@@ -31,63 +31,15 @@
             {# --- Events overlay (foreground layer) --- #}
             <ol class="relative grid grid-cols-1"
                 style="grid-template-rows: {{ timegrid_template_rows }}">
-              {# Local-overlap rendering: split only inside overlap windows (clusters) #}
+              {# Overlapping events share their cluster's width; the others take the whole column. #}
               {% for cluster in days.0.timegrid_clusters %}
                 <li class="relative"
                     style="grid-row: {{ cluster.row_start }} / span {{ cluster.row_span }}">
                   <div class="absolute inset-0">
-                    {% for ev in cluster.events %}
-                      <a href="#"
-                         {% if ev.occ.status != "published" %}data-cal-status="{{ ev.occ.status }}"{% endif %}
-                         {% if cal_can_edit and ev.occ.event.audience %}data-cal-audience="{{ ev.occ.event.audience }}"{% endif %}
-                         {% if ev.occ.labels %}data-cal-labels="{{ ev.occ.label_keys }}"{% endif %}
-                         {% if ev.occ.event.unavailability %}data-cal-unavailable{% endif %}
-                         hx-get="{% url 'htmx_calendar:event_detail' calendar_slug=calendar.slug event_pk=ev.occ.event.pk %}?start={{ ev.occ.start|date:'c'|urlencode }}"
-                         hx-target="#dialog"
-                         hx-swap="innerHTML"
-                         onclick="window.dispatchEvent(new CustomEvent('open-modal'))"
-                         class="absolute m-px flex min-w-0 flex-col overflow-y-auto rounded-lg p-2 text-xs/5 {% if ev.occ.event.unavailability %}bg-red-50 hover:bg-red-100{% else %}bg-blue-50 hover:bg-blue-100{% endif %}"
-                         style="{% if ev.occ.colour %}--cal-event-colour: {{ ev.occ.colour }}; {% endif %}top: {{ ev.top_pct }}%;
-                                height: {{ ev.height_pct }}%;
-                                left: {{ ev.left_pct }}%;
-                                width: {{ ev.width_pct }}%">
-                        <p class="order-1 font-semibold {% if ev.occ.event.unavailability %}text-red-700{% else %}text-blue-700{% endif %}">
-                          {{ ev.occ.title }}
-                        </p>
-                        <p class="{% if ev.occ.event.unavailability %}text-red-500{% else %}text-blue-500{% endif %}">
-                          <time datetime="{{ ev.start|date:'c' }}">{{ ev.start|date:'H:i' }}</time>
-                        </p>
-                      </a>
-                    {% endfor %}
+                    {% for ev in cluster.events %}{% cal_include "timegrid_event" %}{% endfor %}
                   </div>
                 </li>
               {% endfor %}
-              {# Fallback: if clusters are missing, render segments directly #}
-              {% if not days.0.timegrid_clusters %}
-                {% for seg in days.0.timegrid_events %}
-                  <li class="relative"
-                      style="grid-row: {{ seg.row_start }} / span {{ seg.row_span }}">
-                    <a href="#"
-                       {% if seg.occ.status != "published" %}data-cal-status="{{ seg.occ.status }}"{% endif %}
-                       {% if cal_can_edit and seg.occ.event.audience %}data-cal-audience="{{ seg.occ.event.audience }}"{% endif %}
-                       {% if seg.occ.labels %}data-cal-labels="{{ seg.occ.label_keys }}"{% endif %}
-                       {% if seg.occ.event.unavailability %}data-cal-unavailable{% endif %}
-                       {% if seg.occ.colour %}style="--cal-event-colour: {{ seg.occ.colour }}"{% endif %}
-                       hx-get="{% url 'htmx_calendar:event_detail' calendar_slug=calendar.slug event_pk=seg.occ.event.pk %}?start={{ seg.occ.start|date:'c'|urlencode }}"
-                       hx-target="#dialog"
-                       hx-swap="innerHTML"
-                       onclick="window.dispatchEvent(new CustomEvent('open-modal'))"
-                       class="group absolute inset-y-px inset-x-px flex min-w-0 flex-col overflow-y-auto rounded-lg p-2 text-xs/5 {% if seg.occ.event.unavailability %}bg-red-50 hover:bg-red-100{% else %}bg-blue-50 hover:bg-blue-100{% endif %}">
-                      <p class="order-1 font-semibold {% if seg.occ.event.unavailability %}text-red-700{% else %}text-blue-700{% endif %}">
-                        {{ seg.occ.title }}
-                      </p>
-                      <p class="{% if seg.occ.event.unavailability %}text-red-500{% else %}text-blue-500{% endif %}">
-                        <time datetime="{{ seg.start|date:'c' }}">{{ seg.start|date:'H:i' }}</time>
-                      </p>
-                    </a>
-                  </li>
-                {% endfor %}
-              {% endif %}
             </ol>
           </div>
         </div>

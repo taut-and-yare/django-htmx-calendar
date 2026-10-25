@@ -121,6 +121,10 @@ All notable changes to this project are documented here.
   calendar (every option by default). The admin and the Wagtail snippet leave
   the others out, and a value already stored on a calendar for them is not
   read, so code alone decides them. System check `htmx_calendar.E005`.
+- **Week and day events show their hours and location**: "10:00 – 11:30",
+  the title, then the location. The hours are the occurrence's own, so an
+  overnight event reads "23:00 – 01:00" on its second day too (it read
+  "00:00"). The event is one component, `timegrid_event`, for both views.
 - **A day's header in the week view opens the day view** when the calendar
   offers it, on a phone as on a desktop.
 - Navigation URLs in the grid context: `prev_url`, `next_url` and

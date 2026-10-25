@@ -1,0 +1,25 @@
+{# Context: ev (an event of a time-grid cluster: occ, top_pct, height_pct, left_pct, width_pct), calendar, cal_can_edit #}
+{# The hours are the occurrence's own, so an overnight event reads 23:00 – 01:00 on both days. #}
+<a href="#"
+   {% if ev.occ.status != "published" %}data-cal-status="{{ ev.occ.status }}"{% endif %}
+   {% if cal_can_edit and ev.occ.event.audience %}data-cal-audience="{{ ev.occ.event.audience }}"{% endif %}
+   {% if ev.occ.labels %}data-cal-labels="{{ ev.occ.label_keys }}"{% endif %}
+   {% if ev.occ.event.unavailability %}data-cal-unavailable{% endif %}
+   hx-get="{% url 'htmx_calendar:event_detail' calendar_slug=calendar.slug event_pk=ev.occ.event.pk %}?start={{ ev.occ.start|date:'c'|urlencode }}"
+   hx-target="#dialog"
+   hx-swap="innerHTML"
+   onclick="window.dispatchEvent(new CustomEvent('open-modal'))"
+   class="absolute m-px flex min-w-0 flex-col overflow-y-auto rounded-lg p-2 text-xs/5 {% if ev.occ.event.unavailability %}bg-red-50 hover:bg-red-100{% else %}bg-blue-50 hover:bg-blue-100{% endif %}"
+   style="{% if ev.occ.colour %}--cal-event-colour: {{ ev.occ.colour }}; {% endif %}top: {{ ev.top_pct }}%; height: {{ ev.height_pct }}%; left: {{ ev.left_pct }}%; width: {{ ev.width_pct }}%">
+  <p class="{% if ev.occ.event.unavailability %}text-red-500{% else %}text-blue-500{% endif %}">
+    <time datetime="{{ ev.occ.start|date:'c' }}">{{ ev.occ.start|date:'H:i' }}</time>
+    –
+    <time datetime="{{ ev.occ.end|date:'c' }}">{{ ev.occ.end|date:'H:i' }}</time>
+  </p>
+  <p class="font-semibold {% if ev.occ.event.unavailability %}text-red-700{% else %}text-blue-700{% endif %}">
+    {{ ev.occ.title }}
+  </p>
+  {% if ev.occ.location %}
+    <p class="truncate {% if ev.occ.event.unavailability %}text-red-500{% else %}text-blue-500{% endif %}">{{ ev.occ.location }}</p>
+  {% endif %}
+</a>

@@ -1,0 +1,87 @@
+"""The events of the week and day views' time grid."""
+
+import re
+from datetime import datetime
+from http import HTTPStatus
+
+import pytest
+from django.urls import reverse
+from django.utils import timezone
+
+from tests.core.helpers import linked_event
+
+DAY = {"year": 2026, "month": 3, "day": 10}
+WEEK = {"year": 2026, "week": 11}  # 9 to 15 March 2026
+
+
+def _grid(client, calendar, mode, date):
+    url = reverse(
+        f"htmx_calendar:{mode}",
+        kwargs={"calendar_slug": calendar.slug, **date},
+    )
+    response = client.get(url, HTTP_HX_REQUEST="true")
+    assert response.status_code == HTTPStatus.OK
+    return response.content.decode()
+
+
+def _blocks(body, title):
+    """The event links of the grid whose title is ``title``."""
+    return [
+        block
+        for block in re.findall(r"<a [^>]*event/.*?</a>", body, re.DOTALL)
+        if re.search(rf">\s*{title}\s*<", block)
+    ]
+
+
+def _text(html):
+    return " ".join(re.sub(r"<[^>]+>", " ", html).split())
+
+
+def _at(day, hour, minute=0):
+    return timezone.make_aware(datetime(2026, 3, day, hour, minute))  # noqa: DTZ001
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(("mode", "date"), [("daily", DAY), ("weekly", WEEK)])
+def test_an_event_shows_its_hours_and_location(  # noqa: PLR0913
+    client,
+    calendar,
+    event_factory,
+    mode,
+    date,
+):
+    linked_event(
+        event_factory,
+        calendar,
+        title="Rehearsal",
+        dtstart=_at(10, 10),
+        duration=90,
+        location="Main hall",
+    )
+
+    (block,) = _blocks(_grid(client, calendar, mode, date), "Rehearsal")
+
+    assert "10:00 – 11:30" in _text(block)
+    assert "Main hall" in _text(block)
+
+
+@pytest.mark.django_db
+def test_an_overnight_event_shows_its_real_hours_on_its_second_day(
+    client,
+    calendar,
+    event_factory,
+):
+    linked_event(event_factory, calendar, title="Vigil", dtstart=_at(10, 23), duration=120)
+
+    (block,) = _blocks(_grid(client, calendar, "daily", {**DAY, "day": 11}), "Vigil")
+
+    assert "23:00 – 01:00" in _text(block)
+
+
+@pytest.mark.django_db
+def test_an_event_without_a_location_shows_none(client, calendar, event_factory):
+    linked_event(event_factory, calendar, title="Rehearsal", dtstart=_at(10, 10))
+
+    (block,) = _blocks(_grid(client, calendar, "daily", DAY), "Rehearsal")
+
+    assert _text(block) == "10:00 – 11:00 Rehearsal"

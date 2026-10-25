@@ -250,9 +250,10 @@ is not offered. Navigation inside the grid keeps the set.
 ### Template sets
 
 Every piece of the UI is a package template with a short name, its file
-name: `monthly_grid`, `monthly_day`, `monthly_day_events`, `header_section`,
-`label_legend`, `label_filter`, `event_detail`, `modal_form`, `form_field`,
-… A **template set** replaces some of them for the calendars that use it,
+name: `monthly_grid`, `monthly_day`, `monthly_day_events`, `timegrid_event`
+(an event of the week and day views), `header_section`, `label_legend`,
+`label_filter`, `event_detail`, `modal_form`, `form_field`, … A **template
+set** replaces some of them for the calendars that use it,
 and only those:
 
 1. Register it: `CALENDAR_TEMPLATE_SETS = {"renaud": "Renaud"}`.
