@@ -41,6 +41,8 @@ def test_snippet_form_offers_the_calendar_options(settings):
     assert isinstance(fields["label_providers"].widget, forms.CheckboxSelectMultiple)
     assert "default_view" in fields
     assert list(fields["label_display"].choices)[0] == ("", "Project default")
+    assert (8, "08:00") in list(fields["visible_start_hour"].choices)
+    assert (24, "24:00") in list(fields["visible_end_hour"].choices)
 
 
 def test_snippet_form_leaves_out_the_locked_options(settings):

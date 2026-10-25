@@ -412,8 +412,8 @@ def add_timegrid_context(  # noqa: PLR0913
     header_offset: int = 2,
     row_header: str = "1.75rem",
     slot_min_height: str = "1.75rem",
-    visible_start_hour: int = 8,
-    visible_end_hour: int = 24,
+    visible_start_hour: int = 0,
+    visible_end_hour: int = HOURS_PER_DAY,
 ):
     """Add time-grid (weekly/daily) computed fields to a calendar context.
 
@@ -622,11 +622,19 @@ def attach_timegrid_segments_to_days(  # noqa: C901, PLR0915
     return days
 
 
-def enrich_context_with_events(context, occurrences, *, mode="monthly"):
+def enrich_context_with_events(
+    context,
+    occurrences,
+    *,
+    mode="monthly",
+    visible_hours=(0, HOURS_PER_DAY),
+):
     """Enrich a calendar context (daily/weekly/monthly/yearly) with occurrences.
 
     - For daily/weekly/monthly contexts, enriches `context["days"]`.
     - For yearly contexts, enriches each month context's `days`.
+    - Daily and weekly contexts get a time grid from the first to the end hour
+      of `visible_hours`.
 
     Returns the same context dict for convenience.
     """
@@ -637,7 +645,12 @@ def enrich_context_with_events(context, occurrences, *, mode="monthly"):
     if "days" in context:
         attach_events_to_days(context["days"], occurrences)
         if mode in {"daily", "weekly"}:
-            add_timegrid_context(context)
+            start_hour, end_hour = visible_hours
+            add_timegrid_context(
+                context,
+                visible_start_hour=start_hour,
+                visible_end_hour=end_hour,
+            )
     elif "months" in context:
         for m in context["months"]:
             if "days" in m:

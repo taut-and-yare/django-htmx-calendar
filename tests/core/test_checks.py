@@ -60,6 +60,18 @@ def test_invalid_default_value(settings):
     assert _ids(check_calendar_settings()) == ["htmx_calendar.E003"]
 
 
+def test_default_hours_that_make_no_day(settings):
+    settings.CALENDAR_DEFAULTS = {"visible_start_hour": 20, "visible_end_hour": 8}
+
+    assert _ids(check_calendar_settings()) == ["htmx_calendar.E003"]
+
+
+def test_valid_default_hours(settings):
+    settings.CALENDAR_DEFAULTS = {"visible_start_hour": 8, "visible_end_hour": 20}
+
+    assert check_calendar_settings() == []
+
+
 def test_valid_defaults(settings):
     settings.CALENDAR_DEFAULTS = {"views": ["monthly"], "default_view": "monthly"}
 

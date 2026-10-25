@@ -121,6 +121,11 @@ All notable changes to this project are documented here.
   calendar (every option by default). The admin and the Wagtail snippet leave
   the others out, and a value already stored on a calendar for them is not
   read, so code alone decides them. System check `htmx_calendar.E005`.
+- **Visible hours per calendar**: the options `visible_start_hour` and
+  `visible_end_hour` set the hours the week and day views show (every hour
+  by default), in the admin, the Wagtail snippet, `CALENDAR_RULES` or
+  `CALENDAR_DEFAULTS`. `get_daily_context` and `get_weekly_context` take
+  `visible_hours`, the calendar's by default. Migration 0020.
 - French translations for the new strings (labels, categories, the calendar
   options and the "Can publish events" permission).
 
@@ -139,6 +144,9 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- **The week and day views show every hour.** They started at 08:00, and an
+  event before then was not shown at all. To keep 08:00, set
+  `CALENDAR_DEFAULTS = {"visible_start_hour": 8}`.
 - The package is tested in six environments on every push (GitHub Actions).
 - Core and Wagtail tests run without django CMS installed.
 

@@ -240,6 +240,16 @@ def test_enrich_yearly_attaches_events_to_months():
 # ---------------------------------------------------------------------------
 
 
+def test_add_timegrid_context_shows_every_hour_by_default():
+    ctx = build_daily_grid(year=2026, month=2, day=10)
+    attach_events_to_days(ctx["days"], [])
+
+    add_timegrid_context(ctx)
+
+    assert ctx["timegrid_slot_labels"][0] == "00:00"
+    assert ctx["timegrid_slots"] == 24 * 4  # noqa: PLR2004  # 15-minute slots
+
+
 def test_add_timegrid_context_end_before_start_raises():
     ctx = build_daily_grid(year=2026, month=2, day=10)
     attach_events_to_days(ctx["days"], [])

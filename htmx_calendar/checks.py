@@ -7,6 +7,7 @@ from django.core.checks import register
 
 from .labels import LabelProvider
 from .options import OPTION_NAMES
+from .options import PACKAGE_DEFAULTS
 from .options import import_from_setting
 from .options import is_valid_option
 from .policy import CalendarPolicy
@@ -61,9 +62,29 @@ def _check_rules():
     return []
 
 
+def _check_default_hours(defaults):
+    """Each hour may be valid while the two make no day."""
+    hours = {
+        name: defaults.get(name, PACKAGE_DEFAULTS[name])
+        for name in ("visible_start_hour", "visible_end_hour")
+    }
+    if not all(is_valid_option(name, value) for name, value in hours.items()):
+        return []  # _check_defaults reports the invalid hour
+    start, end = hours.values()
+    if start < end:
+        return []
+    return [
+        Error(
+            f"CALENDAR_DEFAULTS visible hours {start} to {end} make no day.",
+            id="htmx_calendar.E003",
+        ),
+    ]
+
+
 def _check_defaults():
     errors = []
-    for name, value in getattr(settings, "CALENDAR_DEFAULTS", {}).items():
+    defaults = getattr(settings, "CALENDAR_DEFAULTS", {})
+    for name, value in defaults.items():
         if name not in OPTION_NAMES:
             errors.append(
                 Error(
@@ -78,7 +99,7 @@ def _check_defaults():
                     id="htmx_calendar.E003",
                 ),
             )
-    return errors
+    return [*errors, *_check_default_hours(defaults)]
 
 
 def _check_editable_options():

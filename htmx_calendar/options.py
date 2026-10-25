@@ -20,12 +20,16 @@ logger = logging.getLogger(__name__)
 
 VIEW_NAMES = ("monthly", "weekly", "daily", "yearly")
 LABEL_DISPLAYS = ("none", "legend", "filter")
+START_HOURS = range(24)
+END_HOURS = range(1, 25)
 OPTION_NAMES = (
     "template_set",
     "label_providers",
     "views",
     "default_view",
     "label_display",
+    "visible_start_hour",
+    "visible_end_hour",
 )
 BUILTIN_LABEL_PROVIDERS = {"categories": "htmx_calendar.labels.CategoryProvider"}
 PACKAGE_DEFAULTS = {
@@ -34,6 +38,8 @@ PACKAGE_DEFAULTS = {
     "views": list(VIEW_NAMES),
     "default_view": "monthly",
     "label_display": "none",
+    "visible_start_hour": 0,
+    "visible_end_hour": 24,
 }
 
 
@@ -44,6 +50,13 @@ class CalendarOptions:
     views: tuple[str, ...]
     default_view: str
     label_display: str
+    visible_start_hour: int
+    visible_end_hour: int
+
+    @property
+    def visible_hours(self):
+        """The hours the week and day views' time grid starts and ends at."""
+        return self.visible_start_hour, self.visible_end_hour
 
 
 def import_from_setting(path):
@@ -120,6 +133,18 @@ def label_display_choices():
     ]
 
 
+def _hour_choices(hours):
+    return [PROJECT_DEFAULT_CHOICE, *((hour, f"{hour:02}:00") for hour in hours)]
+
+
+def visible_start_hour_choices():
+    return _hour_choices(START_HOURS)
+
+
+def visible_end_hour_choices():
+    return _hour_choices(END_HOURS)
+
+
 def is_valid_option(name, value):
     """Return whether ``value`` is acceptable for option ``name``."""
     if name == "template_set":
@@ -137,6 +162,10 @@ def is_valid_option(name, value):
         return value in VIEW_NAMES
     if name == "label_display":
         return value in LABEL_DISPLAYS
+    if name == "visible_start_hour":
+        return type(value) is int and value in START_HOURS
+    if name == "visible_end_hour":
+        return type(value) is int and value in END_HOURS
     return False
 
 
@@ -152,7 +181,7 @@ def _rule_values(calendar):
 
 
 def calendar_options(calendar, embed=None):
-    """Resolve the five options of ``calendar`` through the chain."""
+    """Resolve the options of ``calendar`` through the chain."""
     layers = [
         ("embed", embed or {}),
         ("calendar", {name: getattr(calendar, name) for name in editable_options()}),
@@ -180,10 +209,23 @@ def calendar_options(calendar, embed=None):
     default_view = resolved["default_view"]
     if default_view not in views:
         default_view = views[0]
+    start_hour = resolved["visible_start_hour"]
+    end_hour = resolved["visible_end_hour"]
+    if start_hour >= end_hour:
+        logger.warning(
+            "Calendar %s: visible hours %s to %s make no day; every hour is shown.",
+            calendar.pk,
+            start_hour,
+            end_hour,
+        )
+        start_hour = PACKAGE_DEFAULTS["visible_start_hour"]
+        end_hour = PACKAGE_DEFAULTS["visible_end_hour"]
     return CalendarOptions(
         template_set=resolved["template_set"],
         label_providers=tuple(resolved["label_providers"]),
         views=views,
         default_view=default_view,
         label_display=resolved["label_display"],
+        visible_start_hour=start_hour,
+        visible_end_hour=end_hour,
     )

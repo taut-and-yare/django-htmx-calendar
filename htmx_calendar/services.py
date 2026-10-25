@@ -61,6 +61,7 @@ from .models import Calendar
 from .models import Event
 from .models import EventInCalendar
 from .models import EventOccurrenceOverride
+from .options import calendar_options
 
 
 @dataclass(frozen=True)
@@ -455,7 +456,7 @@ def get_yearly_context(
     return ctx
 
 
-def get_daily_context(
+def get_daily_context(  # noqa: PLR0913
     calendar: Calendar,
     year: int | None = None,
     month: int | None = None,
@@ -463,11 +464,14 @@ def get_daily_context(
     memberships=None,
     label_keys: list[str] | None = None,
     providers: list | None = None,
+    visible_hours: tuple[int, int] | None = None,
 ) -> dict:
     """Build the full render context for a daily calendar display.
 
     Reusable across Django views, CMS plugins, Wagtail blocks, and APIs.
     Defaults to today when year, month, and day are all None.
+    ``visible_hours`` are the hours the time grid starts and ends at; they
+    default to the calendar's options.
     """
     if year is None and month is None and day is None:
         today = timezone.localdate()
@@ -484,7 +488,12 @@ def get_daily_context(
         label_keys=label_keys,
         providers=providers,
     )
-    enrich_context_with_events(ctx, occurrences, mode="daily")
+    enrich_context_with_events(
+        ctx,
+        occurrences,
+        mode="daily",
+        visible_hours=visible_hours or calendar_options(calendar).visible_hours,
+    )
 
     d = ctx["days"][0]["date"]
     prev_date = d - timedelta(days=1)
@@ -507,18 +516,21 @@ def get_daily_context(
     return ctx
 
 
-def get_weekly_context(
+def get_weekly_context(  # noqa: PLR0913
     calendar: Calendar,
     year: int | None = None,
     week: int | None = None,
     memberships=None,
     label_keys: list[str] | None = None,
     providers: list | None = None,
+    visible_hours: tuple[int, int] | None = None,
 ) -> dict:
     """Build the full render context for a weekly calendar display.
 
     Reusable across Django views, CMS plugins, Wagtail blocks, and APIs.
     Defaults to the current ISO week when year and week are both None.
+    ``visible_hours`` are the hours the time grid starts and ends at; they
+    default to the calendar's options.
     """
     if year is None and week is None:
         iso = timezone.localdate().isocalendar()
@@ -535,7 +547,12 @@ def get_weekly_context(
         label_keys=label_keys,
         providers=providers,
     )
-    enrich_context_with_events(ctx, occurrences, mode="weekly")
+    enrich_context_with_events(
+        ctx,
+        occurrences,
+        mode="weekly",
+        visible_hours=visible_hours or calendar_options(calendar).visible_hours,
+    )
 
     week_start = date.fromisocalendar(year, week, 1)
     prev_iso = (week_start - timedelta(days=7)).isocalendar()

@@ -382,7 +382,7 @@ specificity, so any rule of yours wins:
 
 ## 7. Options per calendar
 
-Each calendar has five options. Editors set them on the calendar in the
+Each calendar has seven options. Editors set them on the calendar in the
 Django admin or the Wagtail snippet; a project can set them in code. For each
 option the first value found wins:
 
@@ -400,9 +400,17 @@ option the first value found wins:
 | `template_set` | A registered template set (section 6) | none |
 | `label_providers` | Label providers, in order (section 8) | `categories` |
 | `label_display` | Above the grid: nothing (`none`), the colour legend (`legend`), or the legend with its filter (`filter`) (section 8) | `none` |
+| `visible_start_hour` | The hour the week and day views' time grid starts at, `0` to `23` | `0` |
+| `visible_end_hour` | The hour that time grid ends at, `1` to `24` | `24` |
 
 The view switcher lists only the offered views and disappears when there is
 one; other views answer 404.
+
+The week and day views show every hour by default. With, say,
+`{"visible_start_hour": 8}`, they start at 08:00: an event that overlaps the
+hours shows the part inside them, one wholly outside them is not shown. When
+the two hours make no day (the start at or after the end), every hour is
+shown and a warning is logged.
 
 A project without editors can use code only:
 

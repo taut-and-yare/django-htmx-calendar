@@ -29,6 +29,8 @@ from .options import label_display_choices
 from .options import label_provider_choices
 from .options import template_set_choices
 from .options import view_choices
+from .options import visible_end_hour_choices
+from .options import visible_start_hour_choices
 
 
 class Calendar(models.Model):
@@ -76,6 +78,20 @@ class Calendar(models.Model):
         blank=True,
         choices=label_display_choices,
     )
+    visible_start_hour = models.PositiveSmallIntegerField(
+        _("time grid starts at"),
+        null=True,
+        blank=True,
+        choices=visible_start_hour_choices,
+        help_text=_("In the week and day views."),
+    )
+    visible_end_hour = models.PositiveSmallIntegerField(
+        _("time grid ends at"),
+        null=True,
+        blank=True,
+        choices=visible_end_hour_choices,
+        help_text=_("In the week and day views."),
+    )
 
     class Meta:
         constraints = [
@@ -87,6 +103,14 @@ class Calendar(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.site.domain})"
+
+    def clean(self):
+        super().clean()
+        start, end = self.visible_start_hour, self.visible_end_hour
+        if start is not None and end is not None and start >= end:
+            raise ValidationError(
+                {"visible_end_hour": _("The time grid must end after it starts.")},
+            )
 
     def save(self, *args, **kwargs):
         if not self.slug:

@@ -137,6 +137,19 @@ def test_label_display_strings_are_french():
     assert verbose_name == "étiquettes au-dessus de la grille"
 
 
+def test_visible_hour_strings_are_french():
+    fields = [
+        Calendar._meta.get_field(name)  # noqa: SLF001
+        for name in ("visible_start_hour", "visible_end_hour")
+    ]
+    with translation.override("fr"):
+        names = [str(field.verbose_name) for field in fields]
+        help_texts = {str(field.help_text) for field in fields}
+
+    assert names == ["la grille horaire commence à", "la grille horaire se termine à"]
+    assert help_texts == {"Dans les vues semaine et jour."}
+
+
 def test_project_default_strings_are_french():
     with translation.override("fr"):
         blank = str(template_set_choices()[0][1])

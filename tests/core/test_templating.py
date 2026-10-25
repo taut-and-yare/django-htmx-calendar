@@ -16,6 +16,8 @@ def _options(template_set=""):
         views=("monthly",),
         default_view="monthly",
         label_display="none",
+        visible_start_hour=0,
+        visible_end_hour=24,
     )
 
 

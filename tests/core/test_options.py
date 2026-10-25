@@ -49,6 +49,8 @@ def test_package_defaults_apply_without_settings(calendar):
         views=("monthly", "weekly", "daily", "yearly"),
         default_view="monthly",
         label_display="none",
+        visible_start_hour=0,
+        visible_end_hour=24,
     )
 
 
@@ -131,6 +133,8 @@ def test_options_are_stored_on_the_calendar(calendar):
     calendar.views = ["monthly"]
     calendar.default_view = "monthly"
     calendar.label_display = "legend"
+    calendar.visible_start_hour = 8
+    calendar.visible_end_hour = 20
     calendar.save()
     calendar.refresh_from_db()
 
@@ -140,7 +144,57 @@ def test_options_are_stored_on_the_calendar(calendar):
         views=("monthly",),
         default_view="monthly",
         label_display="legend",
+        visible_start_hour=8,
+        visible_end_hour=20,
     )
+
+
+@pytest.mark.django_db
+def test_visible_hours_follow_the_chain(calendar, settings):
+    settings.CALENDAR_DEFAULTS = {"visible_start_hour": 8, "visible_end_hour": 22}
+    calendar.visible_end_hour = 20
+
+    options = calendar_options(calendar)
+
+    assert (options.visible_start_hour, options.visible_end_hour) == (8, 20)
+
+
+@pytest.mark.django_db
+def test_midnight_is_a_start_hour_not_a_blank(calendar, settings):
+    settings.CALENDAR_DEFAULTS = {"visible_start_hour": 8}
+    calendar.visible_start_hour = 0
+
+    assert calendar_options(calendar).visible_start_hour == 0
+
+
+@pytest.mark.django_db
+def test_hours_that_make_no_day_fall_back_to_every_hour(calendar, settings, caplog):
+    settings.CALENDAR_DEFAULTS = {"visible_start_hour": 8}
+    calendar.visible_end_hour = 6
+
+    with caplog.at_level(logging.WARNING, logger="htmx_calendar.options"):
+        options = calendar_options(calendar)
+
+    assert (options.visible_start_hour, options.visible_end_hour) == (0, 24)
+    assert "visible hours 8 to 6" in caplog.text
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("name", "value", "fallback"),
+    [
+        ("visible_start_hour", 24, 0),
+        ("visible_start_hour", -1, 0),
+        ("visible_start_hour", "8", 0),
+        ("visible_start_hour", True, 0),
+        ("visible_end_hour", 0, 24),
+        ("visible_end_hour", 25, 24),
+    ],
+)
+def test_an_hour_out_of_range_is_ignored(calendar, settings, name, value, fallback):
+    settings.CALENDAR_DEFAULTS = {name: value}
+
+    assert getattr(calendar_options(calendar), name) == fallback
 
 
 @pytest.mark.django_db

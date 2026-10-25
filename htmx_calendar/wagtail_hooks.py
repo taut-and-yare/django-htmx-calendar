@@ -32,6 +32,8 @@ try:
             FieldPanel("template_set"),
             FieldPanel("label_providers"),
             FieldPanel("label_display"),
+            FieldPanel("visible_start_hour"),
+            FieldPanel("visible_end_hour"),
         ]
 
         def get_queryset(self, request):

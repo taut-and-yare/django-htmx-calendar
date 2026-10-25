@@ -24,6 +24,8 @@ CONTEXT_BUILDERS = {
     "yearly": get_yearly_context,
 }
 
+TIME_GRID_MODES = ("daily", "weekly")
+
 GRID_URL_ARGUMENTS = {
     "daily": ("year", "month", "day"),
     "weekly": ("year", "week"),
@@ -89,11 +91,13 @@ def grid_context(request, calendar, mode, cal_context, label_keys=(), **date_kwa
     if options.label_display == "filter":
         offered = {label.key for label in labels}
         selected = [key for key in label_keys if key in offered]
+    hours = {"visible_hours": options.visible_hours} if mode in TIME_GRID_MODES else {}
     ctx = CONTEXT_BUILDERS[mode](
         calendar,
         memberships=visible,
         label_keys=selected,
         providers=providers,
+        **hours,
         **date_kwargs,
     )
     ctx.update(cal_context)
