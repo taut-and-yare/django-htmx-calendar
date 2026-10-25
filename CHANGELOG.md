@@ -141,6 +141,9 @@ All notable changes to this project are documented here.
   into it was missing: an overnight event from its second day, a multi-day
   event from every day after the first in the day view, a Sunday-night event
   from the next week.
+- The month view's title had no year ("March"); it is "March 2026", in the
+  active language's format. The month grid context gains `name`, the month
+  alone, which the year view's month headings use.
 
 ### Changed
 

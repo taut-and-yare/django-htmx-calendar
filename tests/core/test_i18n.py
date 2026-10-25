@@ -1,3 +1,4 @@
+import re
 from datetime import datetime
 
 import pytest
@@ -100,6 +101,36 @@ def test_overflow_line_is_french_with_plural_forms(  # noqa: PLR0913
 
     assert expected in body
     assert "more" not in body
+
+
+def _text(html):
+    return " ".join(re.sub(r"<[^>]+>", " ", html).split())
+
+
+def _title(body):
+    return _text(re.search(r"<h1[^>]*>(.*?)</h1>", body, re.DOTALL).group(1))
+
+
+@pytest.mark.django_db
+def test_month_title_names_the_year(client, calendar):
+    assert _title(_monthly_fragment(client, calendar)) == "March 2026"
+
+
+@pytest.mark.django_db
+def test_month_title_is_french(client, calendar, settings):
+    settings.LANGUAGE_CODE = "fr"
+
+    assert _title(_monthly_fragment(client, calendar)) == "mars 2026"
+
+
+@pytest.mark.django_db
+def test_year_view_month_headings_leave_out_the_year(client, calendar):
+    body = _fragment(client, calendar, "yearly", year=2026)
+
+    headings = [_text(h) for h in re.findall(r"<h2[^>]*>(.*?)</h2>", body, re.DOTALL)]
+
+    assert headings[:3] == ["January", "February", "March"]
+    assert len(headings) == 12  # noqa: PLR2004
 
 
 @pytest.mark.django_db

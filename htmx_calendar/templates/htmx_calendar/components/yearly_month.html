@@ -1,5 +1,5 @@
 <section class="text-center">
-  <h2 class="text-sm font-semibold text-gray-900">{{ month.label }}</h2>
+  <h2 class="text-sm font-semibold text-gray-900">{{ month.name }}</h2>
   <div class="mt-6 grid grid-cols-7 text-xs/6 text-gray-500">
     {% for weekday in WEEKDAYS_ABBR %}<div>{{ weekday|slice:":1" }}</div>{% endfor %}
   </div>

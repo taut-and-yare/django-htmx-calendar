@@ -101,7 +101,6 @@ def build_monthly_grid(month=None, year=None):
         raise ValueError(msg)
 
     first_of_the_month = date(year, month, 1)
-    label = date_format(first_of_the_month, "F")
 
     cal = calendar.Calendar(firstweekday=0)
 
@@ -119,7 +118,8 @@ def build_monthly_grid(month=None, year=None):
         "month": month,
         "year": year,
         "days": days,
-        "label": label,  # "January 2026" or "janvier 2026"
+        "label": date_format(first_of_the_month, "YEAR_MONTH_FORMAT"),  # "January 2026"
+        "name": date_format(first_of_the_month, "F"),  # "January", for the year view
     }
 
 
