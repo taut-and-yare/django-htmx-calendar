@@ -149,6 +149,10 @@ All notable changes to this project are documented here.
   carried the date 2021-12-27 in its `<time>`; today's circle was indigo
   instead of the accent colour; day numbers had a leading zero; and the
   bottom-left corner was rounded only in months spanning six weeks.
+- Opened without a date, the month view took the month in UTC, so for a few
+  hours after midnight on the 1st (in a time zone ahead of UTC) it showed the
+  previous month while the day view showed the 1st. It takes today's date in
+  the current time zone, as the other views do.
 - The month view's title had no year ("March"); it is "March 2026", in the
   active language's format. The month grid context gains `name`, the month
   alone, which the year view's month headings use.

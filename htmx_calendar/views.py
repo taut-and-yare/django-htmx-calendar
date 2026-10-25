@@ -125,8 +125,8 @@ def monthly_view(
 ) -> HttpResponse:
     """Return the monthly page view (grid) for the given month and calendar."""
     if year is None and month is None:
-        now = timezone.now()
-        year, month = now.year, now.month
+        today = timezone.localdate()
+        year, month = today.year, today.month
     elif None in (year, month):
         msg = "Either both year and month must be provided, or neither."
         raise Http404(msg)

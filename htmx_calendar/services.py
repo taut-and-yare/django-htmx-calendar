@@ -381,8 +381,8 @@ def get_monthly_context(
     Defaults to the current month when year and month are both None.
     """
     if year is None and month is None:
-        now = timezone.now()
-        year, month = now.year, now.month
+        today = timezone.localdate()
+        year, month = today.year, today.month
 
     ctx = build_monthly_grid(year=year, month=month)
     start, end = bounds_from_context(ctx)
