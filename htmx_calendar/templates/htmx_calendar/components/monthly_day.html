@@ -1,12 +1,15 @@
 {% load cal_tags %}
 {# Context: d (one day of the monthly grid), calendar, cal_options #}
 {# When the calendar offers a day view, a day opens it: tapped on a phone, clicked or entered on a desktop. #}
+{# Without one, a phone's day and "+N more" open the day's events in the modal. #}
 {% if "daily" in cal_options.views %}
   {% url 'htmx_calendar:daily' calendar_slug=calendar.slug year=d.date.year month=d.date.month day=d.date.day as day_url %}
+{% else %}
+  {% url 'htmx_calendar:day_events' calendar_slug=calendar.slug year=d.date.year month=d.date.month day=d.date.day as day_events_url %}
 {% endif %}
 {# Mobile: the day number, and a dot when the day has events. #}
 <button type="button"
-        {% if day_url %}hx-get="{{ day_url }}" hx-target="#{{ calendar.slug }}-monthly-grid" hx-swap="outerHTML"{% endif %}
+        {% if day_url %}hx-get="{{ day_url }}" hx-target="#{{ calendar.slug }}-monthly-grid" hx-swap="outerHTML"{% elif d.events %}hx-get="{{ day_events_url }}" hx-target="#dialog" hx-swap="innerHTML" onclick="window.dispatchEvent(new CustomEvent('open-modal'))"{% endif %}
         class="flex lg:hidden h-14 flex-col border-y border-r border-gray-200 px-3 py-2 hover:bg-gray-100 focus:z-10 data-is-in-current-month:bg-white"
         data-cal-day
         {% if d.has_unavailability %}data-cal-unavailable{% endif %}

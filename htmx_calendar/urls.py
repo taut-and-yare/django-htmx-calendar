@@ -72,6 +72,12 @@ urlpatterns = [
         views.yearly_swap_month,
         name="yearly_swap_month",
     ),
+    # a day's events (modal), for a month grid without a day view
+    path(
+        "<slug:calendar_slug>/day-events/<int:year>/<int:month>/<int:day>/",
+        views.day_events_view,
+        name="day_events",
+    ),
     # add event endpoint
     path(
         "<slug:calendar_slug>/add-event/",

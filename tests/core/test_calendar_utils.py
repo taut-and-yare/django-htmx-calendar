@@ -15,6 +15,7 @@ from htmx_calendar.calendar_utils import build_daily_grid
 from htmx_calendar.calendar_utils import build_monthly_grid
 from htmx_calendar.calendar_utils import build_weekly_grid
 from htmx_calendar.calendar_utils import build_yearly_grid
+from htmx_calendar.calendar_utils import date_range_label
 from htmx_calendar.calendar_utils import day_bars
 
 
@@ -344,6 +345,17 @@ def test_overlapping_bars_take_separate_lanes():
         ("Camp", 2, 3, 1),
     ]
     assert lanes == 2  # noqa: PLR2004
+
+
+@pytest.mark.parametrize(
+    ("first", "last", "label"),
+    [
+        (date(2026, 3, 11), date(2026, 3, 11), "11 March 2026"),
+        (date(2026, 3, 9), date(2026, 3, 15), "9 – 15 March 2026"),
+    ],
+)
+def test_date_range_label(first, last, label):
+    assert date_range_label(first, last) == label
 
 
 # ---------------------------------------------------------------------------

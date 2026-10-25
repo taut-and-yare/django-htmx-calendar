@@ -10,6 +10,7 @@ PAGE_TEMPLATES = frozenset({
     "base",
     "cms_monthly_calendar",
     "daily_calendar",
+    "day_events",
     "event_detail",
     "modal_form",
     "monthly_calendar",

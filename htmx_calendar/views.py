@@ -1,6 +1,7 @@
 """Calendar view functions for full pages and partial HTMX swaps."""
 
 import json
+from datetime import date
 from datetime import datetime
 from datetime import timedelta
 
@@ -152,6 +153,44 @@ def yearly_view(
     if year is None:
         year = timezone.localdate().year
     return _render_grid(request, calendar, "yearly", year=year)
+
+
+@calendar_permission_required(ACTION_VIEW)
+@require_GET
+def day_events_view(  # noqa: PLR0913
+    request: HttpRequest,
+    calendar_slug: str,  # noqa: ARG001
+    year: int,
+    month: int,
+    day: int,
+    *,
+    calendar: Calendar,
+) -> HttpResponse:
+    """List a day's events in the modal, for a month grid without a day view.
+
+    The list holds what the day's grid would: the events the user may see,
+    narrowed by the selected labels.
+    """
+    try:
+        date(year, month, day)
+    except ValueError as exc:
+        raise Http404 from exc
+    cal_context = embed_context(calendar, embed_from_request(request))
+    ctx = grid_context(
+        request,
+        calendar,
+        "daily",
+        cal_context,
+        label_keys=request.GET.getlist("label"),
+        year=year,
+        month=month,
+        day=day,
+    )
+    return render(
+        request,
+        template_names("day_events", cal_context["cal_options"].template_set),
+        ctx,
+    )
 
 
 @calendar_permission_required(ACTION_VIEW)

@@ -121,6 +121,11 @@ All notable changes to this project are documented here.
   calendar (every option by default). The admin and the Wagtail snippet leave
   the others out, and a value already stored on a calendar for them is not
   read, so code alone decides them. System check `htmx_calendar.E005`.
+- **Without a day view, a day's events open in the modal.** "+N more" and a
+  phone's day with events led nowhere when the calendar has no day view, so
+  a phone could not reach any event. They open a list of the day's events
+  (`/cal/<slug>/day-events/<year>/<month>/<day>/`, template `day_events`),
+  narrowed like the grid, each opening its summary.
 - **Multi-day events are bars in the month grid.** An event lasting 24 hours
   or more is a bar across its days in each week row it crosses, above the
   days' own events, instead of a line repeated in every day. A day still

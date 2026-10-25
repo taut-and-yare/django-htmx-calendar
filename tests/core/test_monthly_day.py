@@ -68,14 +68,14 @@ def test_a_day_opens_the_day_view(client, populated_calendar):
 
 
 @pytest.mark.django_db
-def test_without_a_day_view_a_day_opens_nothing(client, populated_calendar):
+def test_without_a_day_view_a_day_does_not_lead_to_one(client, populated_calendar):
+    """A phone's day opens the day's events instead (see test_day_events)."""
     populated_calendar.views = ["monthly", "weekly"]
     populated_calendar.save()
 
     body = _month(client, populated_calendar)
 
     assert _day_url(populated_calendar, BUSY_DAY) not in body
-    assert "hx-get" not in _phone_cell(body, BUSY_DAY)
     assert 'role="button"' not in _desktop_cell_tag(body, BUSY_DAY)
 
 

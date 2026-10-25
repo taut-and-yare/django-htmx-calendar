@@ -384,7 +384,9 @@ needs no Tailwind.
 When the calendar offers the day view, a day of the month grid opens it:
 tapped on a phone, clicked or entered on a desktop. Links to events inside a
 day stop their click there. On a phone, where a day has no room for its
-events, a dot marks a day that has some.
+events, a dot marks a day that has some. Without a day view, a phone's day
+with events and "+N more" open the day's events in the modal (`day_events`,
+a template a set can replace), each leading to its summary.
 
 In the year grid, a dot marks each day that has events, and a day opens the
 most detailed view the calendar offers: the day, else its week, else its

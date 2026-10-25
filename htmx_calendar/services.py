@@ -51,7 +51,10 @@ from .calendar_utils import build_daily_grid
 from .calendar_utils import build_monthly_grid
 from .calendar_utils import build_weekly_grid
 from .calendar_utils import build_yearly_grid
+from .calendar_utils import date_range_label
 from .calendar_utils import enrich_context_with_events
+from .calendar_utils import last_local_day
+from .calendar_utils import lasts_a_day
 from .forms import AddEventForm
 from .labels import Label
 from .labels import calendar_providers
@@ -105,6 +108,17 @@ class Occurrence:
             (label.css_colour for label in self.labels if label.css_colour),
             None,
         )
+
+    @property
+    def lasts_a_day(self):
+        """Whether it lasts 24 hours or more, and so is shown as a bar."""
+        return lasts_a_day(self)
+
+    @property
+    def dates_label(self):
+        """The days it occupies, as "13 – 17 March 2026"."""
+        first = timezone.localtime(self.start).date()
+        return date_range_label(first, last_local_day(self))
 
 
 def bounds_from_day_range(start_day, end_day_exclusive) -> tuple[datetime, datetime]:

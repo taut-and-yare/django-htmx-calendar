@@ -1,0 +1,48 @@
+{% load i18n %}
+{# Context: the day grid's (days, label, calendar, cal_can_edit, cal_embed_vals): a day's events for the modal #}
+<article data-cal-day-events {% if cal_embed_vals %}hx-vals="{{ cal_embed_vals }}"{% endif %}>
+  <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+    <h2 class="text-base font-semibold text-gray-900">
+      <time datetime="{{ days.0.date|date:'Y-m-d' }}">{{ label }}</time>
+    </h2>
+    <button type="button"
+            class="text-gray-400 hover:text-gray-500"
+            aria-label="{% trans 'Close' %}"
+            onclick="window.dispatchEvent(new CustomEvent('close-modal'))">
+      <svg xmlns="http://www.w3.org/2000/svg"
+           fill="none"
+           viewBox="0 0 24 24"
+           stroke-width="1.5"
+           stroke="currentColor"
+           aria-hidden="true"
+           class="size-6">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+  <ol class="divide-y divide-gray-100 px-6 py-2 text-sm">
+    {% for e in days.0.events %}
+      <li{% if e.status != "published" %} data-cal-status="{{ e.status }}"{% endif %}{% if cal_can_edit and e.event.audience %} data-cal-audience="{{ e.event.audience }}"{% endif %}{% if e.labels %} data-cal-labels="{{ e.label_keys }}"{% endif %}{% if e.event.unavailability %} data-cal-unavailable{% endif %}{% if e.colour %} style="--cal-event-colour: {{ e.colour }}"{% endif %}>
+        <a href="#"
+           hx-get="{% url 'htmx_calendar:event_detail' calendar_slug=calendar.slug event_pk=e.event.pk %}?start={{ e.start|date:'c'|urlencode }}"
+           hx-target="#dialog"
+           hx-swap="innerHTML"
+           class="group flex gap-x-4 py-3">
+          <span class="w-40 flex-none text-gray-500">
+            {% if e.lasts_a_day %}
+              {{ e.dates_label }}
+            {% else %}
+              <time datetime="{{ e.start|date:'c' }}">{{ e.start|date:'H:i' }}</time>
+              –
+              <time datetime="{{ e.end|date:'c' }}">{{ e.end|date:'H:i' }}</time>
+            {% endif %}
+          </span>
+          <span class="min-w-0">
+            <span class="block font-medium {% if e.event.unavailability %}text-red-700{% else %}text-gray-900{% endif %} group-hover:text-accent">{{ e.title }}</span>
+            {% if e.location %}<span class="block text-gray-500">{{ e.location }}</span>{% endif %}
+          </span>
+        </a>
+      </li>
+    {% endfor %}
+  </ol>
+</article>

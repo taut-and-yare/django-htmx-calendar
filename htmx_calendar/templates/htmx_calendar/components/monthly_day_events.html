@@ -27,5 +27,16 @@
   {% endfor %}
 </ol>
 {% if d.more_count %}
-  <p class="mt-2 text-xs text-gray-500 hidden lg:block">{% blocktranslate count counter=d.more_count %}+{{ counter }} more{% plural %}+{{ counter }} more{% endblocktranslate %}</p>
+  {% blocktranslate count counter=d.more_count asvar more %}+{{ counter }} more{% plural %}+{{ counter }} more{% endblocktranslate %}
+  {# With a day view, a click here reaches the cell, which opens the day; without one, it opens the day's events. #}
+  {% if day_events_url %}
+    <button type="button"
+            hx-get="{{ day_events_url }}"
+            hx-target="#dialog"
+            hx-swap="innerHTML"
+            onclick="event.stopPropagation(); window.dispatchEvent(new CustomEvent('open-modal'))"
+            class="mt-2 hidden text-xs text-gray-500 hover:text-accent lg:block">{{ more }}</button>
+  {% else %}
+    <p class="mt-2 text-xs text-gray-500 hidden lg:block">{{ more }}</p>
+  {% endif %}
 {% endif %}

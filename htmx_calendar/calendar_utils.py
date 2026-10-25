@@ -178,9 +178,11 @@ def build_weekly_grid(week=None, year=None):
 def date_range_label(first, last):
     """Return "9 – 15 March 2026", naming a month or year only where they differ.
 
-    "30 March – 5 April 2026", "29 December 2025 – 4 January 2026"; month
-    names follow the active language.
+    "30 March – 5 April 2026", "29 December 2025 – 4 January 2026", or
+    "11 March 2026" for a single day; month names follow the active language.
     """
+    if first == last:
+        return date_format(last, "j F Y")
     if first.year != last.year:
         start = date_format(first, "j F Y")
     elif first.month != last.month:
@@ -320,7 +322,7 @@ def lasts_a_day(occ) -> bool:
     return occ.end - occ.start >= A_DAY
 
 
-def _last_local_day(occ) -> date:
+def last_local_day(occ) -> date:
     """The last local day ``occ`` occupies; ending at midnight, the day before."""
     end = timezone.localtime(occ.end)
     if end.time() == datetime.min.time():
@@ -360,7 +362,7 @@ def day_bars(days):
             "span": segment["slot_end"] - segment["slot_start"],
             "lane": segment["lane"],
             "continues_before": _to_local_date(segment["occ"].start) < first,
-            "continues_after": _last_local_day(segment["occ"]) > last,
+            "continues_after": last_local_day(segment["occ"]) > last,
         }
         for segment in segments.values()
     ]
