@@ -153,6 +153,8 @@ All notable changes to this project are documented here.
   hours after midnight on the 1st (in a time zone ahead of UTC) it showed the
   previous month while the day view showed the 1st. It takes today's date in
   the current time zone, as the other views do.
+- The titles' `<time datetime>` values were invalid for single-digit months,
+  days and weeks (`2026-3-5`, `2026-W3`); they are zero-padded.
 - The month view's title had no year ("March"); it is "March 2026", in the
   active language's format. The month grid context gains `name`, the month
   alone, which the year view's month headings use.

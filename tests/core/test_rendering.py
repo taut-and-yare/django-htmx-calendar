@@ -1,3 +1,4 @@
+import re
 from datetime import datetime
 from http import HTTPStatus
 
@@ -65,6 +66,34 @@ def test_event_title_is_escaped_in_the_monthly_grid(client, calendar, event_fact
 
     assert "&lt;b&gt;Tom &amp; Jerry&lt;/b&gt;" in body
     assert "<b>Tom" not in body
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("mode", "date", "datetime_value"),
+    [
+        ("daily", {"year": 2026, "month": 3, "day": 5}, "2026-03-05"),
+        ("weekly", {"year": 2026, "week": 3}, "2026-W03"),
+        ("monthly", {"year": 2026, "month": 3}, "2026-03"),
+        ("yearly", {"year": 2026}, "2026"),
+    ],
+)
+def test_the_title_carries_a_valid_datetime(
+    client,
+    calendar,
+    mode,
+    date,
+    datetime_value,
+):
+    url = reverse(
+        f"htmx_calendar:{mode}",
+        kwargs={"calendar_slug": calendar.slug, **date},
+    )
+    body = client.get(url, HTTP_HX_REQUEST="true").content.decode()
+
+    title = re.search(r"<h1.*?</h1>", body, re.DOTALL).group(0)
+
+    assert f'<time datetime="{datetime_value}">' in title
 
 
 @pytest.mark.django_db

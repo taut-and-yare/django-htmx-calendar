@@ -1,11 +1,11 @@
 <div>
   <h1 class="text-base font-semibold text-gray-900">
     {% if mode == "daily" %}
-      <time datetime="{{ year }}-{{ month }}-{{ day }}">{{ label }}</time>
+      <time datetime="{{ days.0.date|date:'Y-m-d' }}">{{ label }}</time>
     {% elif mode == "weekly" %}
-      <time datetime="{{ year }}-W{{ week }}">{{ label }}</time>
+      <time datetime="{{ year }}-W{{ week|stringformat:'02d' }}">{{ label }}</time>
     {% elif mode == "monthly" %}
-      <time datetime="{{ year }}-{{ month }}">{{ label }}</time>
+      <time datetime="{{ year }}-{{ month|stringformat:'02d' }}">{{ label }}</time>
     {% elif mode == "yearly" %}
       <time datetime="{{ year }}">{{ label }}</time>
     {% endif %}
