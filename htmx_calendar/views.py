@@ -317,6 +317,21 @@ def _parse_occurrence_start(value: str | None) -> datetime | None:
     return parsed
 
 
+def _occurrence_at(calendar, membership, start):
+    """Return the occurrence of ``membership`` starting at ``start``, if any.
+
+    It carries that occurrence's own title, location and end when an override
+    changes them.
+    """
+    occurrences = occurrences_for_calendar_between(
+        calendar,
+        start,
+        start + timedelta(minutes=1),
+        memberships=EventInCalendar.objects.filter(pk=membership.pk),
+    )
+    return next((occ for occ in occurrences if occ.start == start), None)
+
+
 @calendar_permission_required(ACTION_VIEW)
 @require_GET
 def event_detail_view(
@@ -329,14 +344,20 @@ def event_detail_view(
     """Show a read-only summary of an event, for the modal.
 
     ``?start=<iso datetime>`` names the occurrence that was clicked, so a
-    recurring event shows that occurrence's date rather than its first one.
+    recurring event shows that occurrence's date rather than its first one,
+    and the title, location and end that occurrence may have of its own.
     Events the user may not see (status or audience) answer 404.
     """
     membership = visible_membership_or_404(request, calendar, event_pk)
     event = membership.event
 
     start = _parse_occurrence_start(request.GET.get("start")) or event.dtstart
-    end = start + timedelta(minutes=event.duration)
+    occurrence = _occurrence_at(calendar, membership, start)
+    if occurrence is None:
+        title, location = event.title, event.location
+        end = start + timedelta(minutes=event.duration)
+    else:
+        title, location, end = occurrence.title, occurrence.location, occurrence.end
 
     cal_context = embed_context(calendar, embed_from_request(request))
     providers = calendar_providers(calendar, cal_context["cal_options"])
@@ -349,6 +370,8 @@ def event_detail_view(
             **cal_context,
             "calendar": calendar,
             "event": event,
+            "title": title,
+            "location": location,
             "start": start,
             "end": end,
             "can_edit": can(request.user, ACTION_EDIT_EVENT, calendar, event),

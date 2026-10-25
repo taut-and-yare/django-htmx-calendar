@@ -1,3 +1,4 @@
+import re
 from datetime import date
 from datetime import datetime
 from datetime import timedelta
@@ -16,6 +17,7 @@ from htmx_calendar.models import Calendar
 from htmx_calendar.models import Event
 from htmx_calendar.models import EventCategory
 from htmx_calendar.models import EventInCalendar
+from htmx_calendar.models import EventOccurrenceOverride
 from htmx_calendar.services import occurrences_for_calendar_between
 from tests.core.helpers import event_url
 from tests.core.helpers import linked_event
@@ -759,3 +761,76 @@ def test_event_detail_view_ignores_invalid_start(
 
     assert resp.status_code == HTTPStatus.OK
     assert resp.context["start"] == event.dtstart
+
+
+def _weekly_class(event_factory, calendar):
+    tz = timezone.get_current_timezone()
+    first = timezone.make_aware(datetime(2026, 3, 2, 10, 0), tz)  # noqa: DTZ001
+    event = linked_event(
+        event_factory,
+        calendar,
+        title="Class",
+        location="Room 1",
+        dtstart=first,
+        duration=60,
+        recurrences=Recurrence(rrules=[Rule(WEEKLY)]),
+    )
+    return event, first + timedelta(weeks=1)
+
+
+def _summary_title(resp):
+    heading = re.search(r"<h2[^>]*>(.*?)</h2>", resp.content.decode(), re.DOTALL)
+    return heading.group(1).strip()
+
+
+@pytest.mark.django_db
+def test_event_detail_view_shows_the_occurrence_s_own_changes(
+    client,
+    calendar,
+    event_factory,
+    settings,
+):
+    settings.SITE_ID = calendar.site_id
+    event, second = _weekly_class(event_factory, calendar)
+    EventOccurrenceOverride.objects.create(
+        event=event,
+        occurrence_start=second,
+        title_override="Exam",
+        location_override="Hall",
+        new_duration=120,
+    )
+
+    resp = client.get(
+        event_url("event_detail", calendar, event),
+        data={"start": second.isoformat()},
+    )
+
+    assert _summary_title(resp) == "Exam"
+    assert "Hall" in resp.content.decode()
+    assert resp.context["end"] == second + timedelta(minutes=120)
+
+
+@pytest.mark.django_db
+def test_event_detail_view_ends_a_moved_occurrence_on_its_own_duration(
+    client,
+    calendar,
+    event_factory,
+    settings,
+):
+    settings.SITE_ID = calendar.site_id
+    event, second = _weekly_class(event_factory, calendar)
+    moved = second + timedelta(days=1, hours=4)
+    EventOccurrenceOverride.objects.create(
+        event=event,
+        occurrence_start=second,
+        new_start=moved,
+        new_duration=30,
+    )
+
+    resp = client.get(
+        event_url("event_detail", calendar, event),
+        data={"start": moved.isoformat()},
+    )
+
+    assert _summary_title(resp) == "Class"
+    assert resp.context["end"] == moved + timedelta(minutes=30)

@@ -174,6 +174,10 @@ All notable changes to this project are documented here.
 - A phone had no way back to today: the Today button is hidden there. The
   phone menu offers Today, so it is shown even for a calendar with one view
   and a visitor who may not add events.
+- The event summary showed the event's title, location and duration even for
+  an occurrence an `EventOccurrenceOverride` changes, while the grid showed
+  the occurrence's own. It shows the occurrence's, and passes `title` and
+  `location` to `event_detail`.
 - The titles' `<time datetime>` values were invalid for single-digit months,
   days and weeks (`2026-3-5`, `2026-W3`); they are zero-padded.
 - The month view's title had no year ("March"); it is "March 2026", in the

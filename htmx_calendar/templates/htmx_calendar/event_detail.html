@@ -2,7 +2,7 @@
 
 <article data-cal-event-detail {% if cal_embed_vals %}hx-vals="{{ cal_embed_vals }}"{% endif %}>
   <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-    <h2 class="text-base font-semibold text-gray-900">{{ event.title }}</h2>
+    <h2 class="text-base font-semibold text-gray-900">{{ title }}</h2>
     <button type="button"
             class="text-gray-400 hover:text-gray-500"
             aria-label="{% trans 'Close' %}"
@@ -21,7 +21,7 @@
   <div class="space-y-4 px-6 py-4 text-sm text-gray-700">
     {% if event.photo %}
       <img src="{{ event.photo.url }}"
-           alt="{{ event.title }}"
+           alt="{{ title }}"
            class="max-h-80 w-full rounded-md object-cover">
     {% endif %}
     <p>
@@ -33,7 +33,7 @@
         {{ start|time:"H:i" }} – <time datetime="{{ end|date:'c' }}">{{ end|date:"l j F Y" }} {{ end|time:"H:i" }}</time>
       {% endif %}
     </p>
-    {% if event.location %}<p>{{ event.location }}</p>{% endif %}
+    {% if location %}<p>{{ location }}</p>{% endif %}
     {% if event_labels %}
       <ul data-cal-event-labels class="flex flex-wrap gap-3">
         {% for label in event_labels %}
