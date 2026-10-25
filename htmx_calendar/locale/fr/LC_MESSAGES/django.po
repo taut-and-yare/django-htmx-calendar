@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-htmx-calendar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-25 17:20+0000\n"
+"POT-Creation-Date: 2026-10-25 18:14+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,11 +20,6 @@ msgstr ""
 #: admin.py:31
 msgid "source"
 msgstr "source"
-
-#: calendar_utils.py:171
-#, python-format
-msgid "Week %(week)s %(year)s"
-msgstr "Semaine %(week)s %(year)s"
 
 #: forms.py:37
 msgid "One-off"
@@ -279,6 +274,11 @@ msgstr "Ouvrir le menu"
 msgid "Create event"
 msgstr "Créer un événement"
 
+#: templates/htmx_calendar/components/header_section.html:72
+#: templates/htmx_calendar/components/today.html:8
+msgid "Today"
+msgstr "Aujourd’hui"
+
 #: templates/htmx_calendar/components/monthly_day_events.html:30
 #, python-format
 msgid "+%(counter)s more"
@@ -286,44 +286,37 @@ msgid_plural "+%(counter)s more"
 msgstr[0] "+%(counter)s autre"
 msgstr[1] "+%(counter)s autres"
 
-#: templates/htmx_calendar/components/next.html:9
+#: templates/htmx_calendar/components/next.html:8
 msgid "Next day"
 msgstr "Jour suivant"
 
-#: templates/htmx_calendar/components/next.html:24
+#: templates/htmx_calendar/components/next.html:8
 msgid "Next week"
 msgstr "Semaine suivante"
 
-#: templates/htmx_calendar/components/next.html:39
+#: templates/htmx_calendar/components/next.html:8
 msgid "Next month"
 msgstr "Mois suivant"
 
-#: templates/htmx_calendar/components/next.html:54
+#: templates/htmx_calendar/components/next.html:8
 msgid "Next year"
 msgstr "Année suivante"
 
-#: templates/htmx_calendar/components/prev.html:9
+#: templates/htmx_calendar/components/prev.html:8
 msgid "Previous day"
 msgstr "Jour précédent"
 
-#: templates/htmx_calendar/components/prev.html:24
+#: templates/htmx_calendar/components/prev.html:8
 msgid "Previous week"
 msgstr "Semaine précédente"
 
-#: templates/htmx_calendar/components/prev.html:38
+#: templates/htmx_calendar/components/prev.html:8
 msgid "Previous month"
 msgstr "Mois précédent"
 
-#: templates/htmx_calendar/components/prev.html:53
+#: templates/htmx_calendar/components/prev.html:8
 msgid "Previous year"
 msgstr "Année précédente"
-
-#: templates/htmx_calendar/components/today.html:9
-#: templates/htmx_calendar/components/today.html:17
-#: templates/htmx_calendar/components/today.html:25
-#: templates/htmx_calendar/components/today.html:33
-msgid "Today"
-msgstr "Aujourd’hui"
 
 #: templates/htmx_calendar/components/view_label.html:1
 msgid "Day view"
@@ -432,3 +425,7 @@ msgstr "La fin doit être après le début."
 #: wagtail_mixins.py:107
 msgid "An event can last at most 22 days."
 msgstr "Un événement dure au plus 22 jours."
+
+#, python-format
+#~ msgid "Week %(week)s %(year)s"
+#~ msgstr "Semaine %(week)s %(year)s"

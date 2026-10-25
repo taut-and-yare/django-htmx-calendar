@@ -6,7 +6,6 @@ from datetime import timedelta
 
 from django.utils import timezone
 from django.utils.formats import date_format
-from django.utils.translation import gettext as _
 
 MAX_ISO_WEEKS = 53
 HOURS_PER_DAY = 24
@@ -168,14 +167,27 @@ def build_weekly_grid(week=None, year=None):
             },
         )
 
-    label = _("Week %(week)s %(year)s") % {"week": week, "year": year}
-
     return {
         "year": year,
         "week": week,
         "days": days,
-        "label": label,  # "Week 1 2026" or "Semaine 1 2026"
+        "label": date_range_label(week_start, week_start + timedelta(days=6)),
     }
+
+
+def date_range_label(first, last):
+    """Return "9 – 15 March 2026", naming a month or year only where they differ.
+
+    "30 March – 5 April 2026", "29 December 2025 – 4 January 2026"; month
+    names follow the active language.
+    """
+    if first.year != last.year:
+        start = date_format(first, "j F Y")
+    elif first.month != last.month:
+        start = date_format(first, "j F")
+    else:
+        start = date_format(first, "j")
+    return f"{start} – {date_format(last, 'j F Y')}"
 
 
 # Yearly context function

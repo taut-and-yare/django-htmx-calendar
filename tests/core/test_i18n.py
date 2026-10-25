@@ -134,18 +134,31 @@ def test_year_view_month_headings_leave_out_the_year(client, calendar):
 
 
 @pytest.mark.django_db
-def test_week_label_is_english_by_default(client, calendar):
-    assert "Week 11 2026" in _weekly_fragment(client, calendar)
+@pytest.mark.parametrize(
+    ("week", "title"),
+    [
+        (11, "9 – 15 March 2026"),
+        (14, "30 March – 5 April 2026"),
+    ],
+)
+def test_week_title_gives_the_dates(client, calendar, week, title):
+    body = _fragment(client, calendar, "weekly", year=2026, week=week)
+
+    assert _title(body) == title
 
 
 @pytest.mark.django_db
-def test_week_label_is_french(client, calendar, settings):
+def test_week_title_across_two_years_names_both(client, calendar):
+    body = _fragment(client, calendar, "weekly", year=2026, week=1)
+
+    assert _title(body) == "29 December 2025 – 4 January 2026"
+
+
+@pytest.mark.django_db
+def test_week_title_is_french(client, calendar, settings):
     settings.LANGUAGE_CODE = "fr"
 
-    body = _weekly_fragment(client, calendar)
-
-    assert "Semaine 11 2026" in body
-    assert "Week" not in body
+    assert _title(_weekly_fragment(client, calendar)) == "9 – 15 mars 2026"
 
 
 def test_status_labels_are_french():

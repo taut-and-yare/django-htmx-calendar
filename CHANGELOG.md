@@ -174,6 +174,9 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- **The week view's title gives its dates**, "9 – 15 March 2026" (or
+  "30 March – 5 April 2026", "29 December 2025 – 4 January 2026"), instead
+  of "Week 11 2026". `calendar_utils.date_range_label` builds it.
 - **The week and day views show every hour.** They started at 08:00, and an
   event before then was not shown at all. To keep 08:00, set
   `CALENDAR_DEFAULTS = {"visible_start_hour": 8}`.
