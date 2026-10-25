@@ -121,6 +121,13 @@ All notable changes to this project are documented here.
   calendar (every option by default). The admin and the Wagtail snippet leave
   the others out, and a value already stored on a calendar for them is not
   read, so code alone decides them. System check `htmx_calendar.E005`.
+- **A day's header in the week view opens the day view** when the calendar
+  offers it, on a phone as on a desktop.
+- Navigation URLs in the grid context: `prev_url`, `next_url` and
+  `today_url` from the context builders, and `cal_view_urls` (each offered
+  view and its URL at the grid's date). `prev.html`, `next.html`, `today.html`
+  and the switchers use them, so each of the first three is one button
+  instead of one per view.
 - **Visible hours per calendar**: the options `visible_start_hour` and
   `visible_end_hour` set the hours the week and day views show (every hour
   by default), in the admin, the Wagtail snippet, `CALENDAR_RULES` or
@@ -153,6 +160,12 @@ All notable changes to this project are documented here.
   hours after midnight on the 1st (in a time zone ahead of UTC) it showed the
   previous month while the day view showed the 1st. It takes today's date in
   the current time zone, as the other views do.
+- **The view switcher always opened today's grid**, losing the date shown. It
+  opens the chosen view on the day the day view shows; from a week, month or
+  year, on today when the period holds it, else on its first day.
+- A phone had no way back to today: the Today button is hidden there. The
+  phone menu offers Today, so it is shown even for a calendar with one view
+  and a visitor who may not add events.
 - The titles' `<time datetime>` values were invalid for single-digit months,
   days and weeks (`2026-3-5`, `2026-W3`); they are zero-padded.
 - The month view's title had no year ("March"); it is "March 2026", in the

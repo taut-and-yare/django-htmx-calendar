@@ -1,6 +1,6 @@
 {% load cal_tags %}
 {% load i18n %}
-
+{# Context: cal_view_urls (each offered view and its URL at the grid's date), view_mode #}
 <div class="relative" data-cal-dropdown-container>
   <button type="button"
           class="flex items-center gap-x-1.5 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50"
@@ -20,18 +20,16 @@
        role="menu"
        aria-orientation="vertical">
     <div class="py-1">
-      {% for mode in cal_options.views %}
-        {% with endpoint_root='htmx_calendar:'|add:mode %}
-          <a href="#"
-             role="menuitem"
-             hx-get="{% url endpoint_root calendar_slug=calendar.slug %}"
-             hx-target="#{{ calendar.slug }}-{{ view_mode }}-grid"
-             hx-swap="outerHTML"
-             class="block px-4 py-2 text-sm focus:outline-hidden {% if mode == view_mode %}bg-gray-100 text-gray-900 font-semibold{% else %}text-gray-700 hover:bg-gray-100 hover:text-gray-900 focus:bg-gray-100 focus:text-gray-900{% endif %}"
-             {% if mode == view_mode %}aria-current="page"{% endif %}>
-            {% cal_include "view_label" %}
-          </a>
-        {% endwith %}
+      {% for mode, view_url in cal_view_urls %}
+        <a href="#"
+           role="menuitem"
+           hx-get="{{ view_url }}"
+           hx-target="#{{ calendar.slug }}-{{ view_mode }}-grid"
+           hx-swap="outerHTML"
+           class="block px-4 py-2 text-sm focus:outline-hidden {% if mode == view_mode %}bg-gray-100 text-gray-900 font-semibold{% else %}text-gray-700 hover:bg-gray-100 hover:text-gray-900 focus:bg-gray-100 focus:text-gray-900{% endif %}"
+           {% if mode == view_mode %}aria-current="page"{% endif %}>
+          {% cal_include "view_label" %}
+        </a>
       {% endfor %}
     </div>
   </div>

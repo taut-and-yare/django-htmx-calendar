@@ -306,6 +306,13 @@ A set replacing `header_section` whole keeps its last line, which includes
 `label_filter` or `label_legend` as the calendar's `label_display` says
 (section 8).
 
+The header's links take their URLs from the context: `prev_url`, `next_url`
+and `today_url`, and `cal_view_urls`, each offered view with the URL that
+opens it on the grid's date, as `(view, url)` pairs. A set replacing `prev`,
+`next`, `today`, `mode_toggle` or `header_section` uses them. A view opens on
+the day the day view shows; from a week, month or year, on today when the
+period holds it, else on its first day.
+
 A replacement of `event_form_fields` keeps the
 `{% for field in form.label_fields %}` loop with its `labels_shown` hidden
 marker; without it, editors cannot set labels, and labels are left as they are.

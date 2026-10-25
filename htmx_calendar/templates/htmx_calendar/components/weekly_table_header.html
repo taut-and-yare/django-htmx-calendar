@@ -1,8 +1,15 @@
+{# Context: days (the week), calendar, cal_options #}
+{# When the calendar offers a day view, a day's header opens it, as a day of the month grid does. #}
 <div class="sticky top-0 z-30 flex-none bg-white shadow-sm ring-1 ring-black/5 sm:pr-8">
   {# Mobile #}
   <div class="grid grid-cols-7 text-sm/6 text-gray-500 sm:hidden">
     {% for d in days|slice:":7" %}
-      <button type="button" class="flex flex-col items-center pt-2 pb-3">
+      {% if "daily" in cal_options.views %}
+        {% url 'htmx_calendar:daily' calendar_slug=calendar.slug year=d.date.year month=d.date.month day=d.date.day as day_url %}
+      {% endif %}
+      <button type="button"
+              {% if day_url %}hx-get="{{ day_url }}" hx-target="#{{ calendar.slug }}-weekly-grid" hx-swap="outerHTML"{% endif %}
+              class="flex flex-col items-center pt-2 pb-3">
         {{ d.date|date:"D"|slice:":1" }}
         <span class="mt-1 flex size-8 items-center justify-center font-semibold {% if d.is_today %}rounded-full bg-accent text-white{% else %}text-gray-900{% endif %}">
           {{ d.date|date:"j" }}
@@ -14,7 +21,11 @@
   <div class="-mr-px hidden grid-cols-7 divide-x divide-gray-100 border-r border-gray-100 text-sm/6 text-gray-500 sm:grid">
     <div class="col-end-1 w-14"></div>
     {% for d in days|slice:":7" %}
-      <div class="flex items-center justify-center py-3">
+      {% if "daily" in cal_options.views %}
+        {% url 'htmx_calendar:daily' calendar_slug=calendar.slug year=d.date.year month=d.date.month day=d.date.day as day_url %}
+      {% endif %}
+      <div class="flex items-center justify-center py-3{% if day_url %} cursor-pointer hover:bg-gray-50{% endif %}"
+           {% if day_url %}role="button" tabindex="0" hx-get="{{ day_url }}" hx-target="#{{ calendar.slug }}-weekly-grid" hx-swap="outerHTML" hx-trigger="click, keyup[key=='Enter']"{% endif %}>
         {% if d.is_today %}
           <span class="flex items-baseline">
             {{ d.date|date:"D" }}

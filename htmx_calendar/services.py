@@ -61,6 +61,7 @@ from .models import Calendar
 from .models import Event
 from .models import EventInCalendar
 from .models import EventOccurrenceOverride
+from .navigation import neighbour_urls
 from .options import calendar_options
 
 
@@ -240,7 +241,8 @@ def occurrences_for_membership_between(
 
     # Base starts produced by recurrence rules, looking back by the event's
     # duration for occurrences that run into the window.
-    starts = _starts_between(event, start - _duration_delta_minutes(event.duration), end)
+    lookback = _duration_delta_minutes(event.duration)
+    starts = _starts_between(event, start - lookback, end)
 
     # Add starts for overrides that move an occurrence to start before the window
     # ends, wherever its base start is; the overlap is checked below.
@@ -411,6 +413,7 @@ def get_monthly_context(
         "next_month": next_month,
         "add_event_form": AddEventForm(calendar=calendar),
     })
+    ctx.update(neighbour_urls(calendar, ctx["view_mode"], ctx))
 
     return ctx
 
@@ -452,6 +455,7 @@ def get_yearly_context(
         "next_year": year + 1,
         "add_event_form": AddEventForm(calendar=calendar),
     })
+    ctx.update(neighbour_urls(calendar, ctx["view_mode"], ctx))
 
     return ctx
 
@@ -512,6 +516,7 @@ def get_daily_context(  # noqa: PLR0913
         "next_day": next_date.day,
         "add_event_form": AddEventForm(calendar=calendar),
     })
+    ctx.update(neighbour_urls(calendar, ctx["view_mode"], ctx))
 
     return ctx
 
@@ -569,5 +574,6 @@ def get_weekly_context(  # noqa: PLR0913
         "next_week": next_iso.week,
         "add_event_form": AddEventForm(calendar=calendar),
     })
+    ctx.update(neighbour_urls(calendar, ctx["view_mode"], ctx))
 
     return ctx

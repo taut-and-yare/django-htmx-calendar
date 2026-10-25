@@ -2,11 +2,11 @@
 
 import json
 
-from django.urls import reverse
-
 from .labels import calendar_providers
 from .labels import group_labels
 from .labels import used_labels
+from .navigation import grid_url
+from .navigation import view_urls
 from .options import calendar_options
 from .options import registered_template_sets
 from .permissions import ACTION_EDIT_EVENT
@@ -25,22 +25,6 @@ CONTEXT_BUILDERS = {
 }
 
 TIME_GRID_MODES = ("daily", "weekly")
-
-GRID_URL_ARGUMENTS = {
-    "daily": ("year", "month", "day"),
-    "weekly": ("year", "week"),
-    "monthly": ("year", "month"),
-    "yearly": ("year",),
-}
-
-
-def grid_url(calendar, mode, ctx):
-    """Return the URL of the grid ``ctx`` shows, for the label filter."""
-    kwargs = {name: ctx[name] for name in GRID_URL_ARGUMENTS[mode]}
-    return reverse(
-        f"htmx_calendar:{mode}",
-        kwargs={"calendar_slug": calendar.slug, **kwargs},
-    )
 
 
 def embed_from_request(request):
@@ -104,5 +88,6 @@ def grid_context(request, calendar, mode, cal_context, label_keys=(), **date_kwa
     ctx["cal_label_groups"] = group_labels(labels)
     ctx["cal_selected_labels"] = set(selected)
     ctx["cal_grid_url"] = grid_url(calendar, mode, ctx)
+    ctx["cal_view_urls"] = view_urls(calendar, options.views, mode, ctx)
     ctx["cal_can_edit"] = can(request.user, ACTION_EDIT_EVENT, calendar)
     return ctx

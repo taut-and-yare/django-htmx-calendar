@@ -51,7 +51,7 @@ def test_single_view_has_no_switcher_for_visitors(client, calendar):
 
     body = client.get(_url(calendar, "monthly"), **FRAGMENT).content.decode()
 
-    assert "data-cal-dropdown" not in body
+    assert "Month view" not in body
 
 
 @pytest.mark.django_db
