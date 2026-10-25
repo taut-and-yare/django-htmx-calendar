@@ -229,21 +229,25 @@ def occurrences_for_membership_between(
 ) -> list[Occurrence]:
     """Return occurrences for a single EventInCalendar membership within [start, end).
 
+    An occurrence belongs to the window when it overlaps it, so one that starts
+    before the window and runs into it is included.
+
     If overrides_map is provided, it should be keyed by (event_id, occurrence_start).
     """
 
     event = membership.event
 
-    # Base starts produced by recurrence rules.
-    starts = _starts_between(event, start, end)
+    # Base starts produced by recurrence rules, looking back by the event's
+    # duration for occurrences that run into the window.
+    starts = _starts_between(event, start - _duration_delta_minutes(event.duration), end)
 
-    # Add starts for overrides whose new_start falls in the window but whose base start
-    # may be outside; we still need to consider them.
+    # Add starts for overrides that move an occurrence to start before the window
+    # ends, wherever its base start is; the overlap is checked below.
     if overrides_map is not None:
         for (eid, occ_start), ov in overrides_map.items():
             if eid != event.id:
                 continue
-            if ov.new_start and (start <= ov.new_start < end):
+            if ov.new_start and ov.new_start < end:
                 starts.add(occ_start)
 
     if not starts and overrides_map is None:
@@ -339,7 +343,10 @@ def occurrences_for_calendar_between(
         return []
 
     event_ids = {m.event_id for m in membership_list}
-    overrides = _overrides_for_events_between(event_ids, start, end)
+    # An occurrence starting up to the longest duration before the window can
+    # still run into it, so its override is needed too.
+    lookback = _duration_delta_minutes(max(m.event.duration for m in membership_list))
+    overrides = _overrides_for_events_between(event_ids, start - lookback, end)
     ov_map = _overrides_map(overrides)
     labels = labels_by_event(calendar, providers, event_ids)
 

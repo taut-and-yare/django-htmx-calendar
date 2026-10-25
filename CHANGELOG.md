@@ -132,6 +132,10 @@ All notable changes to this project are documented here.
 - The daily view showed a placeholder month panel titled "January 2022".
 - A new event's duration reset to 0 when the form came back with an error,
   and an error on the duration had nowhere to appear.
+- An event that starts before the shown day, week, month or year and runs
+  into it was missing: an overnight event from its second day, a multi-day
+  event from every day after the first in the day view, a Sunday-night event
+  from the next week.
 
 ### Changed
 

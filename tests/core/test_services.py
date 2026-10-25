@@ -344,6 +344,101 @@ def test_occurrences_override_move_outside_window_excludes_occurrence(
 
 
 # ---------------------------------------------------------------------------
+# Occurrences that start before the window and run into it
+# ---------------------------------------------------------------------------
+
+
+def _published(cal, event):
+    EventInCalendar.objects.create(
+        event=event,
+        calendar=cal,
+        status=EventInCalendar.Status.PUBLISHED,
+    )
+
+
+def _day(day):
+    return bounds_from_day_range(date(2026, 2, day), date(2026, 2, day + 1))
+
+
+@pytest.mark.django_db
+def test_an_overnight_event_shows_on_the_next_day(django_site1, event_factory):
+    tz = timezone.get_current_timezone()
+    cal = Calendar.objects.create(site=django_site1, name="Culture", slug="culture")
+    start_dt = timezone.make_aware(datetime(2026, 2, 10, 23, 0), tz)  # noqa: DTZ001
+    _published(cal, event_factory(site=django_site1, dtstart=start_dt, duration=120))
+
+    occs = occurrences_for_calendar_between(cal, *_day(11))
+
+    assert [occ.start for occ in occs] == [start_dt]
+
+
+@pytest.mark.django_db
+def test_a_multi_day_event_shows_on_its_last_day(django_site1, event_factory):
+    tz = timezone.get_current_timezone()
+    cal = Calendar.objects.create(site=django_site1, name="Culture", slug="culture")
+    start_dt = timezone.make_aware(datetime(2026, 2, 9, 9, 0), tz)  # noqa: DTZ001
+    three_days = 3 * 24 * 60
+    _published(cal, event_factory(site=django_site1, dtstart=start_dt, duration=three_days))
+
+    occs = occurrences_for_calendar_between(cal, *_day(12))
+
+    assert [occ.start for occ in occs] == [start_dt]
+
+
+@pytest.mark.django_db
+def test_a_recurring_overnight_event_shows_the_occurrence_that_spills_over(
+    django_site1,
+    event_factory,
+):
+    tz = timezone.get_current_timezone()
+    cal = Calendar.objects.create(site=django_site1, name="Culture", slug="culture")
+    first = timezone.make_aware(datetime(2026, 2, 3, 23, 0), tz)  # noqa: DTZ001
+    _published(
+        cal,
+        event_factory(
+            site=django_site1,
+            dtstart=first,
+            duration=120,
+            recurrences=Recurrence(rrules=[Rule(freq=WEEKLY)]),
+        ),
+    )
+
+    occs = occurrences_for_calendar_between(cal, *_day(11))
+
+    second = timezone.make_aware(datetime(2026, 2, 10, 23, 0), tz)  # noqa: DTZ001
+    assert [occ.start for occ in occs] == [second]
+
+
+@pytest.mark.django_db
+def test_an_event_ending_at_the_window_start_is_left_out(django_site1, event_factory):
+    tz = timezone.get_current_timezone()
+    cal = Calendar.objects.create(site=django_site1, name="Culture", slug="culture")
+    start_dt = timezone.make_aware(datetime(2026, 2, 10, 22, 0), tz)  # noqa: DTZ001
+    _published(cal, event_factory(site=django_site1, dtstart=start_dt, duration=120))
+
+    assert occurrences_for_calendar_between(cal, *_day(11)) == []
+
+
+@pytest.mark.django_db
+def test_an_occurrence_moved_to_run_into_the_window_shows(django_site1, event_factory):
+    tz = timezone.get_current_timezone()
+    cal = Calendar.objects.create(site=django_site1, name="Culture", slug="culture")
+    base_start = timezone.make_aware(datetime(2026, 2, 13, 10, 0), tz)  # noqa: DTZ001
+    event = event_factory(site=django_site1, dtstart=base_start, duration=120)
+    _published(cal, event)
+    moved_start = timezone.make_aware(datetime(2026, 2, 10, 23, 0), tz)  # noqa: DTZ001
+    EventOccurrenceOverride.objects.create(
+        event=event,
+        occurrence_start=base_start,
+        new_start=moved_start,
+    )
+
+    occs = occurrences_for_calendar_between(cal, *_day(11))
+
+    assert [occ.start for occ in occs] == [moved_start]
+
+
+# ---------------------------------------------------------------------------
 # bounds_from_context error paths
 # ---------------------------------------------------------------------------
 
