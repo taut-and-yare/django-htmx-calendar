@@ -368,6 +368,48 @@ def day_bars(days):
     return bars, lane_count
 
 
+MONTH_DAY_LINES = 2  # event lines a day of the month grid shows, bars included
+
+
+def add_month_layout(context):
+    """Split a month grid into week rows, each with its bars, and fit each day.
+
+    Expects ``attach_events_to_days`` to have run on ``context["days"]``.
+    Adds ``context["weeks"]``: dicts of ``days`` (the row's seven days),
+    ``bars`` (see ``day_bars``; those that fit) and ``lanes`` (the lines the
+    bars take). Each day gains ``shown_events``, its events shorter than a day
+    that fit beside the bars, and ``more_count``, what it does not show, bars
+    included.
+
+    Mutates and returns ``context``.
+    """
+    days = context["days"]
+    weeks = []
+    for first in range(0, len(days), 7):
+        week_days = days[first : first + 7]
+        bars, lane_count = day_bars(week_days)
+        lanes = min(lane_count, MONTH_DAY_LINES)
+        for column, day in enumerate(week_days, start=1):
+            listed = [occ for occ in day["events"] if not lasts_a_day(occ)]
+            day["shown_events"] = listed[: MONTH_DAY_LINES - lanes]
+            hidden_bars = sum(
+                1
+                for bar in bars
+                if bar["lane"] >= lanes
+                and bar["column"] <= column < bar["column"] + bar["span"]
+            )
+            day["more_count"] = hidden_bars + len(listed) - len(day["shown_events"])
+        weeks.append(
+            {
+                "days": week_days,
+                "bars": [bar for bar in bars if bar["lane"] < lanes],
+                "lanes": lanes,
+            },
+        )
+    context["weeks"] = weeks
+    return context
+
+
 # Helpers for time-slotted event grids (weekly/daily views)
 
 
@@ -711,7 +753,7 @@ def enrich_context_with_events(
     - For daily/weekly/monthly contexts, enriches `context["days"]`.
     - For yearly contexts, enriches each month context's `days`.
     - Daily and weekly contexts get a time grid from the first to the end hour
-      of `visible_hours`.
+      of `visible_hours`; monthly ones, their week rows (`add_month_layout`).
 
     Returns the same context dict for convenience.
     """
@@ -728,6 +770,8 @@ def enrich_context_with_events(
                 visible_start_hour=start_hour,
                 visible_end_hour=end_hour,
             )
+        elif mode == "monthly":
+            add_month_layout(context)
     elif "months" in context:
         for m in context["months"]:
             if "days" in m:

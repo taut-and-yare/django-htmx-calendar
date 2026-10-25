@@ -1,7 +1,8 @@
 {% load i18n %}
-{# Context: d (one day of the monthly grid), calendar #}
-<ol class="mt-2 hidden lg:block">
-  {% for e in d.events|slice:":2" %}
+{# Context: d (one day of the monthly grid), week (its row; its bars take week.lanes lines above the list), calendar #}
+{# d.shown_events leaves out events of a day or more, which are the row's bars. #}
+<ol class="mt-2 hidden lg:block"{% if week.lanes %} style="margin-top: calc({{ week.lanes }} * 1.5rem + 0.5rem)"{% endif %}>
+  {% for e in d.shown_events %}
     <li{% if e.status != "published" %} data-cal-status="{{ e.status }}"{% endif %}{% if cal_can_edit and e.event.audience %} data-cal-audience="{{ e.event.audience }}"{% endif %}{% if e.labels %} data-cal-labels="{{ e.label_keys }}"{% endif %}{% if e.event.unavailability %} data-cal-unavailable{% endif %}{% if e.colour %} style="--cal-event-colour: {{ e.colour }}"{% endif %}>
       {% block event_line %}
       {# stopPropagation: the day cell around this link may open the day view. #}
@@ -25,8 +26,6 @@
     </li>
   {% endfor %}
 </ol>
-{% if d.events|length > 2 %}
-  {% with extra=d.events|length|add:"-2" %}
-    <p class="mt-2 text-xs text-gray-500 hidden lg:block">{% blocktranslate count counter=extra %}+{{ counter }} more{% plural %}+{{ counter }} more{% endblocktranslate %}</p>
-  {% endwith %}
+{% if d.more_count %}
+  <p class="mt-2 text-xs text-gray-500 hidden lg:block">{% blocktranslate count counter=d.more_count %}+{{ counter }} more{% plural %}+{{ counter }} more{% endblocktranslate %}</p>
 {% endif %}

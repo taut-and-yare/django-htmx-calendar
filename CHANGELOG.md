@@ -121,6 +121,13 @@ All notable changes to this project are documented here.
   calendar (every option by default). The admin and the Wagtail snippet leave
   the others out, and a value already stored on a calendar for them is not
   read, so code alone decides them. System check `htmx_calendar.E005`.
+- **Multi-day events are bars in the month grid.** An event lasting 24 hours
+  or more is a bar across its days in each week row it crosses, above the
+  days' own events, instead of a line repeated in every day. A day still
+  shows two lines: bars take theirs first, and "+N more" counts what does not
+  fit, bars included. The grid context gains `weeks` (each with `days`,
+  `bars` and `lanes`), and each day `shown_events` and `more_count`, which
+  `monthly_day_events` now reads; component `monthly_bars`.
 - **An all-day row in the week and day views.** An event lasting 24 hours or
   more is a bar across its days above the hours, which stay for shorter
   ones (an overnight event among them); the row stays in view while the

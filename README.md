@@ -250,11 +250,12 @@ is not offered. Navigation inside the grid keeps the set.
 ### Template sets
 
 Every piece of the UI is a package template with a short name, its file
-name: `monthly_grid`, `monthly_day`, `monthly_day_events`, `timegrid_event`
-(an event of the week and day views' hours), `allday_row` and `event_bar`
-(their row of events lasting a day or more), `header_section`, `label_legend`,
-`label_filter`, `event_detail`, `modal_form`, `form_field`, … A **template
-set** replaces some of them for the calendars that use it,
+name: `monthly_grid`, `monthly_day`, `monthly_day_events`, `monthly_bars`
+(a month row's bars of events lasting a day or more), `timegrid_event` (an
+event of the week and day views' hours), `allday_row` (their row of events
+lasting a day or more), `event_bar` (one such bar), `header_section`,
+`label_legend`, `label_filter`, `event_detail`, `modal_form`, `form_field`,
+… A **template set** replaces some of them for the calendars that use it,
 and only those:
 
 1. Register it: `CALENDAR_TEMPLATE_SETS = {"renaud": "Renaud"}`.
@@ -308,6 +309,14 @@ and `data-cal-grid`, by which the package stylesheet dims a grid while it
 fetches the next one. A set replacing `prev`, `next` or `today` keeps the
 button's `id` (`{{ calendar.slug }}-prev`, `-next`, `-today`): htmx gives
 the focus back to it after the swap.
+
+The month grid is laid out in week rows: `monthly_grid` loops over `weeks`,
+each with its `days`, `bars` and `lanes`, and includes `monthly_bars` in a
+row that has bars. A day's list is `d.shown_events` (its events shorter than
+a day, as many as fit beside the bars) with `d.more_count` left over; a set
+replacing `monthly_day_events` whole uses them, and keeps the list's top
+margin of `week.lanes` lines so the bars do not cover it. `d.events` still
+holds every event of the day.
 
 A set replacing `header_section` whole keeps its last line, which includes
 `label_filter` or `label_legend` as the calendar's `label_display` says

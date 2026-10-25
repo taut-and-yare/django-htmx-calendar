@@ -11,9 +11,15 @@
   <div class="shadow-sm ring-1 ring-black/5 lg:flex lg:flex-auto lg:flex-col">
     {% cal_include "monthly_table_header" %}
     <div class="flex bg-gray-200 text-xs/6 text-gray-700 lg:flex-auto">
-      <div class="isolate lg:isolation-auto w-full grid grid-cols-7 [grid-auto-rows:minmax(0,1fr)] lg:gap-px">
-        {% for d in days %}
-          {% cal_include "monthly_day" %}
+      <div class="isolate lg:isolation-auto w-full grid grid-cols-1 [grid-auto-rows:minmax(0,1fr)] lg:gap-px">
+        {% for week in weeks %}
+          {# A week row: its days, and over them the bars of events lasting a day or more #}
+          <div class="relative grid grid-cols-7 lg:gap-px" data-cal-week>
+            {% for d in week.days %}
+              {% cal_include "monthly_day" %}
+            {% endfor %}
+            {% if week.bars %}{% cal_include "monthly_bars" %}{% endif %}
+          </div>
         {% endfor %}
       </div>
     </div>

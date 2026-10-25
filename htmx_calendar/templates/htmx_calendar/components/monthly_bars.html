@@ -1,0 +1,13 @@
+{% load cal_tags %}
+{# Context: week (a row of the month grid: days, bars, lanes; see calendar_utils.add_month_layout), calendar #}
+{# Below the day numbers, over the cells; a desktop shows them, a phone has its dots. #}
+<ol data-cal-bars
+    class="pointer-events-none absolute inset-x-0 top-8 hidden grid-cols-7 gap-x-px lg:grid"
+    style="grid-auto-rows: 1.5rem">
+  {% for bar in week.bars %}
+    <li class="pointer-events-auto min-w-0 px-1 py-0.5"
+        style="grid-column: {{ bar.column }} / span {{ bar.span }}; grid-row: {{ bar.lane|add:1 }}">
+      {% cal_include "event_bar" %}
+    </li>
+  {% endfor %}
+</ol>
