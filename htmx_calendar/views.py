@@ -1,7 +1,6 @@
 """Calendar view functions for full pages and partial HTMX swaps."""
 
 import json
-from datetime import date
 from datetime import datetime
 from datetime import timedelta
 
@@ -19,6 +18,7 @@ from django.views.decorators.http import require_GET
 from django.views.decorators.http import require_http_methods
 from django.views.decorators.http import require_POST
 
+from .calendar_utils import period_start
 from .forms import AddEventForm
 from .labels import calendar_providers
 from .labels import labels_by_event
@@ -44,12 +44,20 @@ from .sources import source_links
 from .templating import template_names
 
 
+def _period_or_404(mode, **date_kwargs):
+    try:
+        period_start(mode, **date_kwargs)
+    except ValueError as exc:
+        raise Http404 from exc
+
+
 def _render_grid(request, calendar, mode, **date_kwargs):
-    """Render one of the four grids, if the calendar offers it."""
+    """Render one of the four grids, if the calendar offers it and the date exists."""
     cal_context = embed_context(calendar, embed_from_request(request))
     options = cal_context["cal_options"]
     if mode not in options.views:
         raise Http404
+    _period_or_404(mode, **date_kwargs)
     ctx = grid_context(
         request,
         calendar,
@@ -171,10 +179,7 @@ def day_events_view(  # noqa: PLR0913
     The list holds what the day's grid would: the events the user may see,
     narrowed by the selected labels.
     """
-    try:
-        date(year, month, day)
-    except ValueError as exc:
-        raise Http404 from exc
+    _period_or_404("daily", year=year, month=month, day=day)
     cal_context = embed_context(calendar, embed_from_request(request))
     ctx = grid_context(
         request,

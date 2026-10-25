@@ -35,6 +35,25 @@ def test_views_not_offered_answer_404(client, month_and_day, mode):
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("mode", "date"),
+    [
+        ("daily", {"year": 2026, "month": 2, "day": 30}),
+        ("weekly", {"year": 2025, "week": 53}),  # 2025 has 52 ISO weeks
+        ("monthly", {"year": 2026, "month": 13}),
+        ("yearly", {"year": 0}),
+    ],
+)
+def test_a_date_that_does_not_exist_answers_404(client, calendar, mode, date):
+    url = reverse(
+        f"htmx_calendar:{mode}",
+        kwargs={"calendar_slug": calendar.slug, **date},
+    )
+
+    assert client.get(url).status_code == HTTPStatus.NOT_FOUND
+
+
+@pytest.mark.django_db
 def test_switcher_lists_only_offered_views(client, month_and_day):
     body = client.get(_url(month_and_day, "monthly"), **FRAGMENT).content.decode()
 

@@ -30,6 +30,17 @@ def month_names(*, abbreviated):
 
 
 
+def period_start(mode, *, year, month=1, day=1, week=1):
+    """Return the first day of a ``mode`` grid's period.
+
+    Raises ValueError when the period does not exist: 30 February, month 13,
+    week 53 of a year with 52, year 0.
+    """
+    if mode == "weekly":
+        return date.fromisocalendar(year, week, 1)
+    return date(year, month, day)
+
+
 def build_daily_grid(year=None, month=None, day=None):
     """
     Return a context dictionary for a given day.

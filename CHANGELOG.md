@@ -202,6 +202,9 @@ All notable changes to this project are documented here.
   an occurrence an `EventOccurrenceOverride` changes, while the grid showed
   the occurrence's own. It shows the occurrence's, and passes `title` and
   `location` to `event_detail`.
+- A grid URL naming a date that does not exist (`/daily/2026/2/30/`,
+  `/monthly/2026/13/`, week 53 of a 52-week year, year 0) failed with a
+  server error; it answers 404.
 - The titles' `<time datetime>` values were invalid for single-digit months,
   days and weeks (`2026-3-5`, `2026-W3`); they are zero-padded.
 - The month view's title had no year ("March"); it is "March 2026", in the
