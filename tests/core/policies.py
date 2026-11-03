@@ -3,7 +3,9 @@
 from copy import copy
 
 from django.contrib.auth.models import Group
+from django.contrib.sites.models import Site
 
+from htmx_calendar.models import Calendar
 from htmx_calendar.permissions import ACTION_ADD_EVENT
 from htmx_calendar.permissions import ACTION_VIEW
 from htmx_calendar.policy import CalendarPolicy
@@ -70,3 +72,21 @@ class PrivateSlugPolicy(DefaultPolicy):
         if action == ACTION_VIEW and calendar.slug.startswith("private"):
             return user.is_authenticated
         return super().can(user, action, calendar, event)
+
+
+class OtherSiteAdminPolicy(DefaultPolicy):
+    """The Wagtail admin manages other.com's calendars, and only puts
+    calendars there, whatever the request's site."""
+
+    def admin_calendars(self, request):
+        return Calendar.objects.filter(site__domain="other.com")
+
+    def admin_sites(self, request):
+        return Site.objects.filter(domain="other.com")
+
+
+class TwoSitesAdminPolicy(OtherSiteAdminPolicy):
+    """As ``OtherSiteAdminPolicy``, but calendars may also go on third.com."""
+
+    def admin_sites(self, request):
+        return Site.objects.filter(domain__in=["other.com", "third.com"])

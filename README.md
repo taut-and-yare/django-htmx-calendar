@@ -206,6 +206,48 @@ class SitePolicy(DefaultPolicy):
         return Group.objects.filter(name__startswith=f"{calendar.site.domain}:")
 ```
 
+### What the Wagtail admin manages
+
+The Wagtail calendar and category snippets ask the policy too, with two
+methods that receive the request:
+
+- `admin_calendars(request)` returns the calendars `request` may manage. The
+  listing, the chooser (used by `CalendarChooserBlock` and by page fields
+  that point to a calendar) and bulk delete show only these calendars and
+  their categories. Any view of another calendar or category, such as edit,
+  delete or copy, answers 404. The default is the current site's calendars,
+  `Calendar.objects.filter(site=request.site)`.
+- `admin_sites(request)` returns the sites a calendar may be put on when
+  `request` creates or edits it. The calendar form offers only these; when
+  there is exactly one, it hides the field and puts the calendar on that
+  site. The default is every site, so a project with one site never shows
+  the field.
+
+On a project where each editor looks after some sites:
+
+```python
+from django.contrib.sites.models import Site
+
+from htmx_calendar.models import Calendar
+from htmx_calendar.policy import DefaultPolicy
+
+
+class SitePolicy(DefaultPolicy):
+    """Editors manage the sites their groups name: "<domain>:editors"."""
+
+    def admin_sites(self, request):
+        names = request.user.groups.values_list("name", flat=True)
+        domains = [n.removesuffix(":editors") for n in names if n.endswith(":editors")]
+        return Site.objects.filter(domain__in=domains)
+
+    def admin_calendars(self, request):
+        return Calendar.objects.filter(site__in=self.admin_sites(request))
+```
+
+The chooser offers only `admin_calendars`, but a page field or StreamField
+block still accepts any calendar id posted to it; narrow the page's form if
+that matters. Wagtail's snippets index still counts every calendar.
+
 ## 6. Template customisation
 
 Set your project's base template:
@@ -658,8 +700,10 @@ the `cms` extra).
 pip install "django-htmx-calendar[wagtail]"
 ```
 
-`Calendar` is automatically registered as a Wagtail snippet, scoped to the
-current site in the Wagtail admin.
+`Calendar` and `EventCategory` are registered as Wagtail snippets. The policy
+decides which of them the admin shows, by default the current site's, and
+which sites a calendar may be put on: see
+[What the Wagtail admin manages](#what-the-wagtail-admin-manages).
 
 Add a calendar to any StreamField:
 
@@ -667,17 +711,6 @@ Add a calendar to any StreamField:
 from htmx_calendar.wagtail_blocks import CalendarChooserBlock
 
 body = StreamField([("calendar", CalendarChooserBlock())])
-```
-
-To extend the admin queryset scoping, subclass `CalendarSnippetViewSet`:
-
-```python
-from htmx_calendar.wagtail_hooks import CalendarSnippetViewSet
-
-class MyCalendarViewSet(CalendarSnippetViewSet):
-    def get_queryset(self, request):
-        qs = super().get_queryset(request)
-        return qs.filter(...)  # additional filtering
 ```
 
 **Known limitation**: block-level validation cannot access the parent page's

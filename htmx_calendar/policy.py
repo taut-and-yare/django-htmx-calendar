@@ -8,6 +8,7 @@ from functools import cache
 
 from django.conf import settings
 from django.contrib.auth.models import Group
+from django.contrib.sites.models import Site
 from django.core.signals import setting_changed
 from django.db.models import Q
 
@@ -17,6 +18,7 @@ from .actions import ACTION_DELETE_EVENT
 from .actions import ACTION_EDIT_EVENT
 from .actions import ACTION_PUBLISH_EVENT
 from .actions import ACTION_VIEW
+from .models import Calendar
 from .models import Event
 from .models import EventInCalendar
 from .options import import_from_setting
@@ -67,6 +69,24 @@ class CalendarPolicy:
     def audience_groups(self, calendar):  # noqa: ARG002
         """Return the groups the event form may offer for ``calendar``."""
         return Group.objects.all()
+
+    def admin_calendars(self, request):
+        """Return the calendars ``request`` may manage in the Wagtail admin.
+
+        The calendar and category snippets show nothing else: not in the
+        listing, the chooser or the bulk actions, and any view of another
+        calendar, or of its categories, answers 404.
+        """
+        return Calendar.objects.filter(site=request.site)
+
+    def admin_sites(self, request):
+        """Return the sites a calendar may belong to when ``request`` creates
+        or edits it in the Wagtail admin.
+
+        The calendar form offers only these. When there is exactly one, it
+        hides the field and puts the calendar on that site.
+        """
+        return Site.objects.all()
 
 
 class DefaultPolicy(CalendarPolicy):

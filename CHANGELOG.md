@@ -161,6 +161,16 @@ All notable changes to this project are documented here.
   `visible_hours`, the calendar's by default. Migration 0020.
 - French translations for the new strings (labels, categories, the calendar
   options and the "Can publish events" permission).
+- **The policy decides what the Wagtail admin manages.**
+  `admin_calendars(request)` returns the calendars a request may manage; the
+  calendar and category snippets show nothing else, in the listing, the
+  chooser (choose, results, chosen and chosen-multiple) and bulk delete, and
+  every view of another calendar or category (edit, delete, copy, usage,
+  history and any other view of one object) answers 404.
+  `admin_sites(request)` returns the sites the calendar form offers; with
+  one, the form hides the field and puts the calendar on it. A category's
+  calendar field offers only `admin_calendars`. The defaults are the current
+  site's calendars and every site.
 
 ### Fixed
 
@@ -219,6 +229,14 @@ All notable changes to this project are documented here.
 - **The week and day views show every hour.** They started at 08:00, and an
   event before then was not shown at all. To keep 08:00, set
   `CALENDAR_DEFAULTS = {"visible_start_hour": 8}`.
+- **The Wagtail admin keeps to the current site's calendars on every
+  screen**, not only the listing. With the default policy, the chooser, a
+  category's calendar field and bulk delete offer only those calendars, and
+  editing, deleting or copying another site's calendar or category by its id
+  answers 404. A project with one site no longer sees the calendar form's
+  site field: the calendar goes on that site. To scope the admin otherwise,
+  override `admin_calendars` and `admin_sites` in the policy, not
+  `CalendarSnippetViewSet.get_queryset`.
 - The package is tested in six environments on every push (GitHub Actions).
 - Core and Wagtail tests run without django CMS installed.
 
@@ -300,7 +318,11 @@ All notable changes to this project are documented here.
 7. If the sites use groups for event audiences, override
    `audience_groups(calendar)` in their policy so each site's form offers
    only its own groups.
-8. Run `migrate`.
+8. Override `admin_calendars(request)` and `admin_sites(request)` in the
+   policy so that each editor's Wagtail admin manages only their tenants'
+   calendars and sites (superusers every one). The default would scope it by
+   `request.site`.
+9. Run `migrate`.
 
 ## [0.3.1] — 2026-09-14
 

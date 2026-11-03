@@ -2,7 +2,9 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
 from django.contrib.auth.models import Permission
+from django.contrib.sites.models import Site
 
+from htmx_calendar.models import Calendar
 from htmx_calendar.models import EventInCalendar
 from htmx_calendar.permissions import ACTION_ADD_EVENT
 from htmx_calendar.permissions import ACTION_APPROVE_EVENT
@@ -96,6 +98,28 @@ def test_model_permissions_policy_follows_django_permissions(
 @pytest.mark.django_db
 def test_model_permissions_policy_lets_everyone_view(calendar):
     assert ModelPermissionsPolicy().can(AnonymousUser(), ACTION_VIEW, calendar) is True
+
+
+@pytest.mark.django_db
+def test_the_admin_manages_the_request_sites_calendars_by_default(
+    calendar,
+    other_site,
+    rf,
+):
+    Calendar.objects.create(site=other_site, name="Elsewhere", slug="elsewhere")
+    request = rf.get("/")
+    request.site = calendar.site
+
+    assert list(DefaultPolicy().admin_calendars(request)) == [calendar]
+
+
+@pytest.mark.django_db
+def test_an_admin_calendar_may_belong_to_any_site_by_default(site, other_site, rf):
+    request = rf.get("/")
+    request.site = site
+
+    assert set(DefaultPolicy().admin_sites(request)) == set(Site.objects.all())
+    assert other_site in DefaultPolicy().admin_sites(request)
 
 
 def test_changing_the_setting_changes_the_policy(settings):
